@@ -63,6 +63,39 @@ test('trending and search return paged playable tracks and send app_name', async
   }
 });
 
+test('Audius pagination resumes after the last returned playable track', async () => {
+  const realFetch = global.fetch;
+  const tracks = Array.from({ length: 50 }, (_, index) => ({
+    id: 'track-' + index,
+    title: 'Track ' + index,
+    is_streamable: index < 40,
+    access: { stream: index < 40 },
+    user: { name: 'Artist' },
+  }));
+  const offsets = [];
+  global.fetch = async (url) => {
+    const parsed = new URL(String(url));
+    const offset = Number(parsed.searchParams.get('offset') || 0);
+    offsets.push(offset);
+    return { ok: true, json: async () => ({ data: tracks.slice(offset, offset + 50) }) };
+  };
+  try {
+    const first = await audius.trending(30, 0);
+    assert.equal(first.items.length, 30);
+    assert.equal(first.nextOffset, 30);
+    assert.equal(first.hasMore, true);
+    const second = await audius.trending(30, first.nextOffset);
+    assert.equal(second.items.length, 10);
+    assert.equal(second.items[0].id, 'track-30');
+    assert.equal(second.items[9].id, 'track-39');
+    assert.equal(second.nextOffset, 50);
+    assert.equal(second.hasMore, false);
+    assert.deepEqual(offsets, [0, 30]);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
 test('streamLinks returns redirected CDN URLs from healthy discovery nodes', async () => {
   const realFetch = global.fetch;
   const calls = [];
