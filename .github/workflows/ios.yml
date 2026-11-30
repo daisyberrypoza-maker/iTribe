@@ -79,7 +79,12 @@ jobs:
             const ios = app.ios || {};
             const plist = "ios/RimSocial/Info.plist";
             for (const [key, value] of Object.entries(ios.infoPlist || {})) {
-              // plutil -replace inserts the key or replaces an existing one
+              if (Array.isArray(value)) {
+                const pb = "/usr/libexec/PlistBuddy";
+                require("child_process").execFileSync(pb, ["-c", "Add :" + key + " array", plist]);
+                value.forEach((item, index) => require("child_process").execFileSync(pb, ["-c", "Add :" + key + ":" + index + " string " + item, plist]));
+                continue;
+              }
               const args = typeof value === "boolean" ? ["-bool", value ? "YES" : "NO"] : ["-string", String(value)];
               require("child_process").execFileSync("plutil", ["-replace", key, ...args, plist]);
             }
@@ -98,6 +103,7 @@ jobs:
           grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' ios/RimSocial.xcodeproj/project.pbxproj
           plutil -p ios/RimSocial/Info.plist | grep -q NSCameraUsageDescription
           plutil -p ios/RimSocial/Info.plist | grep -q ITSAppUsesNonExemptEncryption
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes:0" ios/RimSocial/Info.plist | grep -q audio
 
       - name: Install CocoaPods dependencies
         working-directory: ${{ runner.temp }}/RimSocial/ios
