@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rimsocial-ios-${{ github.ref }}
+  group: itribe-ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,49 +37,49 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP"
           TARBALL=$(npm pack @react-native-community/template@0.75.4 --silent)
-          mkdir RimSocial
-          tar -xzf "$TARBALL" -C RimSocial --strip-components=1
-          cd RimSocial
+          mkdir iTribe
+          tar -xzf "$TARBALL" -C iTribe --strip-components=1
+          cd iTribe
           # The project files sit under template/ inside the package
           if [ -d template ]; then cp -R template/. . && rm -rf template; fi
           # npm drops dot-files from packages, so the template keeps them as _name
           for f in _*; do [ -e "$f" ] && mv "$f" ".${f#_}"; done
           # Rename the template placeholder to the app name, in file contents and in file names
-          grep -rl "HelloWorld" . --exclude-dir=node_modules | xargs -r sed -i'' -e 's/HelloWorld/RimSocial/g'
-          find . -depth -name "*HelloWorld*" -not -path "./node_modules/*" -exec sh -c 'mv "$1" "$(dirname "$1")/$(basename "$1" | sed s/HelloWorld/RimSocial/)"' _ {} \;
+          grep -rl "HelloWorld" . --exclude-dir=node_modules | xargs -r sed -i'' -e 's/HelloWorld/iTribe/g'
+          find . -depth -name "*HelloWorld*" -not -path "./node_modules/*" -exec sh -c 'mv "$1" "$(dirname "$1")/$(basename "$1" | sed s/HelloWorld/iTribe/)"' _ {} \;
           ls -la ios
 
       - name: Copy the mobile app into the native project
         run: |
           set -euo pipefail
-          cp -R mobile/src "$RUNNER_TEMP/RimSocial/src"
+          cp -R mobile/src "$RUNNER_TEMP/iTribe/src"
           mkdir -p "$RUNNER_TEMP/shared"
           cp -R shared/. "$RUNNER_TEMP/shared/"
-          cp mobile/App.js mobile/index.js mobile/app.json mobile/babel.config.js mobile/metro.config.js "$RUNNER_TEMP/RimSocial/"
+          cp mobile/App.js mobile/index.js mobile/app.json mobile/babel.config.js mobile/metro.config.js "$RUNNER_TEMP/iTribe/"
           node -e '
             const fs = require("fs");
-            const dir = process.env.RUNNER_TEMP + "/RimSocial";
+            const dir = process.env.RUNNER_TEMP + "/iTribe";
             const template = JSON.parse(fs.readFileSync(dir + "/package.json", "utf8"));
             const mobile = JSON.parse(fs.readFileSync(process.env.GITHUB_WORKSPACE + "/mobile/package.json", "utf8"));
-            template.name = "RimSocial";
+            template.name = "iTribe";
             template.dependencies = { ...template.dependencies, ...mobile.dependencies };
             template.devDependencies = { ...template.devDependencies, ...mobile.devDependencies };
             fs.writeFileSync(dir + "/package.json", JSON.stringify(template, null, 2));
           '
 
       - name: Install JavaScript dependencies
-        working-directory: ${{ runner.temp }}/RimSocial
+        working-directory: ${{ runner.temp }}/iTribe
         run: npm install --no-audit --no-fund
 
       - name: Apply iOS and iPad settings from app.json
-        working-directory: ${{ runner.temp }}/RimSocial
+        working-directory: ${{ runner.temp }}/iTribe
         run: |
           set -euo pipefail
           node -e '
             const fs = require("fs");
             const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
             const ios = app.ios || {};
-            const plist = "ios/RimSocial/Info.plist";
+            const plist = "ios/iTribe/Info.plist";
             for (const [key, value] of Object.entries(ios.infoPlist || {})) {
               if (Array.isArray(value)) {
                 const pb = "/usr/libexec/PlistBuddy";
@@ -90,7 +90,7 @@ jobs:
               const args = typeof value === "boolean" ? ["-bool", value ? "YES" : "NO"] : ["-string", String(value)];
               require("child_process").execFileSync("plutil", ["-replace", key, ...args, plist]);
             }
-            const pbx = "ios/RimSocial.xcodeproj/project.pbxproj";
+            const pbx = "ios/iTribe.xcodeproj/project.pbxproj";
             let text = fs.readFileSync(pbx, "utf8");
             text = text.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/g, `PRODUCT_BUNDLE_IDENTIFIER = "${ios.bundleIdentifier}";`);
             text = text.replace(/CURRENT_PROJECT_VERSION = [^;]*;/g, `CURRENT_PROJECT_VERSION = ${ios.buildNumber || "1"};`);
@@ -101,36 +101,36 @@ jobs:
             text = text.replace(/(\t+)PRODUCT_BUNDLE_IDENTIFIER = [^;]*;/g, (m, t) => `${t}PRODUCT_BUNDLE_IDENTIFIER = "${ios.bundleIdentifier}";\n${t}TARGETED_DEVICE_FAMILY = "${family}";`);
             fs.writeFileSync(pbx, text);
           '
-          grep -c 'PRODUCT_BUNDLE_IDENTIFIER = "com.clipverse.app"' ios/RimSocial.xcodeproj/project.pbxproj
-          grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' ios/RimSocial.xcodeproj/project.pbxproj
-          plutil -p ios/RimSocial/Info.plist | grep -q NSCameraUsageDescription
-          plutil -p ios/RimSocial/Info.plist | grep -q ITSAppUsesNonExemptEncryption
-          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes:0" ios/RimSocial/Info.plist | grep -q audio
+          grep -c 'PRODUCT_BUNDLE_IDENTIFIER = "com.clipverse.app"' ios/iTribe.xcodeproj/project.pbxproj
+          grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' ios/iTribe.xcodeproj/project.pbxproj
+          plutil -p ios/iTribe/Info.plist | grep -q NSCameraUsageDescription
+          plutil -p ios/iTribe/Info.plist | grep -q ITSAppUsesNonExemptEncryption
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes:0" ios/iTribe/Info.plist | grep -q audio
 
       - name: Install CocoaPods dependencies
-        working-directory: ${{ runner.temp }}/RimSocial/ios
+        working-directory: ${{ runner.temp }}/iTribe/ios
         run: pod install --repo-update
 
       - name: Bundle the JavaScript for release
-        working-directory: ${{ runner.temp }}/RimSocial
+        working-directory: ${{ runner.temp }}/iTribe
         run: |
           npx --yes @react-native-community/cli@13 bundle \
             --platform ios --dev false \
             --entry-file index.js \
-            --bundle-output /tmp/rimsocial.ios.bundle \
-            --assets-dest /tmp/rimsocial-ios-assets
+            --bundle-output /tmp/itribe.ios.bundle \
+            --assets-dest /tmp/itribe-ios-assets
 
       - name: Build for the iOS simulator without code signing
-        working-directory: ${{ runner.temp }}/RimSocial/ios
+        working-directory: ${{ runner.temp }}/iTribe/ios
         run: |
           set -o pipefail
           xcodebuild build \
-            -workspace RimSocial.xcworkspace \
-            -scheme RimSocial \
+            -workspace iTribe.xcworkspace \
+            -scheme iTribe \
             -configuration Debug \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath /tmp/rimsocial-derived \
+            -derivedDataPath /tmp/itribe-derived \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | tail -n 60
 
@@ -141,5 +141,5 @@ jobs:
           test -n "$DEVICE_ID"
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcrun simctl install "$DEVICE_ID" /tmp/rimsocial-derived/Build/Products/Debug-iphonesimulator/RimSocial.app
+          xcrun simctl install "$DEVICE_ID" /tmp/itribe-derived/Build/Products/Debug-iphonesimulator/iTribe.app
           xcrun simctl launch "$DEVICE_ID" com.clipverse.app
