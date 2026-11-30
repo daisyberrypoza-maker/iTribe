@@ -14,7 +14,7 @@ export const colors = {
   seen: '#d9d9de',     // story ring watched
   heart: '#ff3040',
   darkBg: '#111214',   // Rimlight and dark bottom bar
-  darkLine: '#252629',
-  darkMuted: '#9a9aa1',
+  darkLine: '#e5e7eb',   // chrome divider (comment sheet, bars); video screens use darkBg only
+  darkMuted: '#6b7280',  // chrome secondary text (comment sheet)
 };
 export const SIDE = 9; // story row side padding from the reference

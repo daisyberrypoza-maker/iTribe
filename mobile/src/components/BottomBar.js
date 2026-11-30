@@ -39,7 +39,7 @@ export default function BottomBar({ activeTab, onPress }) {
     return () => { alive = false; clearInterval(timer); };
   }, []);
 
-  const tint = (focused) => (dark ? (focused ? '#fff' : colors.darkMuted) : (focused ? colors.activeTab : colors.muted));
+  const tint = (focused) => (focused ? colors.activeTab : colors.muted);
 
   return (
     <View style={[styles.bar, dark && styles.barDark, overlayOpen && styles.hidden]} pointerEvents={overlayOpen ? 'none' : 'auto'}>
@@ -58,7 +58,7 @@ export default function BottomBar({ activeTab, onPress }) {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', height: 60, backgroundColor: colors.bg, borderTopColor: colors.line, borderTopWidth: 1, alignItems: 'center', justifyContent: 'space-around' },
-  barDark: { backgroundColor: colors.darkBg, borderTopColor: colors.darkLine },
+  barDark: { backgroundColor: colors.bg, borderTopColor: colors.line },
   hidden: { opacity: 0 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 8, left: '58%', minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.heart, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
