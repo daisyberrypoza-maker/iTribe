@@ -50,7 +50,7 @@ test('trending and search return paged playable tracks and send app_name', async
     assert.equal(trending.items.length, 3);
     assert.equal(trending.nextOffset, 4);
     assert.equal(trending.hasMore, false);
-    assert.ok(calls[0].startsWith(\`\${audius.API_NODES[0]}/tracks/trending?\`));
+    assert.ok(calls[0].startsWith(audius.API_NODES[0] + '/tracks/trending?'));
     assert.ok(calls[0].includes('app_name=RimSocial'));
     assert.ok(calls[0].includes('limit=50'));
     const found = await audius.search('overkill', 5);
@@ -71,7 +71,7 @@ test('streamLinks returns redirected CDN URLs from healthy discovery nodes', asy
     const nodeIndex = audius.API_NODES.findIndex((node) => String(url).startsWith(node));
     return {
       ok: nodeIndex !== 1,
-      url: nodeIndex !== 1 ? \`https://cdn.example/audio-\${nodeIndex}?signature=fresh\` : String(url),
+      url: nodeIndex !== 1 ? 'https://cdn.example/audio-' + nodeIndex + '?signature=fresh' : String(url),
       body: { cancel: async () => {} },
     };
   };
@@ -97,7 +97,7 @@ test('streamLink resolves a fresh signed URL for each playback request', async (
     requestNumber += 1;
     return {
       ok: nodeIndex === 0,
-      url: nodeIndex === 0 ? \`https://cdn.example/track?signature=\${requestNumber}\` : String(url),
+      url: nodeIndex === 0 ? 'https://cdn.example/track?signature=' + requestNumber : String(url),
       body: { cancel: async () => {} },
     };
   };
