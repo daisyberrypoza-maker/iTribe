@@ -131,7 +131,7 @@ export default function LiveMatchRoom() {
             <Text style={styles.ghostText}>Back to studio</Text>
           </Pressable>
         </View>
-        <Text style={styles.chip}>RIM SOCIAL LIVE</Text>
+        <Text style={styles.chip}>ITRIBE LIVE</Text>
         <Text style={styles.h1}>Creator Match</Text>
         <Text style={styles.muted}>Private creator-to-creator video connection</Text>
       </View>
