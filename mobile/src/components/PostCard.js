@@ -693,6 +693,6 @@ const styles = StyleSheet.create({
   emojiRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.darkLine },
   emoji: { fontSize: 28 },
   compose: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, paddingBottom: 14 },
-  composeInput: { flex: 1, backgroundColor: '#1c1c1e', color: '#fff', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15 },
+  composeInput: { flex: 1, backgroundColor: '#272425', color: '#FFFFFF', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15 },
   postBtn: { color: SNAP_YELLOW, fontSize: 15, fontWeight: '800' },
 });
