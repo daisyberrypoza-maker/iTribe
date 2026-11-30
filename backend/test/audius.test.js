@@ -1,4 +1,4 @@
-// Audius mapping against the real trending sample (3 tracks), plus stubbed network paths.
+// Audius mapping against a real trending sample, plus deterministic discovery-node mocks.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const audius = require('../src/services/audius');
@@ -7,14 +7,14 @@ const SAMPLE = [
   { id: 'V66vyPP', title: 'Xsetra - Fragments', genre: 'Drum & Bass', duration: 212, license: null,
     is_downloadable: false, is_streamable: true, access: { stream: true, download: true },
     user: { id: 'M33MVx', name: 'Xsetra', handle: 'Xsetra' },
-    artwork: { '150x150': 'a150', '480x480': 'a480' }, stream: { url: 'https://x/s1?signature=1' } },
+    artwork: { '150x150': 'a150', '480x480': 'a480' } },
   { id: '6kPrmyl', title: 'Overkill', genre: 'Techno', duration: 291, license: null,
     is_downloadable: true, is_streamable: true, access: { stream: true, download: false },
     user: { id: 'QNmw6yw', name: 'Rubberband$', handle: 'rubberbands' },
-    artwork: { '150x150': 'b150' }, stream: { url: 'https://x/s2' } },
+    artwork: { '150x150': 'b150' } },
   { id: 'myP1vZv', title: 'OBSESSION - THORNHILL (MORTALA. REMIX)', genre: 'Dubstep', duration: 168, license: null,
     is_downloadable: false, is_streamable: true, access: { stream: true, download: true },
-    user: { id: 'vYEXGpY', name: 'Mortala.', handle: 'Mortala.' }, artwork: null, stream: { url: 'https://x/s3' } },
+    user: { id: 'vYEXGpY', name: 'Mortala.', handle: 'Mortala.' }, artwork: null },
 ];
 
 test('maps Audius tracks to app shape', () => {
@@ -30,7 +30,6 @@ test('maps Audius tracks to app shape', () => {
 });
 
 test('only downloadable and licensed tracks can be mixed', () => {
-  // All three sample tracks have license null, so none can be mixed
   for (const raw of SAMPLE) assert.equal(audius.toTrack(raw).canMix, false);
   const licensed = audius.toTrack({ ...SAMPLE[1], license: 'CC-BY' });
   assert.equal(licensed.canMix, false, 'access.download false blocks mixing');
@@ -38,7 +37,7 @@ test('only downloadable and licensed tracks can be mixed', () => {
   assert.equal(ok.canMix, true);
 });
 
-test('trending and search call the API with app_name and filter unstreamable tracks', async () => {
+test('trending and search return paged playable tracks and send app_name', async () => {
   const realFetch = global.fetch;
   const calls = [];
   global.fetch = async (url) => {
@@ -48,26 +47,66 @@ test('trending and search call the API with app_name and filter unstreamable tra
   };
   try {
     const trending = await audius.trending(3);
-    assert.equal(trending.length, 3);
-    assert.ok(calls[0].startsWith(`${audius.API_BASE}/tracks/trending?`));
+    assert.equal(trending.items.length, 3);
+    assert.equal(trending.nextOffset, 4);
+    assert.equal(trending.hasMore, false);
+    assert.ok(calls[0].startsWith(\`\${audius.API_NODES[0]}/tracks/trending?\`));
     assert.ok(calls[0].includes('app_name=RimSocial'));
+    assert.ok(calls[0].includes('limit=50'));
     const found = await audius.search('overkill', 5);
-    assert.equal(found.length, 3);
+    assert.equal(found.items.length, 3);
     assert.ok(calls[1].includes('/tracks/search?'));
     assert.ok(calls[1].includes('query=overkill'));
+    assert.ok(calls[1].includes('app_name=RimSocial'));
   } finally {
     global.fetch = realFetch;
   }
 });
 
-test('stream link is fetched fresh for one track', async () => {
+test('streamLinks returns redirected CDN URLs from healthy discovery nodes', async () => {
   const realFetch = global.fetch;
-  global.fetch = async (url) => {
-    assert.ok(String(url).endsWith('/tracks/V66vyPP?app_name=RimSocial'));
-    return { ok: true, json: async () => ({ data: SAMPLE[0] }) };
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    const nodeIndex = audius.API_NODES.findIndex((node) => String(url).startsWith(node));
+    return {
+      ok: nodeIndex !== 1,
+      url: nodeIndex !== 1 ? \`https://cdn.example/audio-\${nodeIndex}?signature=fresh\` : String(url),
+      body: { cancel: async () => {} },
+    };
   };
   try {
-    assert.equal(await audius.streamLink('V66vyPP'), 'https://x/s1?signature=1');
+    const urls = await audius.streamLinks('V66vyPP');
+    assert.deepEqual(urls, [
+      'https://cdn.example/audio-0?signature=fresh',
+      'https://cdn.example/audio-2?signature=fresh',
+    ]);
+    assert.equal(calls.length, audius.API_NODES.length);
+    assert.ok(calls.every(({ options }) => options.headers.Range === 'bytes=0-0'));
+    assert.ok(calls.every(({ url }) => url.includes('/tracks/V66vyPP/stream?app_name=RimSocial')));
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test('streamLink resolves a fresh signed URL for each playback request', async () => {
+  const realFetch = global.fetch;
+  let requestNumber = 0;
+  global.fetch = async (url) => {
+    const nodeIndex = audius.API_NODES.findIndex((node) => String(url).startsWith(node));
+    requestNumber += 1;
+    return {
+      ok: nodeIndex === 0,
+      url: nodeIndex === 0 ? \`https://cdn.example/track?signature=\${requestNumber}\` : String(url),
+      body: { cancel: async () => {} },
+    };
+  };
+  try {
+    const first = await audius.streamLink('V66vyPP');
+    const second = await audius.streamLink('V66vyPP');
+    assert.equal(first, 'https://cdn.example/track?signature=1');
+    assert.equal(second, 'https://cdn.example/track?signature=4');
+    assert.notEqual(first, second);
   } finally {
     global.fetch = realFetch;
   }
