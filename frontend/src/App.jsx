@@ -94,7 +94,7 @@ export default function App() {
   const setLastPath = useAppStore((s) => s.setLastPath);
   useEffect(() => {
     const title = pageTitleFor(location.pathname);
-    document.title = title ? `${title} · RimSocial` : 'RimSocial';
+    document.title = title ? `${title} · iTribe` : 'iTribe';
     // Canonical and Open Graph URL follow the page, so each route can be shared and indexed on its own.
     if (window.location.protocol.startsWith('http')) {
       const url = `${window.location.origin}${location.pathname}`;
@@ -264,5 +264,5 @@ function titleFor(path) {
   if (path.startsWith('/creator')) return 'Creator Studio';
   if (path.startsWith('/ads-sponsors')) return 'Ads & Sponsors';
   if (path.startsWith('/u/')) return '';
-  return 'RimSocial';
+  return 'iTribe';
 }
