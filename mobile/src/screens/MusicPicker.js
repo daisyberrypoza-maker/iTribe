@@ -161,7 +161,7 @@ export default function MusicPicker({ navigation, route }) {
           </Pressable>
         ) : (
           <Pressable style={styles.add} onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={`Use ${item.title} for your story`}>
-            <Plus size={20} color="#fff" />
+            <Plus size={20} color="#111" />
           </Pressable>
         )}
       </View>
@@ -172,13 +172,13 @@ export default function MusicPicker({ navigation, route }) {
     <View style={styles.page}>
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <Pressable style={styles.back} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Close sound picker">
-          <ArrowUpRight size={26} color="#fff" />
+          <ArrowUpRight size={26} color="#111" />
         </Pressable>
         <Text style={styles.heading}>Music for you</Text>
       </View>
       <Text style={styles.lead}>Share what’s <Text style={styles.gradient}>on repeat</Text> to your story</Text>
       <View style={styles.search}>
-        <Search size={18} color="#fff" />
+        <Search size={18} color="#6b7280" />
         <TextInput value={query} onChangeText={(value) => setMusic({ query: value })} placeholder="Search songs and artists" placeholderTextColor="#a5aab2" style={styles.searchInput} />
       </View>
       <View style={styles.tabs}>
@@ -188,7 +188,7 @@ export default function MusicPicker({ navigation, route }) {
           </Pressable>
         ))}
       </View>
-      {busy && !items.length ? <ActivityIndicator style={styles.loading} color="#fff" /> : (
+      {busy && !items.length ? <ActivityIndicator style={styles.loading} color="#111" /> : (
         <FlatList
           ref={listRef}
           data={items}
@@ -200,12 +200,12 @@ export default function MusicPicker({ navigation, route }) {
           onScroll={(event) => setMusic({ scrollOffset: event.nativeEvent.contentOffset.y })}
           scrollEventThrottle={250}
           ListEmptyComponent={<Text style={styles.empty}>No sounds found.</Text>}
-          ListFooterComponent={paging ? <ActivityIndicator color="#fff" /> : null}
+          ListFooterComponent={paging ? <ActivityIndicator color="#111" /> : null}
         />
       )}
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 14 }]}>
         <Pressable style={[styles.shuffle, items.length < 2 && styles.dim]} onPress={() => setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(items) } } })} disabled={items.length < 2} accessibilityRole="button" accessibilityLabel="Shuffle sounds">
-          <Shuffle size={20} color="#fff" /><Text style={styles.shuffleText}>Shuffle</Text>
+          <Shuffle size={20} color="#111" /><Text style={styles.shuffleText}>Shuffle</Text>
         </Pressable>
       </View>
     </View>
@@ -213,36 +213,36 @@ export default function MusicPicker({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#1A1816' },
+  page: { flex: 1, backgroundColor: '#fff' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingBottom: 4 },
   back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  heading: { color: '#fff', fontSize: 18, fontWeight: '600' },
-  lead: { color: '#fff', fontSize: 24, lineHeight: 30, fontWeight: '500', textAlign: 'center', marginVertical: 22, paddingHorizontal: 24 },
+  heading: { color: '#111', fontSize: 18, fontWeight: '600' },
+  lead: { color: '#111', fontSize: 24, lineHeight: 30, fontWeight: '500', textAlign: 'center', marginVertical: 22, paddingHorizontal: 24 },
   gradient: { color: '#ff3b5c' },
-  search: { height: 44, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#272425', flexDirection: 'row', alignItems: 'center', gap: 10 },
-  searchInput: { flex: 1, color: '#fff', fontSize: 15 },
+  search: { height: 44, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#f1f1f1', flexDirection: 'row', alignItems: 'center', gap: 10 },
+  searchInput: { flex: 1, color: '#111', fontSize: 15 },
   tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
-  tab: { height: 32, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: '#393536', justifyContent: 'center' },
-  tabOn: { backgroundColor: '#fff', borderColor: '#fff' },
-  tabText: { color: '#b5bac1', fontSize: 14, fontWeight: '500' },
-  tabTextOn: { color: '#1A1816' },
+  tab: { height: 32, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: '#d6d9de', justifyContent: 'center' },
+  tabOn: { backgroundColor: '#f1f1f1', borderColor: '#d6d9de' },
+  tabText: { color: '#6b7280', fontSize: 14, fontWeight: '500' },
+  tabTextOn: { color: '#111' },
   loading: { marginTop: 32 },
   list: { paddingBottom: 120 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: 8, minHeight: 80 },
-  rowOn: { backgroundColor: 'rgba(255,255,255,0.04)' },
-  art: { width: 56, height: 56, borderRadius: 10, overflow: 'hidden', backgroundColor: '#272425' },
+  rowOn: { backgroundColor: 'rgba(0,0,0,0.03)' },
+  art: { width: 56, height: 56, borderRadius: 10, overflow: 'hidden', backgroundColor: '#e5e7eb' },
   artImg: { width: '100%', height: '100%' },
   artEmpty: { flex: 1, backgroundColor: '#272425' },
   badge: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.28)' },
   info: { flex: 1, minWidth: 0 },
-  title: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  meta: { color: '#A6A2A2', fontSize: 14, marginTop: 4 },
-  add: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#6b717b', alignItems: 'center', justifyContent: 'center' },
-  addPill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: '#fff' },
+  title: { color: '#111', fontSize: 16, fontWeight: '600' },
+  meta: { color: '#6b7280', fontSize: 14, marginTop: 4 },
+  add: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#9aa0a6', alignItems: 'center', justifyContent: 'center' },
+  addPill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: '#f1f1f1' },
   addPillText: { color: '#111', fontSize: 14, fontWeight: '600' },
-  empty: { color: '#A6A2A2', fontSize: 15, textAlign: 'center', padding: 32 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingVertical: 14, backgroundColor: 'rgba(26,24,22,0.94)' },
-  shuffle: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 20, borderRadius: 23, borderWidth: 1, borderColor: '#393536', backgroundColor: '#272425' },
-  shuffleText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  empty: { color: '#6b7280', fontSize: 15, textAlign: 'center', padding: 32 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingVertical: 14, backgroundColor: 'rgba(255,255,255,0.96)' },
+  shuffle: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 20, borderRadius: 23, borderWidth: 1, borderColor: '#d6d9de', backgroundColor: '#f1f1f1' },
+  shuffleText: { color: '#111', fontSize: 15, fontWeight: '600' },
   dim: { opacity: 0.5 },
 });
