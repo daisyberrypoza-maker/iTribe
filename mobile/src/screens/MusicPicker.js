@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Pressable, FlatList, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUpRight, Play, Pause, Plus, Shuffle, Search } from 'lucide-react-native';
+import { ArrowUpRight, Play, Pause, Plus, Shuffle, Search, Bookmark, BookmarkCheck } from 'lucide-react-native';
 import { api } from '../api';
 import { mediaUrl } from '../config';
 import { useAppStore } from '../store';
 import { logError, toast } from '../lib/toast';
 
-const TABS = [['featured', 'For You'], ['trending', 'Trending'], ['original', 'Original']];
+const TABS = [['featured', 'For You'], ['trending', 'Trending'], ['saved', 'Saved'], ['original', 'Original']];
 const PAGE_SIZE = 30;
 
 function formatDuration(seconds) {
@@ -38,6 +38,8 @@ export default function MusicPicker({ navigation, route }) {
   const cache = music?.lists?.[listKey] || { items: [], nextOffset: 0, hasMore: true, loaded: false, source: 'local' };
   const items = cache.items || [];
   const activeTrack = music?.activeTrack;
+  const savedItems = music?.savedItems || [];
+  const visibleItems = tab === 'saved' ? savedItems : items;
 
   useEffect(() => {
     if (listRef.current && music?.scrollOffset > 0) {
@@ -47,6 +49,7 @@ export default function MusicPicker({ navigation, route }) {
 
   async function fetchPage(activeTab, search, offset, sourceHint) {
     const q = String(search || '').trim();
+    if (activeTab === 'saved') return { items: savedItems, nextOffset: 0, hasMore: false, source: 'saved' };
     if (activeTab === 'trending') {
       if (q) {
         const result = await api(`/v1/audio/audius/search?q=${encodeURIComponent(q)}&offset=${offset}&limit=${PAGE_SIZE}`);
@@ -54,7 +57,10 @@ export default function MusicPicker({ navigation, route }) {
       }
       if (sourceHint !== 'audius') {
         const network = await api(`/v1/audio/network-trending?offset=${offset}&limit=${PAGE_SIZE}`);
-        if ((network.items || []).length || offset > 0) return { ...network, source: 'network' };
+        if ((network.items || []).length) return { ...network, source: 'network' };
+        // Followed-user sounds are exhausted; switch to the general Audius feed from its first page.
+        const general = await api(`/v1/audio/audius/trending?offset=0&limit=${PAGE_SIZE}`);
+        return { ...general, source: 'audius' };
       }
       const general = await api(`/v1/audio/audius/trending?offset=${offset}&limit=${PAGE_SIZE}`);
       return { ...general, source: 'audius' };
@@ -137,6 +143,15 @@ export default function MusicPicker({ navigation, route }) {
     }
   }
 
+  function toggleSave(item) {
+    const current = useAppStore.getState().music?.savedItems || [];
+    const exists = current.some((entry) => String(entry.id) === String(item.id));
+    const savedItems = exists
+      ? current.filter((entry) => String(entry.id) !== String(item.id))
+      : [{ ...item }, ...current];
+    setMusic({ savedItems });
+  }
+
   function choose(item) {
     if (onSelect) onSelect(item);
     navigation.goBack();
@@ -144,6 +159,7 @@ export default function MusicPicker({ navigation, route }) {
 
   function renderRow({ item }) {
     const selected = String(selectedId) === String(item.id);
+    const saved = savedItems.some((entry) => String(entry.id) === String(item.id));
     const playing = String(activeTrack?.id) === String(item.id) && Boolean(music?.playing);
     return (
       <View style={[styles.row, selected && styles.rowOn]}>
@@ -155,6 +171,9 @@ export default function MusicPicker({ navigation, route }) {
           <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
           <Text style={styles.meta} numberOfLines={1}>{[item.artist, item.duration ? formatDuration(item.duration) : null].filter(Boolean).join(' · ')}</Text>
         </View>
+        <Pressable style={styles.save} onPress={() => toggleSave(item)} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saved ? `Remove ${item.title} from saved sounds` : `Save ${item.title}`}>
+          {saved ? <BookmarkCheck size={22} color="#111" /> : <Bookmark size={22} color="#111" />}
+        </Pressable>
         {selected ? (
           <Pressable style={styles.addPill} onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={`Add ${item.title} to story`}>
             <Plus size={16} color="#111" /><Text style={styles.addPillText}>Add to story</Text>
@@ -188,10 +207,10 @@ export default function MusicPicker({ navigation, route }) {
           </Pressable>
         ))}
       </View>
-      {busy && !items.length ? <ActivityIndicator style={styles.loading} color="#111" /> : (
+      {busy && !visibleItems.length ? <ActivityIndicator style={styles.loading} color="#111" /> : (
         <FlatList
           ref={listRef}
-          data={items}
+          data={visibleItems}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderRow}
           contentContainerStyle={styles.list}
@@ -199,12 +218,12 @@ export default function MusicPicker({ navigation, route }) {
           onEndReachedThreshold={0.4}
           onScroll={(event) => setMusic({ scrollOffset: event.nativeEvent.contentOffset.y })}
           scrollEventThrottle={250}
-          ListEmptyComponent={<Text style={styles.empty}>No sounds found.</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>{tab === 'saved' ? 'No saved sounds yet.' : 'No sounds found.'}</Text>}
           ListFooterComponent={paging ? <ActivityIndicator color="#111" /> : null}
         />
       )}
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 14 }]}>
-        <Pressable style={[styles.shuffle, items.length < 2 && styles.dim]} onPress={() => setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(items) } } })} disabled={items.length < 2} accessibilityRole="button" accessibilityLabel="Shuffle sounds">
+        <Pressable style={[styles.shuffle, items.length < 2 && styles.dim]} onPress={() => setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(visibleItems) } } })} disabled={visibleItems.length < 2} accessibilityRole="button" accessibilityLabel="Shuffle sounds">
           <Shuffle size={20} color="#111" /><Text style={styles.shuffleText}>Shuffle</Text>
         </Pressable>
       </View>
@@ -235,6 +254,7 @@ const styles = StyleSheet.create({
   artEmpty: { flex: 1, backgroundColor: '#e5e7eb' },
   badge: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.28)' },
   info: { flex: 1, minWidth: 0 },
+  save: { width: 34, height: 40, alignItems: 'center', justifyContent: 'center' },
   title: { color: '#111', fontSize: 16, fontWeight: '600' },
   meta: { color: '#6b7280', fontSize: 14, marginTop: 4 },
   add: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#9aa0a6', alignItems: 'center', justifyContent: 'center' },
