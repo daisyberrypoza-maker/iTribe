@@ -138,7 +138,7 @@ export default function StoryComposer() {
       <View style={styles.top}>
         <Pressable onPress={() => navigation.goBack()} accessibilityLabel="Back" style={styles.round}><Icon name="arrow-left" size={22} color="#222" /></Pressable>
         <View style={styles.actions}>
-          <Pressable onPress={() => navigation.navigate('MusicPicker', { selectedId: track?.id || null, onSelect: setTrack })} style={styles.round} accessibilityLabel="Add story music">
+          <Pressable onPress={() => navigation.navigate('MusicPicker', { selectedId: track?.id || null, selectedSource: track?.source || null, onSelect: setTrack })} style={styles.round} accessibilityLabel="Add story music">
             <Icon name="music" size={21} color="#222" />
             {track && <View style={styles.dot} />}
           </Pressable>
