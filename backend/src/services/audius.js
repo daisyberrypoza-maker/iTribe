@@ -59,18 +59,24 @@ async function fetchPlayablePage(path, params, limit = 30, offset = 0) {
   const items = [];
   let hasMore = true;
 
-  // Audius pages can contain tracks that are not streamable. Advance by the raw
-  // result count, not the filtered count, and keep reading until this page is full.
+  // Track each raw Audius offset. If a raw page contains more playable tracks than
+  // the requested page, resume after the last returned track rather than skipping overflow.
   for (let attempt = 0; attempt < 5 && items.length < pageSize; attempt += 1) {
     const body = await audiusGet(path, { ...params, limit: 50, offset: cursor });
     const raw = Array.isArray(body.data) ? body.data : [];
-    items.push(...raw.map(toTrack).filter((track) => track.streamable));
+    items.push(...raw.map((entry, index) => ({
+      track: toTrack(entry),
+      offset: cursor + index,
+    })).filter((entry) => entry.track.streamable));
     cursor += raw.length;
     hasMore = raw.length === 50;
     if (!hasMore) break;
   }
 
-  return { items: items.slice(0, pageSize), nextOffset: cursor, hasMore };
+  const page = items.slice(0, pageSize);
+  const overflow = items.length > pageSize;
+  const nextOffset = overflow ? page[page.length - 1].offset + 1 : cursor;
+  return { items: page.map((entry) => entry.track), nextOffset, hasMore: overflow || hasMore };
 }
 
 async function trending(limit = 30, offset = 0) {
