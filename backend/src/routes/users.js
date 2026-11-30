@@ -619,6 +619,10 @@ router.delete('/me', requireAuth, async (req, res, next) => {
         coverUrl: null,
         isCreator: false,
       }, { where: { id: me }, transaction });
+      await sequelize.query(
+        'UPDATE users SET bio = NULL, website = NULL, city = NULL, gender = NULL, dateOfBirth = NULL WHERE id = :userId',
+        { replacements: { userId: me }, transaction },
+      );
     });
 
     // Queue media cleanup only after the database transaction commits. The cleanup service checks
@@ -641,7 +645,9 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       }
     }
 
-    await redis.set('acct-deleted:' + me, '1');
+    await redis.set('acct-deleted:' + me, '1').catch((markerError) => {
+      console.error('Deleted-account token marker could not be written:', markerError.message);
+    });
     res.json({ deleted: true });
   } catch (err) { next(err); }
 });
