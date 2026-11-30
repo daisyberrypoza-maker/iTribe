@@ -54,6 +54,7 @@ export default function Upload() {
   const [galleryLoading, setGalleryLoading] = useState(false);
   const galleryLoadingRef = useRef(false);
   const [galleryPermissionReady, setGalleryPermissionReady] = useState(false);
+  const [galleryError, setGalleryError] = useState(null);
   const [memories, setMemories] = useState([]);
   const [file, setFile] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -149,6 +150,7 @@ export default function Upload() {
     galleryLoadingRef.current = true;
     setGalleryLoading(true);
     try {
+      setGalleryError(null);
       const page = await CameraRoll.getPhotos({ first: 90, assetType: 'All', ...(after ? { after } : {}) });
       const next = page.edges.map((edge) => ({
         uri: edge.node.image.uri,
@@ -161,21 +163,37 @@ export default function Upload() {
       });
       setGalleryCursor(page.page_info?.end_cursor || null);
       setGalleryHasNextPage(Boolean(page.page_info?.has_next_page));
-    } catch (error) { logError(error); }
+    } catch (error) {
+      setGalleryError('Could not load your photos and videos. Check access and try again.');
+      logError(error);
+    }
     finally {
       galleryLoadingRef.current = false;
       setGalleryLoading(false);
     }
   };
 
+  async function openGalleryAccess() {
+    setGalleryError(null);
+    try {
+      const granted = await requestGalleryPermission();
+      if (!granted) {
+        setGalleryPermissionReady(false);
+        setGalleryError('Photo or video access is required to show Camera Roll. Allow access and try again.');
+        return;
+      }
+      setGalleryPermissionReady(true);
+      await loadGalleryPage();
+    } catch (error) {
+      setGalleryError('Could not access Camera Roll. Check your device permissions and try again.');
+      logError(error);
+    }
+  }
+
   useEffect(() => {
     let active = true;
     (async () => {
-      try {
-        if (!(await requestGalleryPermission()) || !active) return;
-        setGalleryPermissionReady(true);
-        await loadGalleryPage();
-      } catch (error) { if (active) logError(error); }
+      if (active) await openGalleryAccess();
     })();
     return () => { active = false; };
   }, []);
@@ -338,8 +356,16 @@ export default function Upload() {
                 : <Image source={{ uri: mediaUrl(item.mediaUrl) }} style={styles.fill} />}
             </Pressable>
           ))}
-          {tab === 'Camera Roll' && galleryLoading && <Text style={styles.galleryLoading}>Loading more media…</Text>}
-          {tab === 'Camera Roll' && galleryPermissionReady && !recents.length && !galleryLoading && <Text style={styles.galleryLoading}>No accessible photos or videos found.</Text>}
+          {tab === 'Camera Roll' && galleryLoading && <Text style={styles.galleryLoading}>Loading media…</Text>}
+          {tab === 'Camera Roll' && galleryError && (
+            <View style={styles.galleryStatus}>
+              <Text style={styles.galleryLoading}>{galleryError}</Text>
+              <Pressable style={styles.galleryRetry} onPress={() => (galleryPermissionReady && galleryCursor ? loadGalleryPage(galleryCursor) : openGalleryAccess())}>
+                <Text style={styles.galleryRetryText}>Try again</Text>
+              </Pressable>
+            </View>
+          )}
+          {tab === 'Camera Roll' && galleryPermissionReady && !recents.length && !galleryLoading && !galleryError && <Text style={styles.galleryLoading}>No accessible photos or videos found.</Text>}
         </ScrollView>
       </View>
     );
@@ -523,6 +549,9 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   tile: { backgroundColor: '#e9e9ee', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   galleryLoading: { width: '100%', padding: 18, textAlign: 'center', color: colors.muted, fontSize: 13 },
+  galleryStatus: { width: '100%', alignItems: 'center', paddingBottom: 18 },
+  galleryRetry: { paddingVertical: 9, paddingHorizontal: 18, borderRadius: 18, borderWidth: 1, borderColor: colors.line },
+  galleryRetryText: { color: colors.text, fontSize: 14, fontWeight: '600' },
   pickTile: { backgroundColor: colors.surface },
   fill: { width: '100%', height: '100%' },
 
