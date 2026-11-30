@@ -34,7 +34,7 @@ function setUploadProgress(percent, status) {
 }
 
 export function startUpload(job) {
-  const { toStory, file, files, storyFiles, caption, topic, aiLabel, allowRemix, loopVideo, visibility, sourcePostId, sponsor, shareToStory, music } = job;
+  const { toStory, file, files, storyFiles, caption, topic, aiLabel, allowRemix, loopVideo, visibility, sourcePostId, sponsor, shareToStory, music, voice } = job;
   const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
   const storyItems = toStory && Array.isArray(storyFiles) && storyFiles.length > 1 ? storyFiles.slice(0, 10) : null;
   const primaryFile = toStory ? (storyItems?.[0] || file) : postFiles[0];
@@ -42,6 +42,7 @@ export function startUpload(job) {
   useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: primaryFile.uri, mediaKind, progress: 0, status: 'Preparing media' });
 
   const mediaPart = (item) => ({ uri: item.uri, name: item.name || 'upload', type: item.type || 'application/octet-stream' });
+  const appendVoice = (form) => { if (voice?.uri) form.append('voice', mediaPart(voice)); };
 
   (async () => {
     await ensureTermsAccepted();
@@ -51,6 +52,7 @@ export function startUpload(job) {
         const storyFd = new FormData();
         storyFd.append('caption', (caption || '').slice(0, 200));
         appendMusic(storyFd, music);
+        appendVoice(storyFd);
         storyFd.append('media', mediaPart(item));
         const offset = index / storyItems.length * 90;
         const span = 90 / storyItems.length;
@@ -76,7 +78,7 @@ export function startUpload(job) {
         fd.append('sponsorCta', sponsor.cta);
         fd.append('sponsorUrl', sponsor.url);
       }
-      if (toStory) appendMusic(fd, music);
+      if (toStory) { appendMusic(fd, music); appendVoice(fd); }
       for (const item of (toStory ? [file] : postFiles)) fd.append('media', mediaPart(item));
       await apiWithProgress(toStory ? '/v1/stories' : '/v1/posts', {
         method: 'POST',
@@ -88,6 +90,7 @@ export function startUpload(job) {
     if (!toStory && shareToStory) {
       const storyFd = new FormData();
       appendMusic(storyFd, music);
+      appendVoice(storyFd);
       storyFd.append('media', mediaPart(primaryFile));
       storyFd.append('caption', (caption || '').slice(0, 200));
       try {
