@@ -13,7 +13,7 @@ async function readNotify(followerId, followeeId) {
   } catch { return false; }
 }
 const { Op } = require('sequelize');
-const { sequelize, User, Post, AudioTrack, PostLike, PostComment, CommentLike, Repost, Follow, StoryView, StoryLike, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, ChatPreference, PushSubscription, GroupMessageView, UserReport } = require('../db');
+const { sequelize, User, Post, AudioTrack, LiveBroadcast, GroupConversation, PostLike, PostComment, CommentLike, Repost, Follow, StoryView, StoryLike, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, ChatPreference, PushSubscription, GroupMessageView, UserReport } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const feed = require('../services/feed');
 const httpError = require('../utils/httpError');
@@ -614,6 +614,31 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       await sequelize.transaction(async (transaction) => {
       await Post.update({ status: 'removed' }, { where: { authorId: me }, transaction });
       await AudioTrack.destroy({ where: { uploadedById: me }, transaction });
+      // End active broadcasts before anonymising the host; retain broadcast chat history.
+      await LiveBroadcast.update(
+        { status: 'ended', endedAt: new Date() },
+        { where: { hostId: me, status: 'live' }, transaction },
+      );
+      // Transfer group ownership to an existing admin/member where possible.
+      const ownedGroups = await GroupConversation.findAll({
+        where: { createdById: me },
+        attributes: ['id'],
+        transaction,
+      });
+      for (const group of ownedGroups) {
+        const successor = await GroupMember.findOne({
+          where: { groupId: group.id, userId: { [Op.ne]: me } },
+          order: [['isAdmin', 'DESC']],
+          transaction,
+        });
+        if (successor) {
+          await GroupConversation.update(
+            { createdById: successor.userId },
+            { where: { id: group.id }, transaction },
+          );
+          if (!successor.isAdmin) await successor.update({ isAdmin: true }, { transaction });
+        }
+      }
       await Follow.destroy({ where: { [Op.or]: [{ followerId: me }, { followeeId: me }] }, transaction });
       await UserBlock.destroy({ where: { [Op.or]: [{ blockerId: me }, { blockedUserId: me }] }, transaction });
       // Remove account-owned engagement and personal preference records. Keep DMs, group messages,
