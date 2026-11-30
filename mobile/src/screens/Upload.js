@@ -418,7 +418,7 @@ export default function Upload() {
                 </View>
               </Row>}
               {(toStory || shareToStory) && <Row label="Music">
-                <Pressable style={styles.musicPick} onPress={() => navigation.navigate('MusicPicker', { selectedId: storyMusic?.id || null, onSelect: setStoryMusic })} accessibilityRole="button" accessibilityLabel={storyMusic ? `Change music: ${storyMusic.title}` : 'Add music to your story'}>
+                <Pressable style={styles.musicPick} onPress={() => navigation.navigate('MusicPicker', { selectedId: storyMusic?.id || null, selectedSource: storyMusic?.source || null, onSelect: setStoryMusic })} accessibilityRole="button" accessibilityLabel={storyMusic ? `Change music: ${storyMusic.title}` : 'Add music to your story'}>
                   <Text style={styles.musicPickText} numberOfLines={1}>{storyMusic ? storyMusic.title : 'Add music'}</Text>
                 </Pressable>
               </Row>}
