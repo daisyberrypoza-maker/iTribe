@@ -31,6 +31,7 @@ export const useAppStore = create(
       logout: () => set({
         token: null, user: null, gifts: [], coinBalance: 0, feeds: {}, profiles: {},
         storyRail: EMPTY_RAIL, storyRailAt: 0, storyDiscover: EMPTY_DISCOVER, storyCache: {},
+        music: { tab: 'featured', query: '', lists: {}, scrollOffset: 0, activeTrack: null, playbackUrls: [], playbackIndex: 0, playing: false, savedItems: [] },
       }),
       setGifts: (gifts) => set({ gifts }),
       setCoins: (coinBalance) => set({ coinBalance }),
