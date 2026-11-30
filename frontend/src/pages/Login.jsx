@@ -177,10 +177,10 @@ export default function Login() {
         </button>
       </header>
 
-      <section className="ig-auth-body" aria-label="RimSocial account">
+      <section className="ig-auth-body" aria-label="iTribe account">
         {mode === 'login' ? (
           <>
-            <img className="ig-auth-logo" src="/icons/rimsocial.svg" alt="RimSocial" />
+            <img className="ig-auth-logo" src="/icons/itribe.svg" alt="iTribe" />
             <form className="ig-auth-form" onSubmit={handleSubmit}>
               <input aria-label="Username or email" autoComplete="username" autoCapitalize="none" placeholder="Username or email" value={form.username} onChange={field('username')} required maxLength={254} />
               <div className="ig-auth-field-wrap">
@@ -189,7 +189,7 @@ export default function Login() {
               </div>
               <button className="ig-auth-primary" type="submit" disabled={busy || !canLogin}>{busy ? 'Logging in…' : 'Log in'}</button>
             </form>
-            <button className="ig-auth-link" type="button" onClick={() => setNotice('Password reset is not set up yet. Please contact RimSocial support.')}>Forgot password?</button>
+            <button className="ig-auth-link" type="button" onClick={() => setNotice('Password reset is not set up yet. Please contact iTribe support.')}>Forgot password?</button>
             <label className="ig-auth-note" style={{display:'flex',gap:10,alignItems:'flex-start'}}><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)} style={{width:18,height:18,margin:'2px 0 0'}}/><span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of Service / EULA</a> (required only when creating a new account with Google).</span></label>
             <div className="ig-auth-divider"><span>OR</span></div>
             {googleBlock}
