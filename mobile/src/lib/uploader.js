@@ -28,10 +28,11 @@ async function ensureTermsAccepted() {
 
 export function startUpload(job) {
   const { toStory, file, files, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
-  const mediaKind = String(file.type || '').startsWith('video/') ? 'video' : 'image';
-  useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: file.uri, mediaKind });
-
   const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
+  const primaryFile = toStory ? file : postFiles[0];
+  const mediaKind = String(primaryFile.type || '').startsWith('video/') ? 'video' : 'image';
+  useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: primaryFile.uri, mediaKind });
+
   const mediaPart = (item) => ({ uri: item.uri, name: item.name || 'upload', type: item.type || 'application/octet-stream' });
 
   (async () => {
@@ -56,7 +57,7 @@ export function startUpload(job) {
     if (!toStory && shareToStory) {
       const storyFd = new FormData();
       appendMusic(storyFd, music);
-      storyFd.append('media', mediaPart());
+      storyFd.append('media', mediaPart(primaryFile));
       storyFd.append('caption', (caption || '').slice(0, 200));
       try { await api('/v1/stories', { method: 'POST', body: storyFd }); }
       catch (storyError) { toast('Post published, but Story sharing failed'); logError(storyError); }
