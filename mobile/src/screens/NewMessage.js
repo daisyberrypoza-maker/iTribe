@@ -62,7 +62,7 @@ export default function NewMessage() {
       try {
         const result = await api('/v1/messages/groups', { method: 'POST', body: { memberIds: selected.map((person) => person.id), name: groupName.trim() } });
         navigation.replace('GroupConversation', { groupId: result.group.id });
-      } catch (error) { Alert.alert('RimSocial', error.message || 'Could not create group'); }
+      } catch (error) { Alert.alert('iTribe', error.message || 'Could not create group'); }
       finally { setCreating(false); }
       return;
     }
