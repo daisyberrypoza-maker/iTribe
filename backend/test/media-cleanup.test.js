@@ -20,17 +20,19 @@ test('local upload cleanup confines path resolution to the upload directory', ()
 });
 
 
-const { Post, User, MediaCleanupJob } = require('../src/db');
+const { Post, User, AudioTrack, MediaCleanupJob } = require('../src/db');
 const cloudinary = require('../src/services/cloudinary');
 const { requestAssetCleanup } = require('../src/services/mediaCleanup');
 const originalPostCount = Post.count;
 const originalUserCount = User.count;
+const originalAudioTrackCount = AudioTrack.count;
 const originalFindOrCreate = MediaCleanupJob.findOrCreate;
 const originalDeleteAsset = cloudinary.deleteAsset;
 
 test.afterEach(() => {
   Post.count = originalPostCount;
   User.count = originalUserCount;
+  AudioTrack.count = originalAudioTrackCount;
   MediaCleanupJob.findOrCreate = originalFindOrCreate;
   cloudinary.deleteAsset = originalDeleteAsset;
 });
@@ -73,6 +75,7 @@ test('shared assets are never deleted or queued for deletion', async () => {
   let queueCalls = 0;
   Post.count = async () => 1;
   User.count = async () => 0;
+  AudioTrack.count = async () => 0;
   MediaCleanupJob.findOrCreate = async () => { queueCalls += 1; return [{ status: 'pending', attempts: 0, async update() {} }, true]; };
   cloudinary.deleteAsset = async () => { deleteCalls += 1; };
   const result = await requestAssetCleanup('test/shared-asset', 'image', 'test');
