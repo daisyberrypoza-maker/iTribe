@@ -13,13 +13,13 @@ async function readNotify(followerId, followeeId) {
   } catch { return false; }
 }
 const { Op } = require('sequelize');
-const { sequelize, User, Post, Repost, Follow, Friendship, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, UserReport } = require('../db');
+const { sequelize, User, Post, AudioTrack, LiveBroadcast, GroupConversation, PostLike, PostComment, CommentLike, Repost, Follow, StoryView, StoryLike, Friendship, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, ChatPreference, PushSubscription, GroupMessageView, UserReport } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const feed = require('../services/feed');
 const httpError = require('../utils/httpError');
 const { upload, kindFor, mediaPath } = require('../middleware/upload');
 const cloudinary = require('../services/cloudinary');
-const { requestAssetCleanup } = require('../services/mediaCleanup');
+const { requestAssetCleanup, cleanupRemovedPostMedia, cleanupStoryVoice, cleanupLocalUpload } = require('../services/mediaCleanup');
 
 const PUBLIC_ATTRS = ['id', 'username', 'displayName', 'avatarUrl', 'coverUrl', 'country', 'followerCount', 'isCreator'];
 
@@ -626,11 +626,80 @@ router.delete('/me', requireAuth, async (req, res, next) => {
   try {
     if (String(req.body?.confirm || '').trim().toUpperCase() !== 'DELETE') throw httpError(400, 'Type DELETE to confirm');
     const me = req.user.id;
-    await sequelize.transaction(async (transaction) => {
+    const [account, ownedPosts, ownedTracks, followsToRemove, likesToRemove, commentLikesToRemove, repostsToRemove, followersToInvalidate] = await Promise.all([
+      User.findByPk(me, { attributes: ['avatarUrl', 'coverUrl'] }),
+      Post.findAll({
+        where: { authorId: me },
+        attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'voiceUrl'],
+      }),
+      AudioTrack.findAll({ where: { uploadedById: me }, attributes: ['id', 'mediaUrl'] }),
+      Follow.findAll({ where: { followerId: me }, attributes: ['followeeId'], raw: true }),
+      PostLike.findAll({ where: { userId: me }, attributes: ['postId'], raw: true }),
+      CommentLike.findAll({ where: { userId: me }, attributes: ['commentId'], raw: true }),
+      Repost.findAll({ where: { userId: me }, attributes: ['postId'], raw: true }),
+      Follow.findAll({ where: { followeeId: me }, attributes: ['followerId'], raw: true }),
+    ]);
+    if (!account) throw httpError(404, 'User not found');
+
+    const deletedMarker = 'acct-deleted:' + me;
+    // Set the revocation marker before committing account deletion. If Redis is unavailable,
+    // abort before changing the account; this prevents a deleted account retaining a valid token.
+    await redis.set(deletedMarker, '1');
+    try {
+      await sequelize.transaction(async (transaction) => {
       await Post.update({ status: 'removed' }, { where: { authorId: me }, transaction });
+      const followedIds = followsToRemove.map((row) => row.followeeId);
+      if (followedIds.length) await User.decrement('followerCount', { by: 1, where: { id: followedIds }, transaction });
+      for (const row of likesToRemove) await Post.decrement('likeCount', { by: 1, where: { id: row.postId }, transaction });
+      for (const row of commentLikesToRemove) await PostComment.decrement('likeCount', { by: 1, where: { id: row.commentId }, transaction });
+      for (const row of repostsToRemove) await Post.decrement('repostCount', { by: 1, where: { id: row.postId }, transaction });
+      await AudioTrack.destroy({ where: { uploadedById: me }, transaction });
+      // End active broadcasts before anonymising the host; retain broadcast chat history.
+      await LiveBroadcast.update(
+        { status: 'ended', endedAt: new Date() },
+        { where: { hostId: me, status: 'live' }, transaction },
+      );
+      // Transfer group ownership to an existing admin/member where possible.
+      const ownedGroups = await GroupConversation.findAll({
+        where: { createdById: me },
+        attributes: ['id'],
+        transaction,
+      });
+      for (const group of ownedGroups) {
+        const successor = await GroupMember.findOne({
+          where: { groupId: group.id, userId: { [Op.ne]: me } },
+          order: [['isAdmin', 'DESC']],
+          transaction,
+        });
+        if (successor) {
+          await GroupConversation.update(
+            { createdById: successor.userId },
+            { where: { id: group.id }, transaction },
+          );
+          if (!successor.isAdmin) await successor.update({ isAdmin: true }, { transaction });
+        }
+      }
       await Follow.destroy({ where: { [Op.or]: [{ followerId: me }, { followeeId: me }] }, transaction });
       await Friendship.destroy({ where: { [Op.or]: [{ userAId: me }, { userBId: me }] }, transaction });
       await UserBlock.destroy({ where: { [Op.or]: [{ blockerId: me }, { blockedUserId: me }] }, transaction });
+      // Remove account-owned engagement and personal preference records. Keep DMs, group messages,
+      // reports, orders and financial/audit records so other users and compliance history are preserved.
+      await Promise.all([
+        PostLike.destroy({ where: { userId: me }, transaction }),
+        CommentLike.destroy({ where: { userId: me }, transaction }),
+        PostComment.destroy({ where: { userId: me }, transaction }),
+        StoryLike.destroy({ where: { userId: me }, transaction }),
+        StoryView.destroy({ where: { viewerId: me }, transaction }),
+        Repost.destroy({ where: { userId: me }, transaction }),
+        SavedPost.destroy({ where: { userId: me }, transaction }),
+        UserMute.destroy({ where: { [Op.or]: [{ userId: me }, { mutedUserId: me }] }, transaction }),
+        GroupMember.destroy({ where: { userId: me }, transaction }),
+        GroupMessageView.destroy({ where: { userId: me }, transaction }),
+        ProfileView.destroy({ where: { [Op.or]: [{ viewerId: me }, { profileId: me }] }, transaction }),
+        QuickAddDismissal.destroy({ where: { [Op.or]: [{ userId: me }, { personId: me }] }, transaction }),
+        ChatPreference.destroy({ where: { userId: me }, transaction }),
+        PushSubscription.destroy({ where: { userId: me }, transaction }),
+      ]);
       const tag = me.replace(/-/g, '').slice(0, 20);
       await User.update({
         username: `deleted_${tag}`,
@@ -640,9 +709,59 @@ router.delete('/me', requireAuth, async (req, res, next) => {
         avatarUrl: null,
         coverUrl: null,
         isCreator: false,
+        followerCount: 0,
       }, { where: { id: me }, transaction });
-    });
-    await redis.set('acct-deleted:' + me, '1').catch(() => {});
+      await sequelize.query(
+        'UPDATE users SET bio = NULL, website = NULL, city = NULL, gender = NULL, dateOfBirth = NULL WHERE id = :userId',
+        { replacements: { userId: me }, transaction },
+      );
+      });
+    } catch (transactionError) {
+      await redis.del(deletedMarker).catch((markerError) => {
+        console.error('Could not clear deleted-account marker after rollback:', markerError.message);
+      });
+      throw transactionError;
+    }
+
+    await Promise.all([
+      redis.del('stories:rail:' + me),
+      ...followersToInvalidate.map((row) => redis.del('stories:rail:' + row.followerId)),
+    ]).catch(() => {});
+
+    // Remove uploaded music assets only after track rows are deleted. Shared audio references are checked first.
+    for (const track of ownedTracks) {
+      const publicId = cloudinary.publicIdFromUrl(track.mediaUrl);
+      if (publicId) {
+        await requestAssetCleanup(publicId, 'video', 'deleted_account_audio').catch((cleanupError) => {
+          console.error('Deleted-account audio cleanup deferred:', track.id, cleanupError.message);
+        });
+      } else {
+        await cleanupLocalUpload(track.mediaUrl).catch((cleanupError) => {
+          console.error('Deleted-account local audio cleanup deferred:', track.id, cleanupError.message);
+        });
+      }
+    }
+
+    // Queue media cleanup only after the database transaction commits. The cleanup service checks
+    // for other live posts/reposts before deleting shared assets, so content owned by other users survives.
+    for (const post of ownedPosts) {
+      await cleanupRemovedPostMedia(post).catch((cleanupError) => {
+        console.error('Deleted-account post media cleanup deferred:', post.id, cleanupError.message);
+      });
+      await cleanupStoryVoice(post).catch((cleanupError) => {
+        console.error('Deleted-account story voice cleanup deferred:', post.id, cleanupError.message);
+      });
+    }
+
+    for (const [url, reason] of [[account.avatarUrl, 'deleted_account_avatar'], [account.coverUrl, 'deleted_account_cover']]) {
+      const publicId = cloudinary.publicIdFromUrl(url);
+      if (publicId) {
+        await requestAssetCleanup(publicId, 'image', reason).catch((cleanupError) => {
+          console.error('Deleted-account profile media cleanup deferred:', cleanupError.message);
+        });
+      }
+    }
+
     res.json({ deleted: true });
   } catch (err) { next(err); }
 });
