@@ -602,6 +602,7 @@ router.delete('/me', requireAuth, async (req, res, next) => {
         where: { authorId: me, status: 'live' },
         attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'voiceUrl'],
       }),
+      AudioTrack.findAll({ where: { uploadedById: me }, attributes: ['id', 'mediaUrl'] }),
     ]);
     if (!account) throw httpError(404, 'User not found');
 
