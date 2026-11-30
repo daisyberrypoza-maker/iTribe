@@ -137,7 +137,7 @@ jobs:
       - name: Install and launch on an iPad simulator
         run: |
           set -euo pipefail
-          DEVICE_ID=$(xcrun simctl list devices available | sed -nE '/iPad/ s/.*\\(([0-9A-F-]{36})\\).*/\\1/p' | head -n 1)
+          DEVICE_ID=$(xcrun simctl list devices available | sed -nE '/iPad/ s/.*\(([0-9A-F-]{36})\).*/\1/p' | head -n 1)
           test -n "$DEVICE_ID"
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
