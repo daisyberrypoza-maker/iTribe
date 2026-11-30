@@ -195,7 +195,7 @@ jobs:
           cd "$RUNNER_TEMP"
           TARBALL=$(npm pack @react-native-community/template@0.75.4 --silent)
           mkdir iTribe
-          tar -xzf "$TARBALL" -C RimSocial --strip-components=1
+          tar -xzf "$TARBALL" -C iTribe --strip-components=1
           cd iTribe
           if [ -d template ]; then cp -R template/. . && rm -rf template; fi
           for f in _*; do [ -e "$f" ] && mv "$f" ".${f#_}"; done
@@ -210,7 +210,7 @@ jobs:
           cp mobile/App.js mobile/index.js mobile/app.json mobile/babel.config.js mobile/metro.config.js "$RUNNER_TEMP/iTribe/"
           node <<'NODE'
           const fs = require("fs");
-          const dir = process.env.RUNNER_TEMP + "/RimSocial";
+          const dir = process.env.RUNNER_TEMP + "/iTribe";
           const template = JSON.parse(fs.readFileSync(dir + "/package.json", "utf8"));
           const mobile = JSON.parse(fs.readFileSync(process.env.GITHUB_WORKSPACE + "/mobile/package.json", "utf8"));
           template.name = "iTribe";
@@ -230,10 +230,10 @@ jobs:
           fs.writeFileSync(manifest, xml);
           NODE
       - name: Install React Native dependencies
-        working-directory: ${{ runner.temp }}/RimSocial
+        working-directory: ${{ runner.temp }}/iTribe
         run: npm install --no-audit --no-fund
       - name: Bundle React Native Android assets
-        working-directory: ${{ runner.temp }}/RimSocial
+        working-directory: ${{ runner.temp }}/iTribe
         run: |
           mkdir -p android/app/src/main/assets android/app/src/main/res
           npx --yes @react-native-community/cli@13 bundle \
