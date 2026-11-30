@@ -40,7 +40,8 @@ export default function Upload() {
   const toStory = Boolean(route.params?.story);
   const remixId = route.params?.remix || null;
   const { width } = useWindowDimensions();
-  const tileSize = (width - 2) / 3;
+  const galleryColumns = width >= 1000 ? 6 : width >= 700 ? 5 : width >= 520 ? 4 : 3;
+  const tileSize = (width - (galleryColumns - 1)) / galleryColumns;
   const maxCaption = toStory ? 200 : 500;
 
   const [view, setView] = useState('gallery');
