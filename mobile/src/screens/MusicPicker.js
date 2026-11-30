@@ -223,7 +223,7 @@ export default function MusicPicker({ navigation, route }) {
         />
       )}
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 14 }]}>
-        <Pressable style={[styles.shuffle, items.length < 2 && styles.dim]} onPress={() => setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(visibleItems) } } })} disabled={visibleItems.length < 2} accessibilityRole="button" accessibilityLabel="Shuffle sounds">
+        <Pressable style={[styles.shuffle, visibleItems.length < 2 && styles.dim]} onPress={() => setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(visibleItems) } } })} disabled={visibleItems.length < 2} accessibilityRole="button" accessibilityLabel="Shuffle sounds">
           <Shuffle size={20} color="#111" /><Text style={styles.shuffleText}>Shuffle</Text>
         </Pressable>
       </View>
