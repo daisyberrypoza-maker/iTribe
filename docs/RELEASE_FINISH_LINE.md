@@ -1,10 +1,10 @@
-# RimSocial: Release Finish Line
+# iTribe: Release Finish Line
 
-This document is the single release gate for the current RimSocial completion effort. Do not keep opening isolated "next fix" batches once an item below is closed. Work should be grouped into the remaining release gates, then the release decision is made against this checklist.
+This document is the single release gate for the current iTribe completion effort. Do not keep opening isolated "next fix" batches once an item below is closed. Work should be grouped into the remaining release gates, then the release decision is made against this checklist.
 
 ## Definition of done
 
-RimSocial is complete for release only when every **release-blocking** item below is either verified complete or deliberately disabled and clearly disclosed in the product. A merged PR alone is not proof of completion. A code change is complete only after CI passes on the merged commit and the relevant database/API/UI behavior is verified.
+iTribe is complete for release only when every **release-blocking** item below is either verified complete or deliberately disabled and clearly disclosed in the product. A merged PR alone is not proof of completion. A code change is complete only after CI passes on the merged commit and the relevant database/API/UI behavior is verified.
 
 ## Gate 1 — Automated build and regression safety
 
