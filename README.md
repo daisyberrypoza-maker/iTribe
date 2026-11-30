@@ -1,4 +1,4 @@
-# RimSocial
+# iTribe
 
 Social video and messaging app.
 
@@ -128,7 +128,7 @@ Operator review API:
 ### Operator payout processing
 
 Pending creator withdrawals can be reviewed through `GET /v1/admin/payouts` with the `x-admin-api-key` header, then submitted to Paystack through `POST /v1/admin/payouts/:id/transfer`. If Paystack returns `requiresOtp: true`, the trusted operator can submit the one-time code to `POST /v1/admin/payouts/:id/otp`. Keep `ADMIN_API_KEY` private and use it only from a trusted server-side operator tool, never from the frontend. Signed Paystack transfer webhooks settle successful payouts or return failed amounts to the creator wallet. Configure the Paystack webhook URL as `/v1/webhooks/paystack`, and test transfer events using Paystack test mode before production.
-# rimsocial
+# iTribe media operations
 
 ## Cloudinary media cleanup and retries
 
@@ -151,7 +151,7 @@ Before deploying the LIVE battle gift-attribution changes with `DB_SYNC=false`, 
 
 ## Public LIVE broadcasting
 
-RimSocial public LIVE uses LiveKit as the media SFU. The host publishes camera/microphone tracks; audience members join as subscribe-only participants. Audience chat is stored in MySQL and rate-limited per user.
+iTribe public LIVE uses LiveKit as the media SFU. The host publishes camera/microphone tracks; audience members join as subscribe-only participants. Audience chat is stored in MySQL and rate-limited per user.
 
 1. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` in the backend environment. Never expose the API secret to the frontend.
 2. Apply `backend/migrations/024-public-live-broadcasts.sql` before production deployment. Development databases with `DB_SYNC=true` create the Sequelize models automatically.
