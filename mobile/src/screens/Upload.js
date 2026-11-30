@@ -52,6 +52,7 @@ export default function Upload() {
   const [galleryCursor, setGalleryCursor] = useState(null);
   const [galleryHasNextPage, setGalleryHasNextPage] = useState(false);
   const [galleryLoading, setGalleryLoading] = useState(false);
+  const galleryLoadingRef = useRef(false);
   const [galleryPermissionReady, setGalleryPermissionReady] = useState(false);
   const [memories, setMemories] = useState([]);
   const [file, setFile] = useState(null);
@@ -144,7 +145,8 @@ export default function Upload() {
 
   // Camera roll thumbnails: page through the full library instead of stopping at 90 assets.
   const loadGalleryPage = async (after = null) => {
-    if (galleryLoading || (after && !galleryHasNextPage)) return;
+    if (galleryLoadingRef.current || (after && !galleryHasNextPage)) return;
+    galleryLoadingRef.current = true;
     setGalleryLoading(true);
     try {
       const page = await CameraRoll.getPhotos({ first: 90, assetType: 'All', ...(after ? { after } : {}) });
@@ -160,7 +162,10 @@ export default function Upload() {
       setGalleryCursor(page.page_info?.end_cursor || null);
       setGalleryHasNextPage(Boolean(page.page_info?.has_next_page));
     } catch (error) { logError(error); }
-    finally { setGalleryLoading(false); }
+    finally {
+      galleryLoadingRef.current = false;
+      setGalleryLoading(false);
+    }
   };
 
   useEffect(() => {
