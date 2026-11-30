@@ -1,4 +1,4 @@
-# RimSocial coin payments
+# iTribe coin payments
 
 ## Current implementation
 - Web checkout uses Paystack and a server-owned pack ID; the client cannot set arbitrary prices or coin counts.
