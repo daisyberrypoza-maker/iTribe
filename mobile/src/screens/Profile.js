@@ -195,6 +195,8 @@ export default function Profile() {
 
   function confirmBlock() {
     setSheet(null);
+
+
   // Account deletion (App Store 5.1.1(v), Google Play account deletion policy)
   function confirmDeleteAccount() {
     Alert.alert('Delete your account?', 'This hides all your posts and stories and removes your profile. It cannot be undone.', [
