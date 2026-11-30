@@ -8,7 +8,7 @@ export const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 
 export function mediaUrl(path) {
   if (!path) return path;
   if (/^https?:\/\//i.test(path)) return path;
-  return \`${API_BASE}\${path.startsWith('/') ? '' : '/'}\${path}\`;
+  return API_BASE + (path.startsWith('/') ? '' : '/') + path;
 }
 
 // A public web URL is required for links shared from a native Android/iOS app.
