@@ -232,6 +232,7 @@ jobs:
       - name: Bundle React Native Android assets
         working-directory: ${{ runner.temp }}/RimSocial
         run: |
+          mkdir -p android/app/src/main/assets android/app/src/main/res
           npx --yes @react-native-community/cli@13 bundle \
             --platform android --dev false \
             --entry-file index.js \
