@@ -484,6 +484,8 @@ router.post('/text', requireAuth, requireTerms, async (req, res, next) => {
     const music = await resolveMusic(req.body || {}, { AudioTrack: require('../db').AudioTrack });
     if (!text && !music) throw httpError(400, 'Write some text or choose a music track');
     const background = String(req.body?.background || 'sunset').slice(0, 40);
+    const allowedBackgrounds = new Set(['sunset', 'ocean', 'mint', 'ember', 'night', 'plain', 'rose', 'sky', 'lime', 'lilac']);
+    if (!allowedBackgrounds.has(background)) throw httpError(400, 'Choose a supported post background');
     const visibility = req.body?.visibility === 'private' ? 'private' : 'public';
     const post = await Post.create({
       authorId: req.user.id, kind: 'text', mediaUrl: null, storyText: text || null, storyBackground: background,
