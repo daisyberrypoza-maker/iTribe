@@ -69,7 +69,7 @@ npm run android
 npm run build:apk
 ```
 
-For iOS, generate/open the React Native iOS project using the React Native 0.75.4 template, install CocoaPods dependencies, and build the `RimSocial` scheme in Xcode. The CI workflow performs an unsigned iOS Simulator build and launches the app on an iPad simulator.
+For iOS, generate/open the React Native iOS project using the React Native 0.75.4 template, install CocoaPods dependencies, and build the `iTribe` scheme in Xcode. The CI workflow performs an unsigned iOS Simulator build and launches the app on an iPad simulator.
 
 Tablet support is enabled in `mobile/app.json` with `supportsTablet: true`. A successful simulator build does not replace visual and interaction QA on an actual iPad or Android tablet.
 
