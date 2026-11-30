@@ -605,7 +605,12 @@ router.delete('/me', requireAuth, async (req, res, next) => {
     ]);
     if (!account) throw httpError(404, 'User not found');
 
-    await sequelize.transaction(async (transaction) => {
+    const deletedMarker = 'acct-deleted:' + me;
+    // Set the revocation marker before committing account deletion. If Redis is unavailable,
+    // abort before changing the account; this prevents a deleted account retaining a valid token.
+    await redis.set(deletedMarker, '1');
+    try {
+      await sequelize.transaction(async (transaction) => {
       await Post.update({ status: 'removed' }, { where: { authorId: me }, transaction });
       await Follow.destroy({ where: { [Op.or]: [{ followerId: me }, { followeeId: me }] }, transaction });
       await UserBlock.destroy({ where: { [Op.or]: [{ blockerId: me }, { blockedUserId: me }] }, transaction });
@@ -641,7 +646,13 @@ router.delete('/me', requireAuth, async (req, res, next) => {
         'UPDATE users SET bio = NULL, website = NULL, city = NULL, gender = NULL, dateOfBirth = NULL WHERE id = :userId',
         { replacements: { userId: me }, transaction },
       );
-    });
+      });
+    } catch (transactionError) {
+      await redis.del(deletedMarker).catch((markerError) => {
+        console.error('Could not clear deleted-account marker after rollback:', markerError.message);
+      });
+      throw transactionError;
+    }
 
     // Queue media cleanup only after the database transaction commits. The cleanup service checks
     // for other live posts/reposts before deleting shared assets, so content owned by other users survives.
@@ -663,9 +674,6 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       }
     }
 
-    await redis.set('acct-deleted:' + me, '1').catch((markerError) => {
-      console.error('Deleted-account token marker could not be written:', markerError.message);
-    });
     res.json({ deleted: true });
   } catch (err) { next(err); }
 });
