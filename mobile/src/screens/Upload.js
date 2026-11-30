@@ -78,6 +78,7 @@ export default function Upload() {
   })).current;
 
   const isVideo = Boolean(file && String(file.type).startsWith('video/'));
+  const hasVideo = selectedFiles.some((item) => String(item.type).startsWith('video/'));
   const sponsorValid = sponsorName.trim().length > 0 && /^https?:\/\//i.test(sponsorUrl.trim());
 
   // Camera roll thumbnails
@@ -355,7 +356,7 @@ export default function Upload() {
                   <Text style={styles.musicPickText} numberOfLines={1}>{storyMusic ? storyMusic.title : 'Add music'}</Text>
                 </Pressable>
               </Row>}
-              {isVideo && !toStory && <Row label="Loop video in feeds"><Switch value={loopVideo} onValueChange={setLoopVideo} /></Row>}
+              {hasVideo && !toStory && <Row label="Loop video in feeds"><Switch value={loopVideo} onValueChange={setLoopVideo} /></Row>}
               <Row label="Allow remixing"><Switch value={allowRemix} onValueChange={setAllowRemix} /></Row>
               <Row label="AI-generated or AI-altered"><Switch value={aiLabel} onValueChange={setAiLabel} /></Row>
               {visibility === 'public' && <Row label="Paid partnership"><Switch value={isSponsored} onValueChange={setIsSponsored} /></Row>}
