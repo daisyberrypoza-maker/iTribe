@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   rowOn: { backgroundColor: 'rgba(0,0,0,0.03)' },
   art: { width: 56, height: 56, borderRadius: 10, overflow: 'hidden', backgroundColor: '#e5e7eb' },
   artImg: { width: '100%', height: '100%' },
-  artEmpty: { flex: 1, backgroundColor: '#272425' },
+  artEmpty: { flex: 1, backgroundColor: '#e5e7eb' },
   badge: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.28)' },
   info: { flex: 1, minWidth: 0 },
   title: { color: '#111', fontSize: 16, fontWeight: '600' },
