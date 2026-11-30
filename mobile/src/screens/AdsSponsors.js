@@ -83,7 +83,7 @@ export default function AdsSponsors() {
           <View style={styles.empty}>
             <View style={styles.emptyIcon}><Megaphone size={28} color={colors.text} /></View>
             <Text style={styles.h3}>No sponsored posts yet</Text>
-            <Text style={styles.lead}>When you publish a post with the paid partnership disclosure, it will appear here. RimSocial does not mark a post as sponsored without your explicit choice.</Text>
+            <Text style={styles.lead}>When you publish a post with the paid partnership disclosure, it will appear here. iTribe does not mark a post as sponsored without your explicit choice.</Text>
             <Pressable style={styles.primaryBtn} onPress={() => navigation.navigate('Upload')}>
               <Text style={styles.primaryText}>Create a sponsored post</Text>
             </Pressable>
