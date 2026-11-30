@@ -43,7 +43,7 @@ export default function Algorithm() {
   };
 
   const resetSuggested = async () => {
-    if (!await confirmDialog('Reset suggested content? Your learned Rimlight preferences will be cleared.')) return;
+    if (!await confirmDialog('Reset suggested content? Your learned iTribe preferences will be cleared.')) return;
     try {
       await api('/v1/feed/personalization/reset', { method: 'POST' });
       setStatus('Suggested content reset.');
@@ -93,12 +93,12 @@ export default function Algorithm() {
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
         </button>
       </header>
-      <p className="algo-summary">Choose what you want more or less of in Rimlight.</p>
-      {section('more', 'What you want to see more of', 'Topics you add here are shown more often in Rimlight.')}
-      {section('less', 'What you want to see less of', 'Topics you add here are shown less often in Rimlight.')}
+      <p className="algo-summary">Choose what you want more or less of in iTribe.</p>
+      {section('more', 'What you want to see more of', 'Topics you add here are shown more often in iTribe.')}
+      {section('less', 'What you want to see less of', 'Topics you add here are shown less often in iTribe.')}
       <section className="algo-section">
         <h2>Personalized content</h2>
-        <p className="algo-hint">Turn off to see Rimlight and Discover based on basic data only: your language, age and country.</p>
+        <p className="algo-hint">Turn off to see iTribe and Discover based on basic data only: your language, age and country.</p>
         <div className="algo-chips">
           <button type="button" className={`algo-chip ${personalized ? 'filled' : 'outline'}`} onClick={togglePersonalized} aria-pressed={personalized}>
             {personalized ? 'Personalization on' : 'Personalization off'}
