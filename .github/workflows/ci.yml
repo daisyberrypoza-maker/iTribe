@@ -216,13 +216,13 @@ jobs:
           fs.writeFileSync(dir + "/package.json", JSON.stringify(template, null, 2));
           const gradle = dir + "/android/app/build.gradle";
           let build = fs.readFileSync(gradle, "utf8");
-          build = build.replace(/applicationId\\s+["'][^"']+["']/, 'applicationId "com.clipverse.app"');
+          build = build.replace(/applicationId\s+["'][^"']+["']/, 'applicationId "com.clipverse.app"');
           if (!build.includes('applicationId "com.clipverse.app"')) throw new Error("Android applicationId was not configured");
           fs.writeFileSync(gradle, build);
           const manifest = dir + "/android/app/src/main/AndroidManifest.xml";
           let xml = fs.readFileSync(manifest, "utf8");
           for (const permission of ["android.permission.CAMERA", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_EXTERNAL_STORAGE"]) {
-            if (!xml.includes('android:name="' + permission + '"')) xml = xml.replace("<application", '    <uses-permission android:name="' + permission + '" />\\n    <application');
+            if (!xml.includes('android:name="' + permission + '"')) xml = xml.replace("<application", '    <uses-permission android:name="' + permission + '" />\n    <application');
           }
           fs.writeFileSync(manifest, xml);
           NODE
