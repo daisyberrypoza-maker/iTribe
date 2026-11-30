@@ -19,7 +19,7 @@ const feed = require('../services/feed');
 const httpError = require('../utils/httpError');
 const { upload, kindFor, mediaPath } = require('../middleware/upload');
 const cloudinary = require('../services/cloudinary');
-const { requestAssetCleanup } = require('../services/mediaCleanup');
+const { requestAssetCleanup, cleanupRemovedPostMedia, cleanupStoryVoice } = require('../services/mediaCleanup');
 
 const PUBLIC_ATTRS = ['id', 'username', 'displayName', 'avatarUrl', 'coverUrl', 'country', 'followerCount', 'isCreator'];
 
@@ -590,13 +590,21 @@ router.delete('/:id/follow', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Delete account (App Store 5.1.1(v) and Google Play account deletion policy). The account is anonymised
-// rather than hard-deleted so chats and shared records keep their structure: the login details, name, photos
-// and bio are removed, every post and story is hidden, and follows and blocks are cleared.
+// Delete account (App Store 5.1.1(v) and Google Play account deletion policy). Keep shared
+// conversation records intact, but anonymise the account and remove its published content and media.
 router.delete('/me', requireAuth, async (req, res, next) => {
   try {
     if (String(req.body?.confirm || '').trim().toUpperCase() !== 'DELETE') throw httpError(400, 'Type DELETE to confirm');
     const me = req.user.id;
+    const [account, ownedPosts] = await Promise.all([
+      User.findByPk(me, { attributes: ['avatarUrl', 'coverUrl'] }),
+      Post.findAll({
+        where: { authorId: me, status: 'live' },
+        attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'voiceUrl'],
+      }),
+    ]);
+    if (!account) throw httpError(404, 'User not found');
+
     await sequelize.transaction(async (transaction) => {
       await Post.update({ status: 'removed' }, { where: { authorId: me }, transaction });
       await Follow.destroy({ where: { [Op.or]: [{ followerId: me }, { followeeId: me }] }, transaction });
@@ -612,7 +620,28 @@ router.delete('/me', requireAuth, async (req, res, next) => {
         isCreator: false,
       }, { where: { id: me }, transaction });
     });
-    await redis.set('acct-deleted:' + me, '1').catch(() => {});
+
+    // Queue media cleanup only after the database transaction commits. The cleanup service checks
+    // for other live posts/reposts before deleting shared assets, so content owned by other users survives.
+    for (const post of ownedPosts) {
+      await cleanupRemovedPostMedia(post).catch((cleanupError) => {
+        console.error('Deleted-account post media cleanup deferred:', post.id, cleanupError.message);
+      });
+      await cleanupStoryVoice(post).catch((cleanupError) => {
+        console.error('Deleted-account story voice cleanup deferred:', post.id, cleanupError.message);
+      });
+    }
+
+    for (const [url, reason] of [[account.avatarUrl, 'deleted_account_avatar'], [account.coverUrl, 'deleted_account_cover']]) {
+      const publicId = cloudinary.publicIdFromUrl(url);
+      if (publicId) {
+        await requestAssetCleanup(publicId, 'image', reason).catch((cleanupError) => {
+          console.error('Deleted-account profile media cleanup deferred:', cleanupError.message);
+        });
+      }
+    }
+
+    await redis.set('acct-deleted:' + me, '1');
     res.json({ deleted: true });
   } catch (err) { next(err); }
 });
