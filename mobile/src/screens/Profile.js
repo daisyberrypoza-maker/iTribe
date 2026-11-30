@@ -197,18 +197,7 @@ export default function Profile() {
     setSheet(null);
 
 
-  // Account deletion (App Store 5.1.1(v), Google Play account deletion policy)
-  function confirmDeleteAccount() {
-    Alert.alert('Delete your account?', 'This hides all your posts and stories and removes your profile. It cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: async () => {
-        try {
-          await api('/v1/users/me', { method: 'DELETE', body: { confirm: 'DELETE' } });
-          useAppStore.getState().logout();
-        } catch (e) { toast(e.message || 'Could not delete the account'); }
-      } },
-    ]);
-  }
+
 
     Alert.alert(`Block @${user?.username}?`, 'They will no longer be able to interact with you.', [
       { text: 'Cancel', style: 'cancel' },
@@ -221,6 +210,19 @@ export default function Profile() {
             .catch(logError);
         },
       },
+    ]);
+  }
+
+  // Account deletion (App Store 5.1.1(v), Google Play account deletion policy)
+  function confirmDeleteAccount() {
+    Alert.alert('Delete your account?', 'This hides all your posts and stories and removes your profile. It cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        try {
+          await api('/v1/users/me', { method: 'DELETE', body: { confirm: 'DELETE' } });
+          useAppStore.getState().logout();
+        } catch (e) { toast(e.message || 'Could not delete the account'); }
+      } },
     ]);
   }
 
