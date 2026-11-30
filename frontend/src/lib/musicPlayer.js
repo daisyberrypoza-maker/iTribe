@@ -6,6 +6,7 @@ let streamCandidates = [];
 let streamIndex = 0;
 let onTrackEnd = null;
 let onPlaybackState = null;
+let playbackRequestId = 0;
 
 function getAudio() {
   if (typeof Audio === 'undefined') return null;
@@ -20,7 +21,7 @@ function getAudio() {
     audioElement.addEventListener('error', () => {
       if (streamIndex + 1 < streamCandidates.length) {
         streamIndex += 1;
-        startCandidate();
+        startCandidate(playbackRequestId).catch(() => onPlaybackState?.(false));
       } else {
         onPlaybackState?.(false);
       }
@@ -44,7 +45,8 @@ export function unlockMusicAudio() {
   }
 }
 
-async function startCandidate() {
+async function startCandidate(requestId) {
+  if (requestId !== playbackRequestId) return false;
   const audio = getAudio();
   const url = streamCandidates[streamIndex];
   if (!audio || !url) return Promise.reject(new Error('No playable stream URL'));
@@ -53,11 +55,14 @@ async function startCandidate() {
   audio.load();
   try {
     await audio.play();
+    if (requestId !== playbackRequestId) { audio.pause(); return false; }
     onPlaybackState?.(true);
+    return true;
   } catch (error) {
+    if (requestId !== playbackRequestId) return false;
     if (streamIndex + 1 < streamCandidates.length) {
       streamIndex += 1;
-      return startCandidate();
+      return startCandidate(requestId);
     }
     throw error;
   }
@@ -66,15 +71,18 @@ async function startCandidate() {
 export async function playMusicTrack(urls, callbacks = {}) {
   const candidates = [...new Set((Array.isArray(urls) ? urls : [urls]).filter((url) => typeof url === 'string' && url))];
   if (!candidates.length) throw new Error('No playable stream URL');
+  playbackRequestId += 1;
+  const requestId = playbackRequestId;
   streamCandidates = candidates;
   streamIndex = 0;
   onTrackEnd = callbacks.onEnded || null;
   onPlaybackState = callbacks.onPlayingChange || null;
   unlockMusicAudio();
-  return startCandidate();
+  return startCandidate(requestId);
 }
 
 export function pauseMusic() {
+  playbackRequestId += 1;
   const audio = getAudio();
   if (audio) audio.pause();
   onPlaybackState?.(false);
