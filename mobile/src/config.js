@@ -5,7 +5,7 @@ export const API_BASE = DEFAULT_API_BASE;
 export { PUBLIC_APP_URL };
 
 export function postShareUrl(postId) {
-  return postId ? \`${PUBLIC_APP_URL}/p/\${encodeURIComponent(postId)}\` : null;
+  return postId ? PUBLIC_APP_URL + '/p/' + encodeURIComponent(postId) : null;
 }
 
 // Server media paths are absolute on native; preserve already absolute URLs.
