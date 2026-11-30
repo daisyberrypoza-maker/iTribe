@@ -52,7 +52,11 @@ export default function MusicPicker({ navigation, route }) {
       }
       if (sourceHint !== 'audius') {
         const network = await api(`/v1/audio/network-trending?offset=${offset}&limit=${PAGE_SIZE}`);
-        if ((network.items || []).length || offset > 0) return { ...network, source: 'network' };
+        if ((network.items || []).length) return { ...network, source: 'network' };
+        // Followed-user sounds are exhausted; switch to the general Audius feed
+        // from offset zero because the network offset belongs to a different list.
+        const general = await api(`/v1/audio/audius/trending?offset=0&limit=${PAGE_SIZE}`);
+        return { ...general, source: 'audius' };
       }
       const general = await api(`/v1/audio/audius/trending?offset=${offset}&limit=${PAGE_SIZE}`);
       return { ...general, source: 'audius' };
