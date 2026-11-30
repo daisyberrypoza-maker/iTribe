@@ -104,12 +104,14 @@ router.post('/', requireAuth, requireTerms, require('../middleware/upload').stor
 
 // POST /v1/stories/composed  (multipart: text, background, musicId, voice audio file)
 // A text story on a background, with an optional music track and voice note. Expires like other stories.
-router.post('/composed', requireAuth, require('../middleware/upload').anyFileUpload.single('voice'), require('../middleware/verifyUpload').verifyUploads(['audio', 'video']), async (req, res, next) => {
+router.post('/composed', requireAuth, requireTerms, require('../middleware/upload').anyFileUpload.single('voice'), require('../middleware/verifyUpload').verifyUploads(['audio', 'video']), async (req, res, next) => {
   let uploadedAsset = null;
   let storyPersisted = false;
   try {
     const text = String(req.body.text || '').trim().slice(0, 200);
     const background = String(req.body.background || 'sunset').slice(0, 40);
+    const allowedBackgrounds = new Set(['sunset', 'ocean', 'mint', 'ember', 'night', 'plain', 'rose', 'sky', 'lime', 'lilac']);
+    if (!allowedBackgrounds.has(background)) throw httpError(400, 'Choose a supported Story background');
     const voice = req.file || null;
     if (voice && !/^audio\//.test(String(voice.mimetype || ''))) throw httpError(400, 'A voice note must be an audio recording');
     const music = await musicFor(req.body);
