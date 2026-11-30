@@ -10,6 +10,9 @@ import { logError, toast } from '../lib/toast';
 const TABS = [['featured', 'For You'], ['trending', 'Trending'], ['saved', 'Saved'], ['original', 'Original']];
 const PAGE_SIZE = 30;
 
+// IDs can overlap between the local library and Audius; include the provider in identity checks.
+const trackKey = (item) => `${String(item?.source || 'local')}:${String(item?.id ?? '')}`;
+
 function formatDuration(seconds) {
   const total = Math.max(0, Math.round(Number(seconds) || 0));
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
@@ -26,6 +29,7 @@ function shuffled(list) {
 export default function MusicPicker({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const selectedId = route.params?.selectedId || null;
+  const selectedSource = route.params?.selectedSource || null;
   const onSelect = route.params?.onSelect;
   const music = useAppStore((state) => state.music);
   const setMusic = useAppStore((state) => state.setMusic);
@@ -99,10 +103,10 @@ export default function MusicPicker({ navigation, route }) {
     try {
       const data = await fetchPage(tab, query, current.nextOffset || 0, current.source);
       const more = (data.items || []).map((item) => ({ ...item, source: item.source || data.source }));
-      const seen = new Set((current.items || []).map((item) => String(item.id)));
+      const seen = new Set((current.items || []).map(trackKey));
       const updated = {
         ...current,
-        items: [...(current.items || []), ...more.filter((item) => !seen.has(String(item.id)))],
+        items: [...(current.items || []), ...more.filter((item) => !seen.has(trackKey(item)))],
         nextOffset: data.nextOffset ?? ((current.nextOffset || 0) + more.length),
         hasMore: Boolean(data.hasMore),
         source: data.source || current.source,
@@ -145,9 +149,9 @@ export default function MusicPicker({ navigation, route }) {
 
   function toggleSave(item) {
     const current = useAppStore.getState().music?.savedItems || [];
-    const exists = current.some((entry) => String(entry.id) === String(item.id));
+    const exists = current.some((entry) => trackKey(entry) === trackKey(item));
     const savedItems = exists
-      ? current.filter((entry) => String(entry.id) !== String(item.id))
+      ? current.filter((entry) => trackKey(entry) !== trackKey(item))
       : [{ ...item }, ...current];
     setMusic({ savedItems });
   }
@@ -158,8 +162,8 @@ export default function MusicPicker({ navigation, route }) {
   }
 
   function renderRow({ item }) {
-    const selected = String(selectedId) === String(item.id);
-    const saved = savedItems.some((entry) => String(entry.id) === String(item.id));
+    const selected = String(selectedId) === String(item.id) && (!selectedSource || selectedSource === item.source);
+    const saved = savedItems.some((entry) => trackKey(entry) === trackKey(item));
     const playing = String(activeTrack?.id) === String(item.id) && Boolean(music?.playing);
     return (
       <View style={[styles.row, selected && styles.rowOn]}>
