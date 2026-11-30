@@ -6,19 +6,19 @@ import { useAppStore } from '../store';
 import { playChime } from '../lib/chime';
 import { colors } from '../theme';
 
-// Bottom bar, Snapchat order: Search (discovery, first slot), Chat, Add (camera), Stories, Rimlight (spotlight). The Explore screen is now Find friends, opened from the user+ icon.
-// No text labels. The active icon is filled: black on the light bar, white on the dark Rimlight bar.
+// Bottom bar, Snapchat order: Search (discovery, first slot), Chat, Add (camera), Stories, iTribe (spotlight). The Explore screen is now Find friends, opened from the user+ icon.
+// No text labels. The active icon is filled: black on the light bar, white on the dark iTribe bar.
 const TABS = [
   { name: 'Search', icon: 'search' },
   { name: 'Chat', icon: 'message-circle' },
   { name: 'Add', icon: 'camera' },
   { name: 'Stories', icon: 'users' },
-  { name: 'Rimlight', icon: 'play' },
+  { name: 'iTribe', icon: 'play' },
 ];
 
 export default function BottomBar({ activeTab, onPress }) {
   const [unread, setUnread] = useState(0);
-  const dark = activeTab === 'Rimlight';
+  const dark = activeTab === 'iTribe';
   const overlayOpen = useAppStore((s) => s.overlayOpen);
 
   // Unread chat count: badge on Chat, and a chime when it goes up
