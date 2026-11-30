@@ -69,3 +69,60 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   }
   return data;
 }
+
+
+// XHR is used for native media uploads so the app can report actual bytes sent.
+export function apiWithProgress(path, { method = 'POST', body, headers = {}, onUploadProgress } = {}) {
+  const { token, logout, setOffline } = useAppStore.getState();
+  const requestHeaders = { Accept: 'application/json', ...headers };
+  if (token) requestHeaders.Authorization = `Bearer ${token}`;
+  let payload = body;
+  if (body && !(body instanceof FormData) && !(typeof Blob !== 'undefined' && body instanceof Blob)) {
+    requestHeaders['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, `${API_BASE}${path}`);
+    Object.entries(requestHeaders).forEach(([key, value]) => xhr.setRequestHeader(key, value));
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && typeof onUploadProgress === 'function') {
+        onUploadProgress({
+          loaded: event.loaded,
+          total: event.total,
+          percent: Math.round((event.loaded / event.total) * 100),
+        });
+      }
+    };
+    xhr.onerror = () => {
+      setOffline(true);
+      reject(new ApiError(safeErrorMessage(0), 0));
+    };
+    xhr.ontimeout = () => {
+      setOffline(true);
+      reject(new ApiError(safeErrorMessage(408), 408));
+    };
+    xhr.onabort = () => reject(new ApiError(safeErrorMessage(0), 0));
+    xhr.onload = () => {
+      setOffline(false);
+      const data = xhr.status === 204 ? null : (() => {
+        try { return JSON.parse(xhr.responseText || 'null'); } catch { return null; }
+      })();
+      if (xhr.status === 401 && token) logout();
+      if (xhr.status < 200 || xhr.status >= 300) {
+        console.warn('[RimSocial] API upload failed:', {
+          method,
+          path,
+          status: xhr.status,
+          serverMessage: typeof data?.error === 'string' ? data.error : undefined,
+        });
+        reject(new ApiError(safeErrorMessage(xhr.status), xhr.status));
+        return;
+      }
+      if (typeof onUploadProgress === 'function') onUploadProgress({ loaded: 1, total: 1, percent: 100 });
+      resolve(data);
+    };
+    xhr.send(payload);
+  });
+}
