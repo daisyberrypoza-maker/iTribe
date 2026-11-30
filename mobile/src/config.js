@@ -7,7 +7,7 @@ export const API_BASE = DEFAULT_API_BASE;
 export function mediaUrl(path) {
   if (!path) return path;
   if (/^https?:\/\//i.test(path)) return path;
-  return \`${API_BASE}\${path.startsWith('/') ? '' : '/'}\${path}\`;
+  return API_BASE + (path.startsWith('/') ? '' : '/') + path;
 }
 
 // Cloudinary streams a smaller, compressed copy (max 720px wide), same as the web app.
