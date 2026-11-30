@@ -9,7 +9,6 @@ import Avatar from '../components/Avatar';
 import { api } from '../api';
 import { useAppStore } from '../store';
 import { toast, logError } from '../lib/toast';
-import { colors } from '../theme';
 
 const BACKGROUNDS = [
   { key: 'sunset', stops: ['#ffcf70', '#ff9b9b', '#a78bfa'] },
@@ -163,7 +162,7 @@ export default function StoryComposer() {
           <Text style={styles.ownerText}>Your stories</Text>
         </Pressable>
         <Pressable style={[styles.share, !canShare && styles.disabled]} onPress={share} disabled={!canShare} accessibilityLabel="Share story">
-          {posting ? <Text style={styles.posting}>…</Text> : <Icon name="arrow-right" size={25} color="#fff" />}
+          {posting ? <Text style={styles.posting}>…</Text> : <Icon name="arrow-right" size={25} color="#222" />}
         </Pressable>
       </View>
     </View>
@@ -187,7 +186,7 @@ const styles = StyleSheet.create({
   bottom: { paddingHorizontal: 18, paddingTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   owner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.7)', padding: 8, paddingRight: 16, borderRadius: 24 },
   ownerText: { color: '#222', fontSize: 14, fontWeight: '600' },
-  share: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#171717', alignItems: 'center', justifyContent: 'center' },
+  share: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.4 },
-  posting: { color: '#fff', fontSize: 22, fontWeight: '700' },
+  posting: { color: '#222', fontSize: 22, fontWeight: '700' },
 });
