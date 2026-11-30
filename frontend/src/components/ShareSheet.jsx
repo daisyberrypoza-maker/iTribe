@@ -19,7 +19,7 @@ function socialLinks(text, url) {
     { key: 'fb', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
     { key: 'x', label: 'X', href: `https://twitter.com/intent/tweet?text=${encodedText}` },
     { key: 'tg', label: 'Telegram', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
-    { key: 'mail', label: 'Email', href: `mailto:?subject=RimSocial&body=${encodedText}` },
+    { key: 'mail', label: 'Email', href: `mailto:?subject=iTribe&body=${encodedText}` },
     { key: 'sms', label: 'Text', href: `sms:?&body=${encodedText}` },
   ];
 }
@@ -37,7 +37,7 @@ function SocialLogo({ kind }) {
   return <svg width="24" height="24" viewBox={logo.viewBox} fill="currentColor" aria-hidden="true"><path d={logo.d} /></svg>;
 }
 
-export default function ShareSheet({ url, caption, onClose, onCopy, onMore, onAddToStory, imageUrl, imageName = 'rimsocial.jpg', source = 'post' }) {
+export default function ShareSheet({ url, caption, onClose, onCopy, onMore, onAddToStory, imageUrl, imageName = 'itribe.jpg', source = 'post' }) {
   const me = useAppStore((s) => s.me);
   const [friends, setFriends] = useState([]);
   const [people, setPeople] = useState([]);
@@ -176,7 +176,7 @@ export default function ShareSheet({ url, caption, onClose, onCopy, onMore, onAd
       const blob = await response.blob();
       const file = new File([blob], imageName, { type: blob.type || 'image/jpeg' });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: caption || 'RimSocial' });
+        await navigator.share({ files: [file], title: caption || 'iTribe' });
         return;
       }
       const link = document.createElement('a');
