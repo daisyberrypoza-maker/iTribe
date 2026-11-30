@@ -53,6 +53,9 @@ jobs:
         run: |
           set -euo pipefail
           cp -R mobile/src "$RUNNER_TEMP/RimSocial/src"
+          # Metro resolves the shared API config from the repository workspace root.
+          mkdir -p "$RUNNER_TEMP/shared"
+          cp -R shared/. "$RUNNER_TEMP/shared/"
           cp mobile/App.js mobile/index.js mobile/app.json mobile/babel.config.js mobile/metro.config.js "$RUNNER_TEMP/RimSocial/"
           node -e '
             const fs = require("fs");
