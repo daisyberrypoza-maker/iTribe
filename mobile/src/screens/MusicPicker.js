@@ -104,9 +104,15 @@ export default function MusicPicker({ navigation, route }) {
       const data = await fetchPage(tab, query, current.nextOffset || 0, current.source);
       const more = (data.items || []).map((item) => ({ ...item, source: item.source || data.source }));
       const seen = new Set((current.items || []).map(trackKey));
+      const uniqueMore = more.filter((item) => {
+        const key = trackKey(item);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
       const updated = {
         ...current,
-        items: [...(current.items || []), ...more.filter((item) => !seen.has(trackKey(item)))],
+        items: [...(current.items || []), ...uniqueMore],
         nextOffset: data.nextOffset ?? ((current.nextOffset || 0) + more.length),
         hasMore: Boolean(data.hasMore),
         source: data.source || current.source,
@@ -227,7 +233,16 @@ export default function MusicPicker({ navigation, route }) {
         />
       )}
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 14 }]}>
-        <Pressable style={[styles.shuffle, visibleItems.length < 2 && styles.dim]} onPress={() => setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(visibleItems) } } })} disabled={visibleItems.length < 2} accessibilityRole="button" accessibilityLabel="Shuffle sounds">
+        <Pressable
+          style={[styles.shuffle, visibleItems.length < 2 && styles.dim]}
+          onPress={() => {
+            if (tab === 'saved') setMusic({ savedItems: shuffled(savedItems) });
+            else setMusic({ lists: { ...useAppStore.getState().music.lists, [listKey]: { ...cache, items: shuffled(visibleItems) } } });
+          }}
+          disabled={visibleItems.length < 2}
+          accessibilityRole="button"
+          accessibilityLabel="Shuffle sounds"
+        >
           <Shuffle size={20} color="#111" /><Text style={styles.shuffleText}>Shuffle</Text>
         </Pressable>
       </View>
