@@ -13,7 +13,7 @@ async function readNotify(followerId, followeeId) {
   } catch { return false; }
 }
 const { Op } = require('sequelize');
-const { sequelize, User, Post, Repost, Follow, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, UserReport } = require('../db');
+const { sequelize, User, Post, PostLike, PostComment, CommentLike, Repost, Follow, StoryView, StoryLike, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, ChatPreference, PushSubscription, GroupMessageView, UserReport } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const feed = require('../services/feed');
 const httpError = require('../utils/httpError');
@@ -609,6 +609,24 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       await Post.update({ status: 'removed' }, { where: { authorId: me }, transaction });
       await Follow.destroy({ where: { [Op.or]: [{ followerId: me }, { followeeId: me }] }, transaction });
       await UserBlock.destroy({ where: { [Op.or]: [{ blockerId: me }, { blockedUserId: me }] }, transaction });
+      // Remove account-owned engagement and personal preference records. Keep DMs, group messages,
+      // reports, orders and financial/audit records so other users and compliance history are preserved.
+      await Promise.all([
+        PostLike.destroy({ where: { userId: me }, transaction }),
+        CommentLike.destroy({ where: { userId: me }, transaction }),
+        PostComment.destroy({ where: { userId: me }, transaction }),
+        StoryLike.destroy({ where: { userId: me }, transaction }),
+        StoryView.destroy({ where: { viewerId: me }, transaction }),
+        Repost.destroy({ where: { userId: me }, transaction }),
+        SavedPost.destroy({ where: { userId: me }, transaction }),
+        UserMute.destroy({ where: { [Op.or]: [{ userId: me }, { mutedUserId: me }] }, transaction }),
+        GroupMember.destroy({ where: { userId: me }, transaction }),
+        GroupMessageView.destroy({ where: { userId: me }, transaction }),
+        ProfileView.destroy({ where: { [Op.or]: [{ viewerId: me }, { profileId: me }] }, transaction }),
+        QuickAddDismissal.destroy({ where: { [Op.or]: [{ userId: me }, { personId: me }] }, transaction }),
+        ChatPreference.destroy({ where: { userId: me }, transaction }),
+        PushSubscription.destroy({ where: { userId: me }, transaction }),
+      ]);
       const tag = me.replace(/-/g, '').slice(0, 20);
       await User.update({
         username: `deleted_${tag}`,
