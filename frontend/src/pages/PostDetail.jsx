@@ -83,7 +83,7 @@ export default function PostDetail() {
   async function shareDetail() {
     const url = postShareUrl(postId);
     try {
-      if (navigator.share) await navigator.share({ title: `Post by @${username} on RimSocial`, text: post?.caption || 'View this post on RimSocial', url });
+      if (navigator.share) await navigator.share({ title: `Post by @${username} on iTribe`, text: post?.caption || 'View this post on iTribe', url });
       else await copyDetailLink();
     } catch (error) {
       if (error?.name !== 'AbortError') toast('Could not open sharing options');
@@ -91,7 +91,7 @@ export default function PostDetail() {
   }
 
   function shareExternally() {
-    if (!postShareUrl(postId)) return toast('External sharing needs VITE_PUBLIC_APP_URL set to the public RimSocial website.');
+    if (!postShareUrl(postId)) return toast('External sharing needs VITE_PUBLIC_APP_URL set to the public iTribe website.');
     setShowShare(true);
   }
 
