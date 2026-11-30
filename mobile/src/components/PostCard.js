@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   replyText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
   replyBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   replyBannerText: { color: colors.text, fontSize: 13 },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', alignSelf: 'center', marginTop: 10, marginBottom: 6 },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(0,0,0,0.2)', alignSelf: 'center', marginTop: 10, marginBottom: 6 },
   sheetTitle: { color: colors.text, fontSize: 18, fontWeight: '800', textAlign: 'center', paddingVertical: 8 },
   flex: { flex: 1 },
   commentList: { paddingHorizontal: 16, paddingBottom: 8 },
