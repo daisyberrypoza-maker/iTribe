@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Pressable, FlatList, StyleSheet, ActivityIndicator, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUpRight, Play, Pause, Plus, Shuffle, Search, Bookmark, BookmarkCheck } from 'lucide-react-native';
+import { ArrowLeft, Play, Pause, Plus, Shuffle, Search, Bookmark, BookmarkCheck } from 'lucide-react-native';
 import { api } from '../api';
 import { mediaUrl } from '../config';
 import { useAppStore } from '../store';
@@ -195,7 +195,7 @@ export default function MusicPicker({ navigation, route }) {
     <View style={styles.page}>
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <Pressable style={styles.back} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Close sound picker">
-          <ArrowUpRight size={26} color="#111" />
+          <ArrowLeft size={26} color="#111" />
         </Pressable>
         <Text style={styles.heading}>Music for you</Text>
       </View>
