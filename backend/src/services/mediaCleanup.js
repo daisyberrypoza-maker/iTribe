@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
 const config = require('../config');
-const { Post, User, MediaCleanupJob } = require('../db');
+const { Post, User, AudioTrack, MediaCleanupJob } = require('../db');
 const cloudinary = require('./cloudinary');
 
 function excludedPostWhere(excludePostIds = []) {
@@ -12,14 +12,15 @@ function excludedPostWhere(excludePostIds = []) {
 async function isAssetReferenced(publicId, excludePostIds = []) {
   const base = { status: 'live', ...excludedPostWhere(excludePostIds) };
   const pattern = '%' + publicId + '%';
-  const [currentPosts, legacyPosts, activeStories, avatars, covers] = await Promise.all([
+  const [currentPosts, legacyPosts, activeStories, avatars, covers, audioTracks] = await Promise.all([
     Post.count({ where: { ...base, isStory: false, mediaPublicId: publicId } }),
     Post.count({ where: { ...base, isStory: false, mediaUrl: { [Op.like]: pattern } } }),
     Post.count({ where: { ...base, isStory: true, expiresAt: { [Op.gt]: new Date() }, [Op.or]: [{ mediaPublicId: publicId }, { mediaUrl: { [Op.like]: pattern } }] } }),
     User.count({ where: { avatarUrl: { [Op.like]: pattern } } }),
     User.count({ where: { coverUrl: { [Op.like]: pattern } } }),
+    AudioTrack.count({ where: { mediaUrl: { [Op.like]: pattern } } }),
   ]);
-  return currentPosts + legacyPosts + activeStories + avatars + covers > 0;
+  return currentPosts + legacyPosts + activeStories + avatars + covers + audioTracks > 0;
 }
 
 function localUploadPath(mediaUrl) {
@@ -39,13 +40,13 @@ function localUploadPath(mediaUrl) {
 async function cleanupLocalUpload(mediaUrl, excludePostIds = []) {
   const localPath = localUploadPath(mediaUrl);
   if (!localPath) return { done: true };
-  const refs = await Post.findAll({
+  const [refs, audioRefs] = await Promise.all([Post.findAll({
     where: { status: 'live', mediaUrl, ...excludedPostWhere(excludePostIds) },
     attributes: ['id', 'isStory', 'expiresAt'],
     limit: 500,
-  });
+  }), AudioTrack.count({ where: { mediaUrl } })]);
   const now = Date.now();
-  if (refs.some((row) => !row.isStory || (row.expiresAt && new Date(row.expiresAt).getTime() > now))) return { shared: true };
+  if (audioRefs || refs.some((row) => !row.isStory || (row.expiresAt && new Date(row.expiresAt).getTime() > now))) return { shared: true };
   try { await fs.promises.unlink(localPath); }
   catch (error) { if (error.code !== 'ENOENT') return { done: false, error }; }
   return { done: true };
