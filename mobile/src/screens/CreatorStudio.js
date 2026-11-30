@@ -205,7 +205,7 @@ export default function CreatorStudio() {
           {!data.payoutProfile?.verified ? <>
             <View style={styles.notice}>
               <Text style={styles.bold}>Set up your payout account</Text>
-              <Text style={styles.muted}>Verify your bank account once. Your account number is sent securely to the payment provider and is not stored by RimSocial.</Text>
+              <Text style={styles.muted}>Verify your bank account once. Your account number is sent securely to the payment provider and is not stored by iTribe.</Text>
             </View>
             <Text style={styles.label}>Bank</Text>
             <OptionPicker label="Bank" value={bankCode} placeholder="Choose your bank" options={banks.map((b) => ({ value: b.code, label: b.name }))} onChange={setBankCode} />
