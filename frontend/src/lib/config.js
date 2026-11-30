@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { DEFAULT_API_BASE } from '../../../shared/api-config';
+import { DEFAULT_API_BASE, PUBLIC_APP_URL } from '../../../shared/api-config';
 
 // Keep same-origin Vite proxy in development; use the shared production API by default.
 export const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : DEFAULT_API_BASE)).replace(/\/$/, '');
@@ -11,11 +11,11 @@ export function mediaUrl(path) {
   return API_BASE + (path.startsWith('/') ? '' : '/') + path;
 }
 
-// A public web URL is required for links shared from a native Android/iOS app.
+// Use the same canonical post URL on native and a configurable public URL on web.
 export function postShareUrl(postId) {
   const configured = (import.meta.env.VITE_PUBLIC_APP_URL || '').replace(/\/$/, '');
-  const base = configured || (!Capacitor.isNativePlatform() ? window.location.origin : '');
-  return base ? base + '/p/' + encodeURIComponent(postId) : null;
+  const base = configured || (Capacitor.isNativePlatform() ? PUBLIC_APP_URL : window.location.origin);
+  return postId ? base + '/p/' + encodeURIComponent(postId) : null;
 }
 
 // Cloudinary videos use the same compressed stream as React Native.
