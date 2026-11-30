@@ -22,20 +22,21 @@ function requestFor(userId = 'deleted-account-test') {
   };
 }
 
-function responseCapture() {
-  return {
-    statusCode: 200,
-    body: null,
-    status(code) { this.statusCode = code; return this; },
-    json(body) { this.body = body; return this; },
-  };
+function runAuth(req) {
+  return new Promise((resolve) => {
+    const res = {
+      statusCode: 200,
+      body: null,
+      status(code) { this.statusCode = code; return this; },
+      json(body) { this.body = body; resolve({ res: this, nextCalled: false }); return this; },
+    };
+    requireAuth(req, res, () => resolve({ res, nextCalled: true }));
+  });
 }
 
 test('deleted-account marker blocks an otherwise valid token', async () => {
   redis.get = async () => '1';
-  let nextCalled = false;
-  const res = responseCapture();
-  await requireAuth(requestFor(), res, () => { nextCalled = true; });
+  const { res, nextCalled } = await runAuth(requestFor());
   assert.equal(res.statusCode, 401);
   assert.equal(res.body.error, 'This account was deleted');
   assert.equal(nextCalled, false);
@@ -43,9 +44,7 @@ test('deleted-account marker blocks an otherwise valid token', async () => {
 
 test('Redis lookup failure fails closed instead of authorizing a token', async () => {
   redis.get = async () => { throw new Error('Redis unavailable'); };
-  let nextCalled = false;
-  const res = responseCapture();
-  await requireAuth(requestFor(), res, () => { nextCalled = true; });
+  const { res, nextCalled } = await runAuth(requestFor());
   assert.equal(res.statusCode, 503);
   assert.equal(res.body.error, 'Authentication temporarily unavailable');
   assert.equal(nextCalled, false);
@@ -55,9 +54,7 @@ test('valid account proceeds when deletion marker is absent', async () => {
   redis.get = async () => null;
   let presence;
   redis.set = async (...args) => { presence = args; };
-  let nextCalled = false;
-  const res = responseCapture();
-  await requireAuth(requestFor('active-account-test'), res, () => { nextCalled = true; });
+  const { nextCalled } = await runAuth(requestFor('active-account-test'));
   assert.equal(nextCalled, true);
   assert.deepEqual(presence, ['presence:active-account-test', '1', 'EX', 300]);
 });
