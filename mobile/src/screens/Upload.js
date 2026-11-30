@@ -134,7 +134,7 @@ export default function Upload() {
   }, [route.params?.captured]);
 
   function choose(item) {
-    const items = (Array.isArray(item) ? item : [item]).filter(Boolean).slice(0, toStory ? 1 : 10);
+    const items = (Array.isArray(item) ? item : [item]).filter(Boolean).slice(0, 10);
     if (!items.length) return;
     setSelectedFiles(items);
     setActiveFileIndex(0);
