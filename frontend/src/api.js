@@ -13,6 +13,7 @@ const SAFE_MESSAGES = {
   413: 'This file is too large. Please choose a smaller file.',
   415: 'This file type is not supported.',
   422: 'Some information is missing or invalid. Please review and try again.',
+  428: 'Review and accept the Terms of Service before sending your first message.',
   429: 'You are doing that too quickly. Please wait a moment and try again.',
 };
 
