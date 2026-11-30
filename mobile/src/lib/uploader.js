@@ -34,7 +34,7 @@ function setUploadProgress(percent, status) {
 }
 
 export function startUpload(job) {
-  const { toStory, file, files, storyFiles, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
+  const { toStory, file, files, storyFiles, caption, topic, aiLabel, allowRemix, loopVideo, visibility, sourcePostId, sponsor, shareToStory, music } = job;
   const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
   const storyItems = toStory && Array.isArray(storyFiles) && storyFiles.length > 1 ? storyFiles.slice(0, 10) : null;
   const primaryFile = toStory ? (storyItems?.[0] || file) : postFiles[0];
@@ -66,6 +66,7 @@ export function startUpload(job) {
       fd.append('topic', topic || '');
       fd.append('aiLabel', String(aiLabel));
       fd.append('allowRemix', String(!toStory && allowRemix));
+      if (!toStory) fd.append('loopVideo', String(loopVideo !== false));
       if (sourcePostId) fd.append('sourcePostId', sourcePostId);
       if (!toStory) fd.append('visibility', visibility);
       if (!toStory && sponsor) {
