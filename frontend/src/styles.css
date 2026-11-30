@@ -8013,3 +8013,13 @@ button:not(.story-bubble):not(.tap):not(.mention-inline):not(.share-target),
   color: #17191f !important;
 }
 .auth-screen .auth-error { color: #c5223b !important; }
+
+/* ===== iTribe chrome: no pure black on navigation, sheets, composer or share.
+   Uses the brand brown (#1A1816) and its surface tones. Video, camera and media viewers keep black. ===== */
+.bottomnav, .bottomnav.bottomnav-dark { background:#1A1816 !important; border-top-color:#393536 !important; }
+.bottomnav.bottomnav-dark a { color:#A6A2A2 !important; }
+.bottomnav.bottomnav-dark a.active, .bottomnav.bottomnav-dark a.active svg { color:#FFFFFF !important; stroke:#FFFFFF !important; }
+.rv-sheet, .rv-sheet-backdrop .rv-sheet, .rv-sheet .rv-compose, .share-sheet, .cmp, .cmp .ig-compose-top { background:#1A1816 !important; color:#FFFFFF !important; }
+.rv-sheet .rv-compose input, .cmp .ig-mention { background:#272425 !important; color:#FFFFFF !important; border-color:#393536 !important; }
+.share-search { background:#272425 !important; }
+.cmp .ig-caption, .cmp .ig-row, .cmp .ig-mentions, .cmp .ig-sponsor, .cmp .ig-remix, .cmp-tile { border-color:#393536 !important; }
