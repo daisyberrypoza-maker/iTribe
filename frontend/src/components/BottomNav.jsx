@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { playChime } from '../lib/notify.js';
 import Icon from './Icon.jsx';
 
-// Bottom bar, in this order: Search (Explore), Chat (Instagram direct icon), Upload (+), Stories, Rimlight. Swipe between these pages follows the same order (see lib/tabSwipe.js).
+// Bottom bar, in this order: Search (Explore), Chat (Instagram direct icon), Upload (+), Stories, iTribe. Swipe between these pages follows the same order (see lib/tabSwipe.js).
 // No text labels. The active icon is filled. Profile opens from the Stories header avatar.
 export default function BottomNav() {
   const { pathname } = useLocation();
@@ -30,8 +30,8 @@ export default function BottomNav() {
     return () => { alive = false; clearInterval(timer); window.removeEventListener('rs-chat', onChat); };
   }, []);
 
-  // Rimlight, Following and LIVE are one section and share the Rimlight tab state.
-  const rimlightSection = ['/', '/following', '/live'].includes(pathname);
+  // iTribe, Following and LIVE are one section and share the iTribe tab state.
+  const itribeSection = ['/', '/following', '/live'].includes(pathname);
   const className = 'bottomnav';
   return (
     <nav className={className} aria-label="Main navigation">
@@ -42,7 +42,7 @@ export default function BottomNav() {
       </NavLink>
       <NavLink to="/upload" replace aria-label="Create post"><Icon name="plus" size={28} /></NavLink>
       <NavLink to="/stories" replace aria-label="Stories"><Icon name="users" /></NavLink>
-      <NavLink to="/" end replace aria-label="Rimlight" className={rimlightSection ? "active" : undefined}><Icon name="play" /></NavLink>
+      <NavLink to="/" end replace aria-label="iTribe" className={itribeSection ? "active" : undefined}><Icon name="play" /></NavLink>
     </nav>
   );
 }

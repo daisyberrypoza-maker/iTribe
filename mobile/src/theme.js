@@ -1,20 +1,21 @@
-// Colours copied from the website stylesheet so both apps look the same
+// iTribe default brand palette, matched to the approved visual reference.
 export const colors = {
-  bg: '#ffffff',
-  text: '#111111',
-  muted: '#6b7280',
-  line: '#e5e7eb',
-  surface: '#f5f5f7',
-  unseen: '#a53ff5',   // story ring not yet watched
-  myRing: '#1e90ff',   // My Story ring and its plus icon (web: blue)
-  friendBadge: '#b624f4', // purple add-friend pill on friend rings
-  handle: '#92929a',
-  navIcon: '#5f6066',  // Stories header icons (grey, like the reference)
-  activeTab: '#000',  // active bottom tab on the light bar
-  seen: '#d9d9de',     // story ring watched
-  heart: '#ff3040',
-  darkBg: '#111214',   // Rimlight and dark bottom bar
-  darkLine: '#252629',
-  darkMuted: '#9a9aa1',
+  bg: '#1A1816',
+  text: '#FFFFFF',
+  muted: '#A6A2A2',
+  line: '#393536',
+  surface: '#272425',
+  unseen: '#FF7600',   // story ring not yet watched
+  myRing: '#FF7600',   // My Story ring and its plus icon
+  friendBadge: '#FF7600',
+  handle: '#A6A2A2',
+  navIcon: '#A6A2A2',
+  activeTab: '#FF7600',
+  seen: '#5A5556',
+  heart: '#FF3040',
+  darkBg: '#1A1816',
+  darkLine: '#393536',
+  darkMuted: '#A6A2A2',
+  brand: '#FF7600',
 };
 export const SIDE = 9; // story row side padding from the reference

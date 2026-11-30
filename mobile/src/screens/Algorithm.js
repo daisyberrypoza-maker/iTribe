@@ -85,9 +85,9 @@ export default function Algorithm() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.summary}>Choose what you want more or less of in Rimlight.</Text>
-        {section('more', 'What you want to see more of', 'Topics you add here are shown more often in Rimlight.')}
-        {section('less', 'What you want to see less of', 'Topics you add here are shown less often in Rimlight.')}
+        <Text style={styles.summary}>Choose what you want more or less of in iTribe.</Text>
+        {section('more', 'What you want to see more of', 'Topics you add here are shown more often in iTribe.')}
+        {section('less', 'What you want to see less of', 'Topics you add here are shown less often in iTribe.')}
       </ScrollView>
 
       <Modal visible={Boolean(adding)} transparent animationType="fade" onRequestClose={() => setAdding(null)}>
