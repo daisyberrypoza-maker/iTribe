@@ -119,7 +119,7 @@ export default function MusicPicker({ navigation, route }) {
 
   async function togglePreview(item) {
     const current = useAppStore.getState().music;
-    const sameTrack = String(current.activeTrack?.id) === String(item.id);
+    const sameTrack = trackKey(current.activeTrack) === trackKey(item);
     if (sameTrack && current.playing) {
       setMusic({ playing: false });
       return;
@@ -164,7 +164,7 @@ export default function MusicPicker({ navigation, route }) {
   function renderRow({ item }) {
     const selected = String(selectedId) === String(item.id) && (!selectedSource || selectedSource === item.source);
     const saved = savedItems.some((entry) => trackKey(entry) === trackKey(item));
-    const playing = String(activeTrack?.id) === String(item.id) && Boolean(music?.playing);
+    const playing = trackKey(activeTrack) === trackKey(item) && Boolean(music?.playing);
     return (
       <View style={[styles.row, selected && styles.rowOn]}>
         <Pressable style={styles.art} onPress={() => togglePreview(item)} accessibilityRole="button" accessibilityLabel={playing ? `Pause ${item.title}` : `Play ${item.title}`}>
@@ -215,7 +215,7 @@ export default function MusicPicker({ navigation, route }) {
         <FlatList
           ref={listRef}
           data={visibleItems}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={trackKey}
           renderItem={renderRow}
           contentContainerStyle={styles.list}
           onEndReached={loadMore}
