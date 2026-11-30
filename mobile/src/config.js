@@ -1,7 +1,12 @@
-import { DEFAULT_API_BASE } from '../../shared/api-config';
+import { DEFAULT_API_BASE, PUBLIC_APP_URL } from '../../shared/api-config';
 
 // React Native uses the same production API endpoint as the React.js website.
 export const API_BASE = DEFAULT_API_BASE;
+export { PUBLIC_APP_URL };
+
+export function postShareUrl(postId) {
+  return postId ? \`${PUBLIC_APP_URL}/p/\${encodeURIComponent(postId)}\` : null;
+}
 
 // Server media paths are absolute on native; preserve already absolute URLs.
 export function mediaUrl(path) {
