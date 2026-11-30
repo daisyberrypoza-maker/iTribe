@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import Video from 'react-native-video';
 import { useAppStore } from '../store';
 import { logError, toast } from '../lib/toast';
@@ -9,13 +9,18 @@ export default function GlobalMusicPlayer() {
   const music = useAppStore((state) => state.music);
   const setMusic = useAppStore((state) => state.setMusic);
   const uri = music?.playbackUrls?.[music?.playbackIndex || 0];
+  const failedUriRef = useRef(null);
 
   if (!uri) return null;
 
-  function tryNext(error) {
+  function tryNext(error, failedUri) {
+    const current = useAppStore.getState().music;
+    const currentUri = current?.playbackUrls?.[current?.playbackIndex || 0];
+    if (!failedUri || currentUri !== failedUri || failedUriRef.current === failedUri) return;
+    failedUriRef.current = failedUri;
     logError(error);
-    const nextIndex = (music.playbackIndex || 0) + 1;
-    if (nextIndex < (music.playbackUrls || []).length) {
+    const nextIndex = (current.playbackIndex || 0) + 1;
+    if (nextIndex < (current.playbackUrls || []).length) {
       setMusic({ playbackIndex: nextIndex, playing: true });
     } else {
       setMusic({ playing: false });
@@ -31,7 +36,7 @@ export default function GlobalMusicPlayer() {
       playInBackground
       playWhenInactive
       ignoreSilentSwitch="ignore"
-      onError={tryNext}
+      onError={(error) => tryNext(error, uri)}
       onEnd={() => setMusic({ playing: false })}
       onAudioFocusChanged={({ hasAudioFocus }) => {
         if (!hasAudioFocus) setMusic({ playing: false });
