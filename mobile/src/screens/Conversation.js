@@ -211,13 +211,13 @@ export default function Conversation() {
     try {
       const result = await api(`/v1/messages/direct/${userId}/mute`, { method: 'PUT', body: { enabled: !muted } });
       setMuted(Boolean(result.muted));
-    } catch (error) { Alert.alert('RimSocial', error.message || 'Could not update mute setting'); }
+    } catch (error) { Alert.alert('iTribe', error.message || 'Could not update mute setting'); }
   }
   async function openSharedActivity() {
     setSharedOpen(true);
     setSharedLoading(true);
     try { const result = await api(`/v1/messages/with/${userId}/shared`); setSharedItems(result.items || []); }
-    catch (error) { Alert.alert('RimSocial', error.message || 'Could not load shared activity'); setSharedItems([]); }
+    catch (error) { Alert.alert('iTribe', error.message || 'Could not load shared activity'); setSharedItems([]); }
     finally { setSharedLoading(false); }
   }
   function showChatOptions() { setChatMenuOpen(true); }
@@ -225,8 +225,8 @@ export default function Conversation() {
     setChatMenuOpen(false);
     if (action === 'mute') return toggleMute();
     if (action === 'shared') return openSharedActivity();
-    if (action === 'delete') Alert.alert('Delete conversation?', 'This removes the conversation from your inbox only.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await api(`/v1/messages/direct/${userId}`, { method: 'DELETE' }); navigation.goBack(); } catch (error) { Alert.alert('RimSocial', error.message || 'Could not delete conversation'); } } }]);
-    if (action === 'block') Alert.alert('Block account?', 'This account will no longer be able to interact with you normally.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Block', style: 'destructive', onPress: async () => { try { await api(`/v1/users/${userId}/block`, { method: 'POST', body: {} }); navigation.goBack(); } catch (error) { Alert.alert('RimSocial', error.message || 'Could not block account'); } } }]);
+    if (action === 'delete') Alert.alert('Delete conversation?', 'This removes the conversation from your inbox only.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await api(`/v1/messages/direct/${userId}`, { method: 'DELETE' }); navigation.goBack(); } catch (error) { Alert.alert('iTribe', error.message || 'Could not delete conversation'); } } }]);
+    if (action === 'block') Alert.alert('Block account?', 'This account will no longer be able to interact with you normally.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Block', style: 'destructive', onPress: async () => { try { await api(`/v1/users/${userId}/block`, { method: 'POST', body: {} }); navigation.goBack(); } catch (error) { Alert.alert('iTribe', error.message || 'Could not block account'); } } }]);
   }
   const canSend = Boolean(body.trim()) && !sending;
 
