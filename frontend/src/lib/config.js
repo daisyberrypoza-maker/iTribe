@@ -2,18 +2,18 @@ import { Capacitor } from '@capacitor/core';
 import { DEFAULT_API_BASE } from '../../../shared/api-config';
 
 // Keep same-origin Vite proxy in development; use the shared production API by default.
-export const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : DEFAULT_API_BASE)).replace(/\\/$/, '');
+export const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : DEFAULT_API_BASE)).replace(/\/$/, '');
 
 // Server media paths remain relative on the website unless an API host is configured.
 export function mediaUrl(path) {
   if (!path) return path;
-  if (/^https?:\\/\\//i.test(path)) return path;
-  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+  if (/^https?:\/\//i.test(path)) return path;
+  return \`${API_BASE}\${path.startsWith('/') ? '' : '/'}\${path}\`;
 }
 
 // A public web URL is required for links shared from a native Android/iOS app.
 export function postShareUrl(postId) {
-  const configured = (import.meta.env.VITE_PUBLIC_APP_URL || '').replace(/\\/$/, '');
+  const configured = (import.meta.env.VITE_PUBLIC_APP_URL || '').replace(/\/$/, '');
   const base = configured || (!Capacitor.isNativePlatform() ? window.location.origin : '');
   return base ? base + '/p/' + encodeURIComponent(postId) : null;
 }
