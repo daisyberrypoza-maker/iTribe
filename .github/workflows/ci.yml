@@ -1,4 +1,4 @@
-name: RimSocial CI
+name: iTribe CI
 
 on:
   workflow_dispatch:
@@ -194,26 +194,26 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP"
           TARBALL=$(npm pack @react-native-community/template@0.75.4 --silent)
-          mkdir RimSocial
+          mkdir iTribe
           tar -xzf "$TARBALL" -C RimSocial --strip-components=1
-          cd RimSocial
+          cd iTribe
           if [ -d template ]; then cp -R template/. . && rm -rf template; fi
           for f in _*; do [ -e "$f" ] && mv "$f" ".${f#_}"; done
-          grep -rl "HelloWorld" . --exclude-dir=node_modules | xargs -r sed -i 's/HelloWorld/RimSocial/g'
-          find . -depth -name "*HelloWorld*" -not -path "./node_modules/*" -exec sh -c 'mv "$1" "$(dirname "$1")/$(basename "$1" | sed s/HelloWorld/RimSocial/)"' _ {} \;
+          grep -rl "HelloWorld" . --exclude-dir=node_modules | xargs -r sed -i 's/HelloWorld/iTribe/g'
+          find . -depth -name "*HelloWorld*" -not -path "./node_modules/*" -exec sh -c 'mv "$1" "$(dirname "$1")/$(basename "$1" | sed s/HelloWorld/iTribe/)"' _ {} \;
       - name: Copy React Native app and shared configuration
         run: |
           set -euo pipefail
-          cp -R mobile/src "$RUNNER_TEMP/RimSocial/src"
+          cp -R mobile/src "$RUNNER_TEMP/iTribe/src"
           mkdir -p "$RUNNER_TEMP/shared"
           cp -R shared/. "$RUNNER_TEMP/shared/"
-          cp mobile/App.js mobile/index.js mobile/app.json mobile/babel.config.js mobile/metro.config.js "$RUNNER_TEMP/RimSocial/"
+          cp mobile/App.js mobile/index.js mobile/app.json mobile/babel.config.js mobile/metro.config.js "$RUNNER_TEMP/iTribe/"
           node <<'NODE'
           const fs = require("fs");
           const dir = process.env.RUNNER_TEMP + "/RimSocial";
           const template = JSON.parse(fs.readFileSync(dir + "/package.json", "utf8"));
           const mobile = JSON.parse(fs.readFileSync(process.env.GITHUB_WORKSPACE + "/mobile/package.json", "utf8"));
-          template.name = "RimSocial";
+          template.name = "iTribe";
           template.dependencies = { ...template.dependencies, ...mobile.dependencies };
           template.devDependencies = { ...template.devDependencies, ...mobile.devDependencies };
           fs.writeFileSync(dir + "/package.json", JSON.stringify(template, null, 2));
@@ -242,11 +242,11 @@ jobs:
             --bundle-output android/app/src/main/assets/index.android.bundle \
             --assets-dest android/app/src/main/res
       - name: Build Android debug APK
-        working-directory: ${{ runner.temp }}/RimSocial/android
+        working-directory: ${{ runner.temp }}/iTribe/android
         run: ./gradlew assembleDebug --no-daemon
       - name: Upload Android debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: rimsocial-react-native-debug-apk
-          path: ${{ runner.temp }}/RimSocial/android/app/build/outputs/apk/debug/app-debug.apk
+          name: itribe-react-native-debug-apk
+          path: ${{ runner.temp }}/iTribe/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
