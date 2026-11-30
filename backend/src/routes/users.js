@@ -710,6 +710,8 @@ router.delete('/me', requireAuth, async (req, res, next) => {
         coverUrl: null,
         isCreator: false,
         followerCount: 0,
+        country: 'ZZ',
+        storyReplySetting: 'off',
       }, { where: { id: me }, transaction });
       await sequelize.query(
         'UPDATE users SET bio = NULL, website = NULL, city = NULL, gender = NULL, dateOfBirth = NULL WHERE id = :userId',
