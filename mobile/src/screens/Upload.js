@@ -148,7 +148,7 @@ export default function Upload() {
   }
 
   async function pickFromLibrary() {
-    const r = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: toStory ? 1 : 10 }).catch(logError);
+    const r = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: 10 }).catch(logError);
     const assets = (r?.assets || []).map(fromAsset);
     if (assets.length) choose(assets);
   }
@@ -196,6 +196,7 @@ export default function Upload() {
       toStory: asStory, file, caption: caption.trim(), topic: topic.trim(), aiLabel, allowRemix, visibility,
       sourcePostId: sourcePost?.id, sponsor, shareToStory,
       files: !asStory && selectedFiles.length > 1 ? selectedFiles : null,
+      storyFiles: asStory && selectedFiles.length > 1 ? selectedFiles : null,
       music: asStory || shareToStory ? storyMusic : null,
     });
     setCaption(''); setTopic(''); setAiLabel(false); setShareToStory(false); setStoryMusic(null);
@@ -272,7 +273,7 @@ export default function Upload() {
         </View>
       </View>
 
-      {selectedFiles.length > 1 && !toStory && (
+      {selectedFiles.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selectedStrip}>
           {selectedFiles.map((item, index) => (
             <Pressable
