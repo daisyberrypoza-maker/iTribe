@@ -309,7 +309,7 @@ export default function Profile() {
     setDrawerOpen(false);
     try {
       const on = await askForPush();
-      toast(on ? 'Notifications are on' : 'Notifications are off. Allow them for RimSocial in your browser or phone settings.');
+      toast(on ? 'Notifications are on' : 'Notifications are off. Allow them for iTribe in your browser or phone settings.');
     } catch {
       toast('Could not turn on notifications. Please try again.');
     }
