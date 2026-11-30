@@ -27,11 +27,12 @@ async function ensureTermsAccepted() {
 }
 
 export function startUpload(job) {
-  const { toStory, file, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
+  const { toStory, file, files, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
   const mediaKind = String(file.type || '').startsWith('video/') ? 'video' : 'image';
   useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: file.uri, mediaKind });
 
-  const mediaPart = () => ({ uri: file.uri, name: file.name || 'upload', type: file.type || 'application/octet-stream' });
+  const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
+  const mediaPart = (item) => ({ uri: item.uri, name: item.name || 'upload', type: item.type || 'application/octet-stream' });
 
   (async () => {
     const fd = new FormData();
@@ -49,7 +50,7 @@ export function startUpload(job) {
       fd.append('sponsorUrl', sponsor.url);
     }
     if (toStory) appendMusic(fd, music);
-    fd.append('media', mediaPart());
+    for (const item of (toStory ? [file] : postFiles)) fd.append('media', mediaPart(item));
     await api(toStory ? '/v1/stories' : '/v1/posts', { method: 'POST', body: fd });
 
     if (!toStory && shareToStory) {
