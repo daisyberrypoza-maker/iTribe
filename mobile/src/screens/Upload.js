@@ -62,6 +62,7 @@ export default function Upload() {
   const [storyVoice, setStoryVoice] = useState(null);
   const [voiceRecording, setVoiceRecording] = useState(false);
   const [voiceSeconds, setVoiceSeconds] = useState(0);
+  const voiceRecordingRef = useRef(false);
   const recorderRef = useRef(null);
   if (!recorderRef.current) recorderRef.current = new AudioRecorderPlayer();
   const [allowRemix, setAllowRemix] = useState(false);
@@ -98,6 +99,7 @@ export default function Upload() {
       }
       await recorderRef.current.startRecorder();
       setVoiceSeconds(0);
+      voiceRecordingRef.current = true;
       setVoiceRecording(true);
       recorderRef.current.addRecordBackListener((event) => {
         const elapsed = Math.floor((event.currentPosition || 0) / 1000);
@@ -111,7 +113,7 @@ export default function Upload() {
   }
 
   async function stopVoiceRecording() {
-    if (!voiceRecording) return;
+    if (!voiceRecordingRef.current) return;
     try {
       const path = await recorderRef.current.stopRecorder();
       recorderRef.current.removeRecordBackListener();
@@ -120,6 +122,7 @@ export default function Upload() {
       logError(error);
       toast('Could not save voice recording');
     } finally {
+      voiceRecordingRef.current = false;
       setVoiceRecording(false);
     }
   }
@@ -127,9 +130,9 @@ export default function Upload() {
   useEffect(() => () => {
     if (recorderRef.current) {
       recorderRef.current.removeRecordBackListener();
-      if (voiceRecording) recorderRef.current.stopRecorder().catch(() => {});
+      if (voiceRecordingRef.current) recorderRef.current.stopRecorder().catch(() => {});
     }
-  }, [voiceRecording]);
+  }, []);
 
 
   // Camera roll thumbnails
