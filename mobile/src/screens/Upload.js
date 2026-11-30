@@ -5,6 +5,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Video from 'react-native-video';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { Download } from 'lucide-react-native';
 import Icon from '../components/Icon';
 import { api } from '../api';
@@ -58,6 +59,11 @@ export default function Upload() {
   const [loopVideo, setLoopVideo] = useState(true);
   const [shareToStory, setShareToStory] = useState(false);
   const [storyMusic, setStoryMusic] = useState(null); // chosen sound for the story
+  const [storyVoice, setStoryVoice] = useState(null);
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const [voiceSeconds, setVoiceSeconds] = useState(0);
+  const recorderRef = useRef(null);
+  if (!recorderRef.current) recorderRef.current = new AudioRecorderPlayer();
   const [allowRemix, setAllowRemix] = useState(false);
   const [visibility, setVisibility] = useState('public');
   const [isSponsored, setIsSponsored] = useState(false);
@@ -80,6 +86,51 @@ export default function Upload() {
   const isVideo = Boolean(file && String(file.type).startsWith('video/'));
   const hasVideo = selectedFiles.some((item) => String(item.type).startsWith('video/'));
   const sponsorValid = sponsorName.trim().length > 0 && /^https?:\/\//i.test(sponsorUrl.trim());
+  async function startVoiceRecording() {
+    if (voiceRecording) return;
+    try {
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          toast('Allow microphone access to record a voice note');
+          return;
+        }
+      }
+      await recorderRef.current.startRecorder();
+      setVoiceSeconds(0);
+      setVoiceRecording(true);
+      recorderRef.current.addRecordBackListener((event) => {
+        const elapsed = Math.floor((event.currentPosition || 0) / 1000);
+        setVoiceSeconds(elapsed);
+        if (elapsed >= 60) stopVoiceRecording();
+      });
+    } catch (error) {
+      logError(error);
+      toast('Could not start voice recording');
+    }
+  }
+
+  async function stopVoiceRecording() {
+    if (!voiceRecording) return;
+    try {
+      const path = await recorderRef.current.stopRecorder();
+      recorderRef.current.removeRecordBackListener();
+      setStoryVoice({ uri: path.startsWith('file://') ? path : `file://${path}`, name: 'story-voice.m4a', type: 'audio/mp4' });
+    } catch (error) {
+      logError(error);
+      toast('Could not save voice recording');
+    } finally {
+      setVoiceRecording(false);
+    }
+  }
+
+  useEffect(() => () => {
+    if (recorderRef.current) {
+      recorderRef.current.removeRecordBackListener();
+      if (voiceRecording) recorderRef.current.stopRecorder().catch(() => {});
+    }
+  }, [voiceRecording]);
+
 
   // Camera roll thumbnails
   useEffect(() => {
@@ -200,9 +251,9 @@ export default function Upload() {
       files: !asStory && selectedFiles.length > 1 ? selectedFiles : null,
       loopVideo,
       storyFiles: asStory && selectedFiles.length > 1 ? selectedFiles : null,
-      music: asStory || shareToStory ? storyMusic : null,
+      music: asStory || shareToStory ? storyMusic : null, voice: asStory || shareToStory ? storyVoice : null,
     });
-    setCaption(''); setTopic(''); setAiLabel(false); setLoopVideo(true); setShareToStory(false); setStoryMusic(null);
+    setCaption(''); setTopic(''); setAiLabel(false); setLoopVideo(true); setShareToStory(false); setStoryMusic(null); setStoryVoice(null); setVoiceSeconds(0);
     setFile(null); setSelectedFiles([]); setActiveFileIndex(0); setSourcePost(null); setSheetOpen(false); setView('gallery');
     navigation.navigate('Main', { screen: asStory ? 'Stories' : 'Rimlight' });
   }
@@ -351,6 +402,15 @@ export default function Upload() {
                 </View>
               </Row>
               <Row label="Share to story"><Switch value={shareToStory} onValueChange={setShareToStory} /></Row>
+              {(toStory || shareToStory) && <Row label="Voice note">
+                <View style={styles.voiceControls}>
+                  <Pressable style={[styles.voiceButton, voiceRecording && styles.voiceButtonRecording]} onPress={voiceRecording ? stopVoiceRecording : startVoiceRecording} accessibilityRole="button" accessibilityLabel={voiceRecording ? 'Stop voice recording' : 'Record a story voice note'}>
+                    <Icon name={voiceRecording ? 'square' : 'mic'} size={16} color="#fff" />
+                    <Text style={styles.voiceButtonText}>{voiceRecording ? `Stop ${voiceSeconds}s` : storyVoice ? 'Re-record' : 'Record voice'}</Text>
+                  </Pressable>
+                  {storyVoice && !voiceRecording && <Pressable onPress={() => setStoryVoice(null)} accessibilityLabel="Remove voice note"><Icon name="x" size={18} color={colors.text} /></Pressable>}
+                </View>
+              </Row>}
               {(toStory || shareToStory) && <Row label="Music">
                 <Pressable style={styles.musicPick} onPress={() => navigation.navigate('MusicPicker', { selectedId: storyMusic?.id || null, onSelect: setStoryMusic })} accessibilityRole="button" accessibilityLabel={storyMusic ? `Change music: ${storyMusic.title}` : 'Add music to your story'}>
                   <Text style={styles.musicPickText} numberOfLines={1}>{storyMusic ? storyMusic.title : 'Add music'}</Text>
@@ -439,6 +499,10 @@ const styles = StyleSheet.create({
   storyPill: { backgroundColor: '#fff' },
   storyText: { color: '#000', fontSize: 17, fontWeight: '700' },
   musicPick: { maxWidth: 180, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: '#1f232a' },
+  voiceControls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  voiceButton: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 18, backgroundColor: '#555' },
+  voiceButtonRecording: { backgroundColor: '#d9304f' },
+  voiceButtonText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   musicPickText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   dim: { opacity: 0.6 },
 
