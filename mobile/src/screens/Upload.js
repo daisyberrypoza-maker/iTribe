@@ -20,10 +20,12 @@ const CTA_OPTIONS = ['Shop Now', 'Learn More', 'Sign Up', 'Contact Us', 'Downloa
 async function requestGalleryPermission() {
   if (Platform.OS !== 'android') return true;
   const perms = Platform.Version >= 33
-    ? [PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES, PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO]
+    ? [PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES, PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+      ...(Platform.Version >= 34 && PermissionsAndroid.PERMISSIONS.READ_MEDIA_VISUAL_USER_SELECTED ? [PermissionsAndroid.PERMISSIONS.READ_MEDIA_VISUAL_USER_SELECTED] : [])]
     : [PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
   const result = await PermissionsAndroid.requestMultiple(perms);
-  return Object.values(result).every((r) => r === PermissionsAndroid.RESULTS.GRANTED);
+  // Allow photo-only or Android 14 selected-photo access instead of requiring every permission.
+  return Object.values(result).some((value) => value === PermissionsAndroid.RESULTS.GRANTED);
 }
 
 function fromAsset(asset) {
@@ -47,6 +49,10 @@ export default function Upload() {
   const [view, setView] = useState('gallery');
   const [tab, setTab] = useState('Camera Roll');
   const [recents, setRecents] = useState([]);
+  const [galleryCursor, setGalleryCursor] = useState(null);
+  const [galleryHasNextPage, setGalleryHasNextPage] = useState(false);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const [galleryPermissionReady, setGalleryPermissionReady] = useState(false);
   const [memories, setMemories] = useState([]);
   const [file, setFile] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -136,19 +142,37 @@ export default function Upload() {
   }, []);
 
 
-  // Camera roll thumbnails
+  // Camera roll thumbnails: page through the full library instead of stopping at 90 assets.
+  const loadGalleryPage = async (after = null) => {
+    if (galleryLoading || (after && !galleryHasNextPage)) return;
+    setGalleryLoading(true);
+    try {
+      const page = await CameraRoll.getPhotos({ first: 90, assetType: 'All', ...(after ? { after } : {}) });
+      const next = page.edges.map((edge) => ({
+        uri: edge.node.image.uri,
+        name: edge.node.image.filename || 'media',
+        type: edge.node.type || 'image/jpeg',
+      }));
+      setRecents((current) => {
+        const known = new Set(current.map((item) => item.uri));
+        return [...current, ...next.filter((item) => !known.has(item.uri))];
+      });
+      setGalleryCursor(page.page_info?.end_cursor || null);
+      setGalleryHasNextPage(Boolean(page.page_info?.has_next_page));
+    } catch (error) { logError(error); }
+    finally { setGalleryLoading(false); }
+  };
+
   useEffect(() => {
+    let active = true;
     (async () => {
       try {
-        if (!(await requestGalleryPermission())) return;
-        const page = await CameraRoll.getPhotos({ first: 90, assetType: 'All' });
-        setRecents(page.edges.map((e) => ({
-          uri: e.node.image.uri,
-          name: e.node.image.filename || 'media',
-          type: e.node.type || 'image/jpeg',
-        })));
-      } catch (e) { logError(e); }
+        if (!(await requestGalleryPermission()) || !active) return;
+        setGalleryPermissionReady(true);
+        await loadGalleryPage();
+      } catch (error) { if (active) logError(error); }
     })();
+    return () => { active = false; };
   }, []);
 
   // Memories: the person's own posts
@@ -280,7 +304,15 @@ export default function Upload() {
             </Pressable>
           ))}
         </View>
-        <ScrollView contentContainerStyle={styles.grid}>
+        <ScrollView
+          contentContainerStyle={styles.grid}
+          onScroll={({ nativeEvent }) => {
+            const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+            if (tab === 'Camera Roll' && galleryHasNextPage && !galleryLoading
+              && layoutMeasurement.height + contentOffset.y >= contentSize.height - 500) loadGalleryPage(galleryCursor);
+          }}
+          scrollEventThrottle={250}
+        >
           {tab === 'Camera Roll' ? (
             <>
               <Pressable style={[styles.tile, { width: tileSize, height: tileSize }, styles.pickTile]} onPress={pickFromLibrary} accessibilityLabel="Choose from your phone">
@@ -301,6 +333,8 @@ export default function Upload() {
                 : <Image source={{ uri: mediaUrl(item.mediaUrl) }} style={styles.fill} />}
             </Pressable>
           ))}
+          {tab === 'Camera Roll' && galleryLoading && <Text style={styles.galleryLoading}>Loading more media…</Text>}
+          {tab === 'Camera Roll' && galleryPermissionReady && !recents.length && !galleryLoading && <Text style={styles.galleryLoading}>No accessible photos or videos found.</Text>}
         </ScrollView>
       </View>
     );
@@ -483,6 +517,7 @@ const styles = StyleSheet.create({
   tabOn: { color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   tile: { backgroundColor: '#e9e9ee', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  galleryLoading: { width: '100%', padding: 18, textAlign: 'center', color: colors.muted, fontSize: 13 },
   pickTile: { backgroundColor: colors.surface },
   fill: { width: '100%', height: '100%' },
 
