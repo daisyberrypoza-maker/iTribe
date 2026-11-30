@@ -61,6 +61,18 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   // Expired session: clear it so the router sends the user to /login.
   if (res.status === 401 && token) logout();
 
+  // A 428 from a protected publish/message endpoint triggers one explicit acceptance prompt.
+  if (res.status === 428 && token && path !== '/v1/auth/accept-terms') {
+    const accepted = window.confirm('Terms of Service\\n\\nReview and accept the RimSocial Terms of Service before publishing or sending your first message. Select OK to accept and continue.');
+    if (accepted) {
+      const termsResponse = await fetch(`${API_BASE}/v1/auth/accept-terms`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      });
+      if (termsResponse.ok) return api(path, { method, body, headers });
+    }
+  }
+
   if (!res.ok) {
     // Keep technical response details in developer logs, never expose them in UI messages.
     console.warn('[RimSocial] API request failed:', {
