@@ -8013,3 +8013,69 @@ button:not(.story-bubble):not(.tap):not(.mention-inline):not(.share-target),
   color: #17191f !important;
 }
 .auth-screen .auth-error { color: #c5223b !important; }
+
+
+/* iTribe palette authority: replace legacy pure-black/white global overrides with
+   the approved charcoal + orange brand. Immersive media remains dark by design. */
+:root {
+  color-scheme: dark !important;
+  --bg: #1A1816;
+  --surface: #272425;
+  --surface-2: #302D2E;
+  --line: #393536;
+  --text: #FFFFFF;
+  --muted: #A6A2A2;
+  --brand: #FF7600;
+  --brand-a: #FF7600;
+  --brand-b: #FF7600;
+  --on-brand: #1A1816;
+}
+html, body, #root, .app, .feed, .post, .route-loading {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+.bottomnav, .bottomnav.bottomnav-dark,
+body:has(.cam-page) .bottomnav {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+.bottomnav a, .bottomnav.bottomnav-dark a { color: var(--muted) !important; }
+.bottomnav a.active, .bottomnav a.active svg,
+.bottomnav.bottomnav-dark a.active, .bottomnav.bottomnav-dark a.active svg {
+  color: var(--brand) !important;
+  stroke: var(--brand) !important;
+}
+.rv-sheet-backdrop .rv-sheet, .rv-sheet, .share-sheet,
+.cmp, .cmp .ig-compose-top, .up-page, .up-editor,
+.auth-screen, .live-page, .live-page .live-card {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+.rv-sheet .rv-sheet-head strong, .rv-sheet .rv-comment-body p,
+.rv-sheet .rv-name, .share-sheet, .share-name,
+.cmp .ig-compose-top h2, .cmp .ig-icon-btn,
+.auth-screen .auth-intro h1, .auth-screen .auth-form label {
+  color: var(--text) !important;
+}
+.rv-sheet .rv-time, .rv-sheet .rv-empty, .share-empty,
+.share-count, .auth-screen .auth-intro > p:last-child {
+  color: var(--muted) !important;
+}
+.rv-sheet .rv-compose, .rv-sheet .rv-emojis,
+.share-actions, .share-sheet .share-search,
+.cmp .ig-row, .cmp .ig-caption {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+.rv-sheet .rv-compose input, .share-search,
+.cmp-chips button, .cmp-templates button, .cmp-select,
+.cmp .ig-choice label, .cmp-tile,
+.auth-screen input, .auth-screen select {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+.bottomnav .add-btn .add-face { color: var(--brand) !important; }
+.post .rail button, .post .info { color: var(--text); }
+/* White panels remain available only where a component explicitly opts into .surface-light. */
