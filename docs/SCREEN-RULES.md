@@ -1,4 +1,4 @@
-# RimSocial screen rules
+# iTribe screen rules
 
 These rules describe how each screen must behave. They apply to the React.js website (`frontend/`) and the Pure React Native app (`mobile/`) on Android, iOS and iPad. Keep feature behavior, navigation rules, data contracts and permissions aligned across both clients; platform-specific controls and layout may differ where required.
 
