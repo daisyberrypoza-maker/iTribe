@@ -630,7 +630,7 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       User.findByPk(me, { attributes: ['avatarUrl', 'coverUrl'] }),
       Post.findAll({
         where: { authorId: me },
-        attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'voiceUrl'],
+        attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'voiceUrl', 'isStory'],
       }),
       AudioTrack.findAll({ where: { uploadedById: me }, attributes: ['id', 'mediaUrl'] }),
       Follow.findAll({ where: { followerId: me }, attributes: ['followeeId'], raw: true }),
@@ -639,6 +639,22 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       Repost.findAll({ where: { userId: me }, attributes: ['postId'], raw: true }),
       Follow.findAll({ where: { followeeId: me }, attributes: ['followerId'], raw: true }),
     ]);
+    const ownedPostIds = ownedPosts.map((post) => post.id);
+    const ownedStoryIds = ownedPosts.filter((post) => post.isStory).map((post) => post.id);
+    // Remove the deleted user's comments and comments attached to their removed posts,
+    // including the likes on those comments, so no orphaned discussion remains.
+    const commentsToRemove = await PostComment.findAll({
+      where: {
+        [Op.or]: [
+          { userId: me },
+          ...(ownedPostIds.length ? [{ postId: { [Op.in]: ownedPostIds } }] : []),
+        ],
+      },
+      attributes: ['id', 'postId'],
+      raw: true,
+    });
+    const commentIdsToRemove = commentsToRemove.map((comment) => comment.id);
+
     if (!account) throw httpError(404, 'User not found');
 
     const deletedMarker = 'acct-deleted:' + me;
@@ -685,12 +701,27 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       // Remove account-owned engagement and personal preference records. Keep DMs, group messages,
       // reports, orders and financial/audit records so other users and compliance history are preserved.
       await Promise.all([
-        PostLike.destroy({ where: { userId: me }, transaction }),
-        CommentLike.destroy({ where: { userId: me }, transaction }),
-        PostComment.destroy({ where: { userId: me }, transaction }),
-        StoryLike.destroy({ where: { userId: me }, transaction }),
-        StoryView.destroy({ where: { viewerId: me }, transaction }),
-        Repost.destroy({ where: { userId: me }, transaction }),
+        PostLike.destroy({
+          where: { [Op.or]: [{ userId: me }, ...(ownedPostIds.length ? [{ postId: { [Op.in]: ownedPostIds } }] : [])] },
+          transaction,
+        }),
+        CommentLike.destroy({
+          where: { [Op.or]: [{ userId: me }, ...(commentIdsToRemove.length ? [{ commentId: { [Op.in]: commentIdsToRemove } }] : [])] },
+          transaction,
+        }),
+        ...(commentIdsToRemove.length ? [PostComment.destroy({ where: { id: { [Op.in]: commentIdsToRemove } }, transaction })] : []),
+        StoryLike.destroy({
+          where: { [Op.or]: [{ userId: me }, ...(ownedStoryIds.length ? [{ postId: { [Op.in]: ownedStoryIds } }] : [])] },
+          transaction,
+        }),
+        StoryView.destroy({
+          where: { [Op.or]: [{ viewerId: me }, ...(ownedStoryIds.length ? [{ storyId: { [Op.in]: ownedStoryIds } }] : [])] },
+          transaction,
+        }),
+        Repost.destroy({
+          where: { [Op.or]: [{ userId: me }, ...(ownedPostIds.length ? [{ postId: { [Op.in]: ownedPostIds } }] : [])] },
+          transaction,
+        }),
         SavedPost.destroy({ where: { userId: me }, transaction }),
         UserMute.destroy({ where: { [Op.or]: [{ userId: me }, { mutedUserId: me }] }, transaction }),
         GroupMember.destroy({ where: { userId: me }, transaction }),
