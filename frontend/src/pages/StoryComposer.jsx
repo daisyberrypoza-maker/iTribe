@@ -48,6 +48,12 @@ export default function StoryComposer() {
       return;
     }
     try {
+      const current = await api('/v1/auth/me');
+      if (!current.user?.termsAcceptedAt) {
+        const accepted = window.confirm('Terms of Service\\n\\nBefore publishing your first story, review and accept the RimSocial Terms of Service. Select OK to accept and continue.');
+        if (!accepted) throw new Error('Accept the Terms of Service before publishing');
+        await api('/v1/auth/accept-terms', { method: 'POST' });
+      }
       const form = new FormData();
       form.append('text', text.trim());
       form.append('background', bgKey);
