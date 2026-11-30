@@ -33,7 +33,7 @@ export class ApiError extends Error {
 
 export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   if (Capacitor.isNativePlatform() && !API_BASE) {
-    console.error('[RimSocial] Native API configuration is missing. Set VITE_API_URL and rebuild the app.');
+    console.error('[iTribe] Native API configuration is missing. Set VITE_API_URL and rebuild the app.');
     throw new ApiError('The app is not connected to its service yet. Please try again later.', 0);
   }
 
@@ -51,7 +51,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
     res = await fetch(`${API_BASE}${path}`, { method, headers: h, body });
   } catch (error) {
     useAppStore.getState().setOffline(true);
-    console.warn('[RimSocial] API network request failed:', { method, path, cause: error?.message });
+    console.warn('[iTribe] API network request failed:', { method, path, cause: error?.message });
     throw new ApiError(safeErrorMessage(0), 0);
   }
 
@@ -63,7 +63,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
 
   // A 428 from a protected publish/message endpoint triggers one explicit acceptance prompt.
   if (res.status === 428 && token && path !== '/v1/auth/accept-terms') {
-    const accepted = window.confirm('Terms of Service\\n\\nReview and accept the RimSocial Terms of Service before publishing or sending your first message. Select OK to accept and continue.');
+    const accepted = window.confirm('Terms of Service\\n\\nReview and accept the iTribe Terms of Service before publishing or sending your first message. Select OK to accept and continue.');
     if (accepted) {
       const termsResponse = await fetch(`${API_BASE}/v1/auth/accept-terms`, {
         method: 'POST',
@@ -75,7 +75,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
 
   if (!res.ok) {
     // Keep technical response details in developer logs, never expose them in UI messages.
-    console.warn('[RimSocial] API request failed:', {
+    console.warn('[iTribe] API request failed:', {
       method,
       path,
       status: res.status,
@@ -119,7 +119,7 @@ export function apiWithProgress(path, { method = 'POST', body, headers = {}, onU
       const data = xhr.status === 204 ? null : (() => { try { return JSON.parse(xhr.responseText || 'null'); } catch { return null; } })();
       if (xhr.status === 401 && token) logout();
       if (xhr.status < 200 || xhr.status >= 300) {
-        console.warn('[RimSocial] API upload failed:', { method, path, status: xhr.status, serverMessage: typeof data?.error === 'string' ? data.error : undefined });
+        console.warn('[iTribe] API upload failed:', { method, path, status: xhr.status, serverMessage: typeof data?.error === 'string' ? data.error : undefined });
         reject(new ApiError(safeErrorMessage(xhr.status), xhr.status));
         return;
       }
