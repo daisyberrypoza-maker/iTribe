@@ -1,25 +1,24 @@
 import { Capacitor } from '@capacitor/core';
+import { DEFAULT_API_BASE } from '../../../shared/api-config';
 
-// Base URL of the API. Empty in web development (Vite proxies /v1).
-// Set VITE_API_URL for Android builds, since the app runs from local files.
-export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+// Keep same-origin Vite proxy in development; use the shared production API by default.
+export const API_BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : DEFAULT_API_BASE)).replace(/\\/$/, '');
 
-// Server media paths look like "/uploads/file.mp4"; make them absolute on mobile.
+// Server media paths remain relative on the website unless an API host is configured.
 export function mediaUrl(path) {
   if (!path) return path;
-  return path.startsWith('/') ? `${API_BASE}${path}` : path;
+  if (/^https?:\\/\\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
 // A public web URL is required for links shared from a native Android/iOS app.
-// Do not share capacitor://localhost links outside the app.
 export function postShareUrl(postId) {
-  const configured = (import.meta.env.VITE_PUBLIC_APP_URL || '').replace(/\/$/, '');
+  const configured = (import.meta.env.VITE_PUBLIC_APP_URL || '').replace(/\\/$/, '');
   const base = configured || (!Capacitor.isNativePlatform() ? window.location.origin : '');
   return base ? base + '/p/' + encodeURIComponent(postId) : null;
 }
 
-// Cloudinary videos are served as a smaller, compressed stream (auto quality and format, max 720px wide),
-// so phones download far less before playback starts. Other URLs are returned unchanged.
+// Cloudinary videos use the same compressed stream as React Native.
 export function videoStreamUrl(url) {
   if (!url || !url.includes('res.cloudinary.com/') || !url.includes('/video/upload/') || url.includes('/video/upload/q_auto')) return url;
   return url.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_720,c_limit/');
