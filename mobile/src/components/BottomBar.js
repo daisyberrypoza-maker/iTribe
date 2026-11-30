@@ -7,7 +7,7 @@ import { playChime } from '../lib/chime';
 import { colors } from '../theme';
 
 // Bottom bar, Snapchat order: Search (discovery, first slot), Chat, Add (camera), Stories, iTribe (spotlight). The Explore screen is now Find friends, opened from the user+ icon.
-// No text labels. The active icon is filled: black on the light bar, black on the light bar.
+// No text labels. The active icon is filled on the light bar.
 const TABS = [
   { name: 'Search', icon: 'search' },
   { name: 'Chat', icon: 'message-circle' },
