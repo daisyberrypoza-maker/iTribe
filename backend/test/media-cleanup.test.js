@@ -74,6 +74,7 @@ test('shared assets are never deleted or queued for deletion', async () => {
   let deleteCalls = 0;
   let queueCalls = 0;
   Post.count = async () => 1;
+  Post.findAll = async () => [];
   User.count = async () => 0;
   AudioTrack.count = async () => 0;
   MediaCleanupJob.findOrCreate = async () => { queueCalls += 1; return [{ status: 'pending', attempts: 0, async update() {} }, true]; };
