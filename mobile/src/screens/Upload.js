@@ -267,7 +267,10 @@ export default function Upload() {
         <View style={styles.galleryTop}>
           <Pressable onPress={() => navigation.goBack()} accessibilityLabel="Close" hitSlop={10}><Icon name="chevron-down" size={30} color={colors.text} /></Pressable>
           <Text style={styles.title}>{toStory ? 'Post To Story' : 'Post'}</Text>
-          <Pressable onPress={openCamera} accessibilityLabel="Take a photo or video" hitSlop={10}><Icon name="camera" size={26} color={colors.text} /></Pressable>
+          <View style={styles.galleryActions}>
+            {toStory && <Pressable onPress={() => navigation.navigate('StoryComposer')} accessibilityLabel="Create text story" hitSlop={10}><Text style={styles.textStoryAction}>Aa</Text></Pressable>}
+            <Pressable onPress={openCamera} accessibilityLabel="Take a photo or video" hitSlop={10}><Icon name="camera" size={26} color={colors.text} /></Pressable>
+          </View>
         </View>
         <View style={styles.tabs}>
           {['Memories', 'Camera Roll'].map((name) => (
@@ -472,6 +475,8 @@ const styles = StyleSheet.create({
   gallery: { flex: 1, backgroundColor: colors.bg, paddingTop: 0 },
   galleryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, paddingHorizontal: 12 },
   title: { fontSize: 19, fontWeight: '600', color: colors.text },
+  galleryActions: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  textStoryAction: { fontSize: 20, fontWeight: '800', color: colors.text },
   tabs: { flexDirection: 'row', justifyContent: 'center', gap: 36, paddingVertical: 8 },
   tab: { fontSize: 18, fontWeight: '600', color: '#9a9aa1' },
   tabOn: { color: colors.text },
