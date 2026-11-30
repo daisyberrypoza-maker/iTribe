@@ -47,6 +47,8 @@ export default function Upload() {
   const [recents, setRecents] = useState([]);
   const [memories, setMemories] = useState([]);
   const [file, setFile] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [activeFileIndex, setActiveFileIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -130,7 +132,11 @@ export default function Upload() {
   }, [route.params?.captured]);
 
   function choose(item) {
-    setFile(item);
+    const items = (Array.isArray(item) ? item : [item]).filter(Boolean).slice(0, toStory ? 1 : 10);
+    if (!items.length) return;
+    setSelectedFiles(items);
+    setActiveFileIndex(0);
+    setFile(items[0]);
     setPlaying(false);
     setView('editor');
   }
@@ -142,9 +148,9 @@ export default function Upload() {
   }
 
   async function pickFromLibrary() {
-    const r = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: 1 }).catch(logError);
-    const asset = r?.assets?.[0];
-    if (asset) choose(fromAsset(asset));
+    const r = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: toStory ? 1 : 10 }).catch(logError);
+    const assets = (r?.assets || []).map(fromAsset);
+    if (assets.length) choose(assets);
   }
 
   function onCaptionChange(value) {
@@ -189,10 +195,11 @@ export default function Upload() {
     startUpload({
       toStory: asStory, file, caption: caption.trim(), topic: topic.trim(), aiLabel, allowRemix, visibility,
       sourcePostId: sourcePost?.id, sponsor, shareToStory,
+      files: !asStory && selectedFiles.length > 1 ? selectedFiles : null,
       music: asStory || shareToStory ? storyMusic : null,
     });
     setCaption(''); setTopic(''); setAiLabel(false); setShareToStory(false); setStoryMusic(null);
-    setFile(null); setSourcePost(null); setSheetOpen(false); setView('gallery');
+    setFile(null); setSelectedFiles([]); setActiveFileIndex(0); setSourcePost(null); setSheetOpen(false); setView('gallery');
     navigation.navigate('Main', { screen: asStory ? 'Stories' : 'Rimlight' });
   }
 
@@ -264,6 +271,24 @@ export default function Upload() {
           )}
         </View>
       </View>
+
+      {selectedFiles.length > 1 && !toStory && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selectedStrip}>
+          {selectedFiles.map((item, index) => (
+            <Pressable
+              key={item.uri}
+              onPress={() => { setActiveFileIndex(index); setFile(item); setPlaying(false); }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeFileIndex === index }}
+              accessibilityLabel={`Preview item ${index + 1} of ${selectedFiles.length}`}
+              style={[styles.selectedThumb, activeFileIndex === index && styles.selectedThumbActive]}
+            >
+              <Image source={{ uri: item.uri }} style={styles.fill} resizeMode="cover" />
+              <View style={styles.selectedNumber}><Text style={styles.selectedNumberText}>{index + 1}</Text></View>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
 
       <View style={styles.bottom}>
         <Pressable style={styles.round} onPress={saveToDevice} accessibilityLabel="Save to your phone"><Download size={24} color="#fff" /></Pressable>
@@ -392,6 +417,11 @@ const styles = StyleSheet.create({
   captionText: { color: '#fff', fontSize: 16, fontWeight: '600', flexShrink: 1 },
   media: { flex: 1, margin: 12, marginTop: 4, borderRadius: 22, overflow: 'hidden', backgroundColor: '#111' },
   tools: { position: 'absolute', right: 10, top: 16, alignItems: 'center', gap: 18 },
+  selectedStrip: { height: 62, paddingHorizontal: 12, alignItems: 'center', gap: 8 },
+  selectedThumb: { width: 48, height: 48, borderRadius: 6, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
+  selectedThumbActive: { borderColor: '#f5d90a' },
+  selectedNumber: { position: 'absolute', right: 2, top: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center' },
+  selectedNumberText: { color: '#fff', fontSize: 10, fontWeight: '700' },
   toolBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   toolT: { color: '#fff', fontSize: 24, fontWeight: '700' },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 24 },
