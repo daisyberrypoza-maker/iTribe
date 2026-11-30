@@ -48,7 +48,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
     res = await fetch(`${API_BASE}${path}`, { method, headers: h, body: payload });
   } catch (error) {
     setOffline(true);
-    console.warn('[RimSocial] API network request failed:', {
+    console.warn('[iTribe] API network request failed:', {
       method,
       path,
       cause: error?.message,
@@ -65,7 +65,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   if (res.status === 428 && token && path !== '/v1/auth/accept-terms') {
     const accepted = await new Promise((resolve) => Alert.alert(
       'Terms of Service',
-      'Review and accept the RimSocial Terms of Service before publishing or sending your first message.',
+      'Review and accept the iTribe Terms of Service before publishing or sending your first message.',
       [{ text: 'Not now', style: 'cancel', onPress: () => resolve(false) }, { text: 'Accept', onPress: () => resolve(true) }],
       { cancelable: false, onDismiss: () => resolve(false) },
     ));
@@ -79,7 +79,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   }
 
   if (!res.ok) {
-    console.warn('[RimSocial] API request failed:', {
+    console.warn('[iTribe] API request failed:', {
       method,
       path,
       status: res.status,
@@ -131,7 +131,7 @@ export function apiWithProgress(path, { method = 'POST', body, headers = {}, onU
       })();
       if (xhr.status === 401 && token) logout();
       if (xhr.status < 200 || xhr.status >= 300) {
-        console.warn('[RimSocial] API upload failed:', {
+        console.warn('[iTribe] API upload failed:', {
           method,
           path,
           status: xhr.status,
