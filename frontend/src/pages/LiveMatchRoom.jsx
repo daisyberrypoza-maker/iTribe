@@ -253,7 +253,7 @@ export default function LiveMatchRoom() {
   }
 
   return <main className="page live-room-page">
-    <header className="section-heading"><div><span className="chip">RIM SOCIAL LIVE</span><h1>Creator Match</h1><p className="muted">Private creator-to-creator video connection</p></div><Link className="studio-share" to="/creator">Back to studio</Link></header>
+    <header className="section-heading"><div><span className="chip">ITRIBE LIVE</span><h1>Creator Match</h1><p className="muted">Private creator-to-creator video connection</p></div><Link className="studio-share" to="/creator">Back to studio</Link></header>
     {error && <p className="error" role="alert">{error}</p>}
     {!match ? <p className="muted"></p> : <>
       <section className="live-room-videos">
