@@ -144,7 +144,7 @@ export default function Profile() {
   }
 
   function shareProfile() {
-    Share.share({ message: `@${user?.username || username} on RimSocial` }).catch(logError);
+    Share.share({ message: `@${user?.username || username} on iTribe` }).catch(logError);
   }
 
   function refreshProfile() {
