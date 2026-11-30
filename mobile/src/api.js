@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { useAppStore } from './store';
 import { API_BASE } from './config';
 
@@ -59,6 +60,24 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   const data = res.status === 204 ? null : await res.json().catch(() => null);
 
   if (res.status === 401 && token) logout();
+
+  // Match the web client: ask once, accept explicitly, then retry the blocked action.
+  if (res.status === 428 && token && path !== '/v1/auth/accept-terms') {
+    const accepted = await new Promise((resolve) => Alert.alert(
+      'Terms of Service',
+      'Review and accept the RimSocial Terms of Service before publishing or sending your first message.',
+      [{ text: 'Not now', style: 'cancel', onPress: () => resolve(false) }, { text: 'Accept', onPress: () => resolve(true) }],
+      { cancelable: false, onDismiss: () => resolve(false) },
+    ));
+    if (accepted) {
+      const termsResponse = await fetch(`${API_BASE}/v1/auth/accept-terms`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      });
+      if (termsResponse.ok) return api(path, { method, body, headers });
+    }
+  }
+
   if (!res.ok) {
     console.warn('[RimSocial] API request failed:', {
       method,
