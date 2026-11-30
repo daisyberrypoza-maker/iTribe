@@ -55,6 +55,7 @@ export default function Upload() {
   const [caption, setCaption] = useState('');
   const [topic, setTopic] = useState('');
   const [aiLabel, setAiLabel] = useState(false);
+  const [loopVideo, setLoopVideo] = useState(true);
   const [shareToStory, setShareToStory] = useState(false);
   const [storyMusic, setStoryMusic] = useState(null); // chosen sound for the story
   const [allowRemix, setAllowRemix] = useState(false);
@@ -196,10 +197,11 @@ export default function Upload() {
       toStory: asStory, file, caption: caption.trim(), topic: topic.trim(), aiLabel, allowRemix, visibility,
       sourcePostId: sourcePost?.id, sponsor, shareToStory,
       files: !asStory && selectedFiles.length > 1 ? selectedFiles : null,
+      loopVideo,
       storyFiles: asStory && selectedFiles.length > 1 ? selectedFiles : null,
       music: asStory || shareToStory ? storyMusic : null,
     });
-    setCaption(''); setTopic(''); setAiLabel(false); setShareToStory(false); setStoryMusic(null);
+    setCaption(''); setTopic(''); setAiLabel(false); setLoopVideo(true); setShareToStory(false); setStoryMusic(null);
     setFile(null); setSelectedFiles([]); setActiveFileIndex(0); setSourcePost(null); setSheetOpen(false); setView('gallery');
     navigation.navigate('Main', { screen: asStory ? 'Stories' : 'Rimlight' });
   }
@@ -353,6 +355,7 @@ export default function Upload() {
                   <Text style={styles.musicPickText} numberOfLines={1}>{storyMusic ? storyMusic.title : 'Add music'}</Text>
                 </Pressable>
               </Row>}
+              {isVideo && !toStory && <Row label="Loop video in feeds"><Switch value={loopVideo} onValueChange={setLoopVideo} /></Row>}
               <Row label="Allow remixing"><Switch value={allowRemix} onValueChange={setAllowRemix} /></Row>
               <Row label="AI-generated or AI-altered"><Switch value={aiLabel} onValueChange={setAiLabel} /></Row>
               {visibility === 'public' && <Row label="Paid partnership"><Switch value={isSponsored} onValueChange={setIsSponsored} /></Row>}
