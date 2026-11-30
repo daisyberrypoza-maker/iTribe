@@ -150,8 +150,8 @@ router.get('/audius/trending', async (req, res, next) => {
   try {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 30));
     const offset = Math.min(10000, Math.max(0, parseInt(req.query.offset, 10) || 0));
-    const items = await audius.trending(limit, offset);
-    res.json({ items, hasMore: items.length === limit, nextOffset: offset + items.length });
+    const page = await audius.trending(limit, offset);
+    res.json(page);
   } catch (e) { next(e); }
 });
 
@@ -162,8 +162,8 @@ router.get('/audius/search', async (req, res, next) => {
     if (!q) return res.json({ items: [] });
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 30));
     const offset = Math.min(10000, Math.max(0, parseInt(req.query.offset, 10) || 0));
-    const items = await audius.search(q, limit, offset);
-    res.json({ items, hasMore: items.length === limit, nextOffset: offset + items.length });
+    const page = await audius.search(q, limit, offset);
+    res.json(page);
   } catch (e) { next(e); }
 });
 
