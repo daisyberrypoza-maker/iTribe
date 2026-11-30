@@ -630,7 +630,7 @@ router.delete('/me', requireAuth, async (req, res, next) => {
       User.findByPk(me, { attributes: ['avatarUrl', 'coverUrl'] }),
       Post.findAll({
         where: { authorId: me },
-        attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'voiceUrl', 'isStory'],
+        attributes: ['id', 'kind', 'mediaUrl', 'mediaPublicId', 'mediaItems', 'voiceUrl', 'isStory'],
       }),
       AudioTrack.findAll({ where: { uploadedById: me }, attributes: ['id', 'mediaUrl'] }),
       Follow.findAll({ where: { followerId: me }, attributes: ['followeeId'], raw: true }),
