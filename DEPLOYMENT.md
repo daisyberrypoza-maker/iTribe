@@ -1,4 +1,4 @@
-# RimSocial deployment and readiness
+# iTribe deployment and readiness
 
 ## Frontend and API can be deployed independently
 
