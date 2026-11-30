@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { api } from '../api';
+import { api, apiWithProgress } from '../api';
 import { useAppStore } from '../store';
 import { loadPage } from './paged';
 import { toast, logError } from './toast';
@@ -26,16 +26,24 @@ async function ensureTermsAccepted() {
   await api('/v1/auth/accept-terms', { method: 'POST' });
 }
 
+function setUploadProgress(percent, status) {
+  const current = useAppStore.getState().pendingUpload;
+  if (!current) return;
+  const next = Math.max(Number(current.progress) || 0, Math.min(100, Math.round(percent)));
+  useAppStore.getState().setPendingUpload({ ...current, progress: next, status });
+}
+
 export function startUpload(job) {
   const { toStory, file, files, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
   const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
   const primaryFile = toStory ? file : postFiles[0];
   const mediaKind = String(primaryFile.type || '').startsWith('video/') ? 'video' : 'image';
-  useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: primaryFile.uri, mediaKind });
+  useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: primaryFile.uri, mediaKind, progress: 0, status: 'Preparing media' });
 
   const mediaPart = (item) => ({ uri: item.uri, name: item.name || 'upload', type: item.type || 'application/octet-stream' });
 
   (async () => {
+    await ensureTermsAccepted();
     const fd = new FormData();
     fd.append('caption', caption || '');
     fd.append('topic', topic || '');
@@ -52,17 +60,28 @@ export function startUpload(job) {
     }
     if (toStory) appendMusic(fd, music);
     for (const item of (toStory ? [file] : postFiles)) fd.append('media', mediaPart(item));
-    await api(toStory ? '/v1/stories' : '/v1/posts', { method: 'POST', body: fd });
+    await apiWithProgress(toStory ? '/v1/stories' : '/v1/posts', {
+      method: 'POST',
+      body: fd,
+      onUploadProgress: ({ percent }) => setUploadProgress(percent * 0.9, toStory ? 'Uploading story' : 'Uploading post'),
+    });
 
     if (!toStory && shareToStory) {
       const storyFd = new FormData();
       appendMusic(storyFd, music);
       storyFd.append('media', mediaPart(primaryFile));
       storyFd.append('caption', (caption || '').slice(0, 200));
-      try { await api('/v1/stories', { method: 'POST', body: storyFd }); }
+      try {
+        await apiWithProgress('/v1/stories', {
+          method: 'POST',
+          body: storyFd,
+          onUploadProgress: ({ percent }) => setUploadProgress(90 + percent * 0.1, 'Sharing to Story'),
+        });
+      }
       catch (storyError) { toast('Post published, but Story sharing failed'); logError(storyError); }
     }
 
+    setUploadProgress(100, 'Finishing');
     if (toStory) {
       const rail = await api('/v1/stories/rail');
       useAppStore.getState().setStoryRail({ items: rail.items || [], updatedAt: Date.now() });
