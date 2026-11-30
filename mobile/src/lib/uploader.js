@@ -34,9 +34,10 @@ function setUploadProgress(percent, status) {
 }
 
 export function startUpload(job) {
-  const { toStory, file, files, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
+  const { toStory, file, files, storyFiles, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
   const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
-  const primaryFile = toStory ? file : postFiles[0];
+  const storyItems = toStory && Array.isArray(storyFiles) && storyFiles.length > 1 ? storyFiles.slice(0, 10) : null;
+  const primaryFile = toStory ? (storyItems?.[0] || file) : postFiles[0];
   const mediaKind = String(primaryFile.type || '').startsWith('video/') ? 'video' : 'image';
   useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: primaryFile.uri, mediaKind, progress: 0, status: 'Preparing media' });
 
@@ -44,27 +45,44 @@ export function startUpload(job) {
 
   (async () => {
     await ensureTermsAccepted();
-    const fd = new FormData();
-    fd.append('caption', caption || '');
-    fd.append('topic', topic || '');
-    fd.append('aiLabel', String(aiLabel));
-    fd.append('allowRemix', String(!toStory && allowRemix));
-    if (sourcePostId) fd.append('sourcePostId', sourcePostId);
-    if (!toStory) fd.append('visibility', visibility);
-    if (!toStory && sponsor) {
-      fd.append('isSponsored', 'true');
-      fd.append('sponsorName', sponsor.name);
-      fd.append('sponsorDescription', sponsor.description);
-      fd.append('sponsorCta', sponsor.cta);
-      fd.append('sponsorUrl', sponsor.url);
+    if (storyItems) {
+      for (let index = 0; index < storyItems.length; index += 1) {
+        const item = storyItems[index];
+        const storyFd = new FormData();
+        storyFd.append('caption', (caption || '').slice(0, 200));
+        appendMusic(storyFd, music);
+        storyFd.append('media', mediaPart(item));
+        const offset = index / storyItems.length * 90;
+        const span = 90 / storyItems.length;
+        await apiWithProgress('/v1/stories', {
+          method: 'POST',
+          body: storyFd,
+          onUploadProgress: ({ percent }) => setUploadProgress(offset + percent * span / 100, `Uploading story ${index + 1} of ${storyItems.length}`),
+        });
+      }
+    } else {
+      const fd = new FormData();
+      fd.append('caption', caption || '');
+      fd.append('topic', topic || '');
+      fd.append('aiLabel', String(aiLabel));
+      fd.append('allowRemix', String(!toStory && allowRemix));
+      if (sourcePostId) fd.append('sourcePostId', sourcePostId);
+      if (!toStory) fd.append('visibility', visibility);
+      if (!toStory && sponsor) {
+        fd.append('isSponsored', 'true');
+        fd.append('sponsorName', sponsor.name);
+        fd.append('sponsorDescription', sponsor.description);
+        fd.append('sponsorCta', sponsor.cta);
+        fd.append('sponsorUrl', sponsor.url);
+      }
+      if (toStory) appendMusic(fd, music);
+      for (const item of (toStory ? [file] : postFiles)) fd.append('media', mediaPart(item));
+      await apiWithProgress(toStory ? '/v1/stories' : '/v1/posts', {
+        method: 'POST',
+        body: fd,
+        onUploadProgress: ({ percent }) => setUploadProgress(percent * 0.9, toStory ? 'Uploading story' : 'Uploading post'),
+      });
     }
-    if (toStory) appendMusic(fd, music);
-    for (const item of (toStory ? [file] : postFiles)) fd.append('media', mediaPart(item));
-    await apiWithProgress(toStory ? '/v1/stories' : '/v1/posts', {
-      method: 'POST',
-      body: fd,
-      onUploadProgress: ({ percent }) => setUploadProgress(percent * 0.9, toStory ? 'Uploading story' : 'Uploading post'),
-    });
 
     if (!toStory && shareToStory) {
       const storyFd = new FormData();
