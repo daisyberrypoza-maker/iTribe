@@ -283,7 +283,9 @@ export default function Upload() {
               accessibilityLabel={`Preview item ${index + 1} of ${selectedFiles.length}`}
               style={[styles.selectedThumb, activeFileIndex === index && styles.selectedThumbActive]}
             >
-              <Image source={{ uri: item.uri }} style={styles.fill} resizeMode="cover" />
+              {String(item.type).startsWith('video/')
+                ? <Video source={{ uri: item.uri }} style={styles.fill} resizeMode="cover" paused muted />
+                : <Image source={{ uri: item.uri }} style={styles.fill} resizeMode="cover" />}
               <View style={styles.selectedNumber}><Text style={styles.selectedNumberText}>{index + 1}</Text></View>
             </Pressable>
           ))}
