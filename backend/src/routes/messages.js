@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { Op, User, DirectMessage, MessageReport, Order, Follow, Post, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, sequelize } = require('../db');
 const redis = require('../redis');
 const { requireAuth } = require('../middleware/auth');
+const { requireTerms } = require('../middleware/requireTerms');
 const liveChat = require('../services/liveChat');
 const { anyFileUpload, chatKindFor } = require('../middleware/upload');
 const { blockedUserIds } = require('../lib/blocks');
@@ -338,7 +339,7 @@ async function notifyGroupMembers(groupId, senderId) {
   } catch { /* push is best effort */ }
 }
 
-router.post('/groups/:groupId/messages', async (req, res, next) => {
+router.post('/groups/:groupId/messages', requireTerms, async (req, res, next) => {
   try {
     const membership = await GroupMember.findOne({ where: { groupId: req.params.groupId, userId: req.user.id }, raw: true });
     if (!membership) throw httpError(404, 'Group not found');
@@ -358,7 +359,7 @@ router.post('/groups/:groupId/messages', async (req, res, next) => {
 });
 
 // Send a photo, video, audio file or voice note to every current member of a group.
-router.post('/groups/:groupId/media', anyFileUpload.single('media'), require('../middleware/verifyUpload').verifyUploads(['photo', 'video', 'audio']), async (req, res, next) => {
+router.post('/groups/:groupId/media', requireTerms, anyFileUpload.single('media'), require('../middleware/verifyUpload').verifyUploads(['photo', 'video', 'audio']), async (req, res, next) => {
   try {
     const membership = await GroupMember.findOne({ where: { groupId: req.params.groupId, userId: req.user.id }, raw: true });
     if (!membership) throw httpError(404, 'Group not found');
@@ -822,7 +823,7 @@ router.get('/share-targets', async (req, res, next) => {
 // Safety ceiling for one share request (spam protection). The app itself has no recipient limit.
 const MAX_SHARE_RECIPIENTS_PER_REQUEST = 500;
 
-router.post('/share', async (req, res, next) => {
+router.post('/share', requireTerms, async (req, res, next) => {
   try {
     const me = req.user.id;
     const items = Array.isArray(req.body?.messages) ? req.body.messages : [];
@@ -868,7 +869,7 @@ router.post('/share', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-router.post('/with/:userId', async (req, res, next) => {
+router.post('/with/:userId', requireTerms, async (req, res, next) => {
   try {
     const me = req.user.id;
     const other = req.params.userId;
@@ -941,7 +942,7 @@ async function claimClientId(me, raw) {
   throw httpError(409, 'This message is already being sent');
 }
 
-router.post('/with/:userId/media', anyFileUpload.single('media'), require('../middleware/verifyUpload').verifyUploads(['photo', 'video', 'audio']), async (req, res, next) => {
+router.post('/with/:userId/media', requireTerms, anyFileUpload.single('media'), require('../middleware/verifyUpload').verifyUploads(['photo', 'video', 'audio']), async (req, res, next) => {
   let claimKey = null;
   try {
     const me = req.user.id;
@@ -1194,7 +1195,7 @@ router.delete('/message/:id', async (req, res, next) => {
 });
 
 // Forward a message to another person as a new message (marked as forwarded).
-router.post('/message/:id/forward', async (req, res, next) => {
+router.post('/message/:id/forward', requireTerms, async (req, res, next) => {
   try {
     const me = req.user.id;
     const row = await findVisibleMessage(me, req.params.id);
