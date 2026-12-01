@@ -278,3 +278,24 @@ button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
 .post .info .snap-title { font-size: 18px !important; line-height: 1.25 !important; margin-bottom: 24px !important; }
 .post .info .snap-sound { font-size: 14px !important; line-height: 1.35 !important; }
 .post .info p { font-size: 14px !important; }
+
+
+/* Final header geometry: two controls left, centered title, two controls right. */
+.tribe-topbar {
+  top: calc(env(safe-area-inset-top, 0px) + 24px) !important;
+  left: 6px !important;
+  right: 6px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  column-gap: 6px !important;
+}
+.tribe-topbar .tribe-top-title {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  pointer-events: none !important;
+}
+.tribe-topbar .tribe-search { margin-right: auto !important; margin-left: 6px !important; }
+.tribe-topbar .tribe-add-friend { margin-left: auto !important; margin-right: 6px !important; }
+.post .rail-btn[aria-label="Open comments"] svg { border-radius: 7px !important; }
