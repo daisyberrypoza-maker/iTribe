@@ -11,5 +11,5 @@ export function rimlightScore(rating) {
 export default function RimlightBadge({ rating }) {
   const score = rimlightScore(rating);
   if (score == null) return null;
-  return <span className="rim-badge" aria-label={`Rimlight rated ${score.toFixed(1)}`}>✦ {score.toFixed(1)}</span>;
+  return <span className="rim-badge" aria-label={`iTribe rated ${score.toFixed(1)}`}>✦ {score.toFixed(1)}</span>;
 }
