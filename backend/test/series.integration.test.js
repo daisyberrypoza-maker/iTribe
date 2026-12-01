@@ -48,7 +48,11 @@ test.before(async () => {
   const path = require('node:path');
   const migration = fs.readFileSync(path.join(__dirname, '../migrations/048-series-episodes.sql'), 'utf8');
   const migrationDb = await mysql.createConnection({
-    ...config.db,
+    host: config.db.host,
+    port: config.db.port,
+    database: config.db.name,
+    user: config.db.user,
+    password: config.db.pass,
     multipleStatements: true,
   });
   try {
