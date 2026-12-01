@@ -400,7 +400,7 @@ export default function Stories() {
                   </>}
                 <span className="st-card-shade" />
                 <RimlightBadge rating={story.rating} />
-                <span className="st-type-badge" aria-label="Rimlight"><Icon name="play" size={14} /></span>
+                <span className="st-type-badge" aria-label="iTribe"><Icon name="play" size={14} /></span>
                 {(story.viewed || viewedDiscoverIds.has(String(story.id))) && <span className="st-watch-again"><Icon name="refresh-cw" size={18} style={{ color: "#b8b8b8" }} /><strong>@{capName(story.author?.username || nameOf(story.author || {}))}</strong></span>}
                 {story.caption && <span className="st-discover-headline">{capHeadline(story.caption)}</span>}
                 <span className="st-card-foot">
