@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAppStore } from '../store.js';
 import { loadPage } from '../lib/paged.js';
 import { api } from '../api.js';
 import { toast } from '../toast.js';
 import PostCard from '../components/PostCard.jsx';
-import Avatar from '../components/Avatar.jsx';
-import Icon from '../components/Icon.jsx';
 import '../pages/UploadStatus.css';
 import { logError } from '../toast.js';
 import { clamp, snapTarget } from '../lib/snapPaging.js';
@@ -32,8 +30,6 @@ function mixPopular(items, popular) {
 }
 
 export default function Feed({ tab }) {
-  const navigate = useNavigate();
-  const me = useAppStore((s) => s.user);
   const cached = useAppStore((s) => s.feeds[tab]);
   const setFeed = useAppStore((s) => s.setFeed);
   const pending = useAppStore((s) => s.pendingUpload);
@@ -172,13 +168,6 @@ export default function Feed({ tab }) {
       </span>}
       <div className="feed" ref={containerRef} onScroll={onScroll} onTouchStart={(e) => { touchStartY.current = e.touches[0].clientY; touchStartT.current = Date.now(); if (containerRef.current) containerRef.current.style.scrollSnapType = 'none'; }} onTouchEnd={(e) => { pullToRefresh(e); pageAfterSwipe(e); }}>
         {refreshing && <div className="feed-refresh-indicator"> Refreshing</div>}
-        <header className="tribe-topbar" aria-label="Tribe navigation">
-          <button className="tribe-top-avatar" onClick={() => navigate('/u/' + encodeURIComponent(me?.username || 'me'))} aria-label="Open profile"><Avatar user={me || {}} size={46} /></button>
-          <button className="tribe-top-icon tribe-search" onClick={() => navigate('/search')} aria-label="Search"><Icon name="search" size={30} strokeWidth={2} /></button>
-          <div className="tribe-top-title">Tribe</div>
-          <button className="tribe-top-icon tribe-add-friend" onClick={() => navigate('/friends')} aria-label="Add friends"><Icon name="user-plus" size={30} strokeWidth={2.2} /><span className="tribe-top-badge">5</span></button>
-          <button className="tribe-top-icon tribe-create" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus-square" size={34} strokeWidth={2} /></button>
-        </header>
         {shown.map((p, i) =>
           Math.abs(i - active) <= WINDOW
             ? <PostCard key={p.id} post={p} active={i === active} />
