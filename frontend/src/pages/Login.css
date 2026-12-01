@@ -268,3 +268,142 @@
 @media (min-width: 481px) {
   .ig-auth-topbar { padding: 0 24px; }
 }
+
+
+/* Refined iTribe identity and reliable form controls */
+.ig-auth {
+  --ig-blue: #6657e8;
+  --ig-blue-hover: #5142d3;
+  --ig-line: #e4e5ed;
+  --ig-grey: #f5f5f9;
+  --ig-muted: #74758a;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(118, 91, 255, .10), transparent 43%),
+    #fff;
+}
+.ig-auth-topbar { min-height: 56px; }
+.ig-auth-back {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #f4f3fb !important;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+}
+.ig-auth-back:active { background: #e9e6fb !important; }
+.ig-auth-body { max-width: 430px; padding-left: 26px; padding-right: 26px; }
+.ig-auth-brandline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 10px 0 28px;
+  color: #17152a;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+.ig-auth-mark { width: 30px; height: 30px; object-fit: contain; }
+.ig-auth-progress {
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  margin: 0 0 17px;
+  background: #eeedf5;
+}
+.ig-auth-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6657e8 0%, #a34eea 55%, #e34b9a 100%);
+  transition: width .22s ease;
+}
+.ig-auth-step-count {
+  margin: 0 0 8px;
+  color: #77748e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+.ig-auth-step-title {
+  margin-top: 0;
+  color: #17152a;
+  font-size: clamp(25px, 6vw, 30px);
+  letter-spacing: -.8px;
+}
+.ig-auth-step-hint { color: #68677a; font-size: 14px; }
+.ig-auth-form input:not([type="checkbox"]),
+.ig-auth-form select,
+.ig-auth input:not([type="checkbox"]),
+.ig-auth select {
+  border-color: #e2e1eb !important;
+  border-radius: 12px !important;
+  background: #fafaff !important;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.ig-auth input:not([type="checkbox"]):focus,
+.ig-auth select:focus {
+  border-color: #8173ed !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(102, 87, 232, .11) !important;
+}
+.ig-auth button.ig-auth-primary {
+  border-radius: 12px !important;
+  background: linear-gradient(100deg, #6657e8 0%, #8a4fe4 55%, #b44bd1 100%) !important;
+  box-shadow: 0 7px 18px rgba(102, 87, 232, .20) !important;
+  letter-spacing: .1px;
+}
+.ig-auth button.ig-auth-primary:hover {
+  background: linear-gradient(100deg, #594bd7 0%, #7942d4 55%, #a93fc6 100%) !important;
+}
+.ig-auth button.ig-auth-primary:disabled {
+  opacity: .42 !important;
+  box-shadow: none !important;
+}
+.ig-auth button.ig-auth-secondary,
+.ig-auth button.ig-auth-outline { border-radius: 12px !important; }
+.ig-auth button.ig-auth-outline { border-color: #d9d4fb !important; color: #5d50d6 !important; }
+.ig-auth-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 2px 0 4px;
+  color: #69687b;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.ig-auth input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  margin: 1px 0 0 !important;
+  padding: 0 !important;
+  accent-color: #6657e8;
+  border: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.ig-auth-terms a,
+.ig-auth-note a { color: #5d50d6; font-weight: 700; text-decoration: none; }
+.ig-auth-error { border: 1px solid #ffd6dc; border-radius: 12px; }
+.ig-auth-notice { border: 1px solid #f0e6b5; border-radius: 12px; }
+.ig-auth-footer { padding-top: 25px; }
+.ig-auth-meta-logo {
+  color: #77758a;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 7px;
+}
+.ig-auth-meta-logo img { width: 19px; height: 19px; object-fit: contain; }
+@media (max-width: 380px) {
+  .ig-auth-body { padding-left: 20px; padding-right: 20px; }
+  .ig-auth-step-title { font-size: 25px; }
+}
