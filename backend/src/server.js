@@ -49,13 +49,13 @@ if (!config.serveFrontend) {
   app.get('/', (req, res) => res.status(200).json({
     ok: true,
     name: 'iTribe API',
-    service: 'itribe-api',
+    service: 'rimsocial-api',
     message: 'The API server is running. Use the frontend website to open the iTribe app.',
     endpoints: { health: '/health', readiness: '/ready', api: '/v1' },
   }));
 }
 
-app.get('/health', (req, res) => res.status(200).json({ ok: true, service: 'itribe-api', timestamp: new Date().toISOString() }));
+app.get('/health', (req, res) => res.status(200).json({ ok: true, service: 'rimsocial-api', timestamp: new Date().toISOString() }));
 app.get('/ready', async (req, res) => {
   try {
     await sequelize.authenticate();
@@ -73,18 +73,18 @@ app.get('/ready', async (req, res) => {
     if (!kindType.includes("'text'") && !kindType.includes('"text"')) missing.push('posts.kind:text');
     if (missing.length) {
       return res.status(503).json({
-        ok: false, service: 'itribe-api', database: 'connected',
+        ok: false, service: 'rimsocial-api', database: 'connected',
         schema: 'incomplete', missing,
       });
     }
     // Exercise the new story enum in a zero-row query; this validates the live DB, not just the model.
     await sequelize.query("SELECT id FROM posts WHERE kind = 'text' LIMIT 0");
     return res.status(200).json({
-      ok: true, service: 'itribe-api', database: 'connected', schema: 'ready',
+      ok: true, service: 'rimsocial-api', database: 'connected', schema: 'ready',
     });
   } catch (error) {
     console.error('Readiness check failed:', error.message);
-    return res.status(503).json({ ok: false, service: 'itribe-api', database: 'unavailable' });
+    return res.status(503).json({ ok: false, service: 'rimsocial-api', database: 'unavailable' });
   }
 });
 
