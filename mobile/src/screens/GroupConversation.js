@@ -53,6 +53,7 @@ export default function GroupConversation() {
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameText, setRenameText] = useState('');
   const [renaming, setRenaming] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -177,6 +178,25 @@ export default function GroupConversation() {
   }
 
   function showOptions() { setMenuOpen(true); }
+  // Any member can change the group photo (same rule as the web group info sheet and the server)
+  async function changeGroupPhoto() {
+    setMenuOpen(false);
+    const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 }).catch((e) => { logError(e); return null; });
+    const asset = result?.assets?.[0];
+    if (!asset?.uri || photoBusy) return;
+    setPhotoBusy(true);
+    try {
+      const form = new FormData();
+      form.append('media', { uri: asset.uri, name: asset.fileName || `group-${Date.now()}.jpg`, type: asset.type || 'image/jpeg' });
+      const data = await api(`/v1/messages/groups/${group.id}/avatar`, { method: 'POST', body: form });
+      setGroup((current) => ({ ...current, avatarUrl: data.group?.avatarUrl ?? current?.avatarUrl }));
+    } catch (e) {
+      Alert.alert('Could not change the group photo', e?.message || 'Try again.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   function openRename() {
     setMenuOpen(false);
     setRenameText(group?.name || '');
@@ -202,6 +222,7 @@ export default function GroupConversation() {
   function runGroupAction(action) {
     setMenuOpen(false);
     if (action === 'rename') return openRename();
+    if (action === 'photo') return changeGroupPhoto();
     if (action === 'mute') return toggleMute();
     if (action === 'leave') return leaveGroup();
     if (action === 'delete') return deleteForEveryone();
@@ -291,6 +312,7 @@ export default function GroupConversation() {
           <View style={styles.menuCard}>
             <Text style={styles.menuTitle}>Group options</Text>
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('rename')}><Text style={styles.menuText}>Rename group</Text></Pressable>
+            <Pressable style={styles.menuOption} onPress={() => runGroupAction('photo')} accessibilityRole="button"><Text style={styles.menuText}>{photoBusy ? 'Uploading photo…' : 'Change group photo'}</Text></Pressable>
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('mute')}><Text style={styles.menuText}>{muted ? 'Unmute messages' : 'Mute messages'}</Text></Pressable>
             {String(group?.createdById) === String(me?.id) && <Pressable style={styles.menuOption} onPress={() => runGroupAction('delete')}><Text style={styles.menuDanger}>Delete group for everyone</Text></Pressable>}
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('leave')}><Text style={styles.menuDanger}>Leave group</Text></Pressable>
