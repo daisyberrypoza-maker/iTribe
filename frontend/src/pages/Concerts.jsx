@@ -32,7 +32,7 @@ export default function Concerts(){
  return <main className="concerts-page">
   <header className="concerts-header"><button onClick={()=>history.back()} aria-label="Back"><Icon name="arrow-left"/></button><div><h1>Concerts & Live Music</h1><p>Find your next live show</p></div></header>
   <section className="concerts-controls"><label>City<select value={city} onChange={e=>setCity(e.target.value)}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Genre<select value={genre} onChange={e=>setGenre(e.target.value)}>{GENRES.map(g=><option key={g}>{g}</option>)}</select></label></section>
-  <nav className="concerts-tabs">{[['upcoming','Upcoming'],['new','New this week'],['saved','Saved']].map(([v,t])=><button className={period===v?'selected':''} key={v} onClick={()=>setPeriod(v)}>{t}</button>)}</nav>
+  <nav className="concerts-tabs">{[['upcoming','Upcoming'],['new','This week'],['saved','Saved']].map(([v,t])=><button className={period===v?'selected':''} key={v} onClick={()=>setPeriod(v)}>{t}</button>)}</nav>
   {loading&&<p className="concerts-state">Loading events…</p>}{error&&<p className="concerts-state">{error}</p>}
   {!loading&&!error&&visible.length===0&&<p className="concerts-state">No concerts found for these filters yet. Check back as new events are announced.</p>}
   <section className="concerts-list">{visible.map(e=><article className="concert-card" key={e.id}>
