@@ -41,7 +41,12 @@ export default function CreatorSeriesManager() {
       setEpisodeForms((current) => ({ ...current, [season.id]: {} })); await load(); toast('Episode added as draft');
     } catch (e) { logError(e); } finally { setBusy(false); }
   }
-  async function archive(item) {\n    setBusy(true);\n    try { await api('/v1/series/' + item.id, { method: 'PATCH', body: { status: 'archived' } }); await load(); toast('Series archived'); }\n    catch (e) { logError(e); } finally { setBusy(false); }\n  }\n  async function publish(item) {
+  async function archive(item) {
+    setBusy(true);
+    try { await api('/v1/series/' + item.id, { method: 'PATCH', body: { status: 'archived' } }); await load(); toast('Series archived'); }
+    catch (e) { logError(e); } finally { setBusy(false); }
+  }
+  async function publish(item) {
     setBusy(true);
     try { await api('/v1/series/' + item.id + '/publish', { method: 'POST', body: { visibility: item.visibility || 'public' } }); await load(); toast('Series published'); }
     catch (e) { logError(e); } finally { setBusy(false); }
