@@ -139,6 +139,7 @@ export default function Explore() {
         </form>
       </div> : !peopleMode ? <div className="xp-search-row">
         <button type="button" className="rim-search-launch" onClick={() => navigate('/explore?search=1')} aria-label="Search"><Icon name="search" size={19} /><span>{query || 'Search'}</span></button>
+        <button type="button" className="xp-saved" aria-label="Concerts & Live Music" onClick={() => navigate('/concerts')}><Icon name="music" size={24} /></button>
         <button type="button" className="xp-saved" aria-label="Saved posts" onClick={() => navigate(`/u/${me?.username || 'me'}`, { state: { openSaved: true } })}><Icon name="bookmark" size={24} /></button>
       </div> : null}
       {searchMode && (query.trim() || results) && <div className="ig-filters" role="tablist" aria-label="Search filters">
