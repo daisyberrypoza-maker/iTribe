@@ -6,6 +6,7 @@ const { requireTerms } = require('../middleware/requireTerms');
 const liveChat = require('../services/liveChat');
 const { anyFileUpload, chatKindFor } = require('../middleware/upload');
 const { blockedUserIds } = require('../lib/blocks');
+const { planMemberAdds, canRemoveMember } = require('../services/groupMembers');
 const cloudinary = require('../services/cloudinary');
 const { storyRingsFor } = require('../services/stories');
 const httpError = require('../utils/httpError');
@@ -1076,6 +1077,45 @@ router.get('/link-preview', async (req, res, next) => {
 });
 
 // Rename a group (any member can, like WhatsApp)
+// Add members to a group. Any member can add people, with the same limits and block rules as creating a group.
+router.post('/groups/:groupId/members', async (req, res, next) => {
+  try {
+    const me = String(req.user.id);
+    const member = await GroupMember.findOne({ where: { groupId: req.params.groupId, userId: me } });
+    if (!member) throw httpError(404, 'Group not found');
+    const existing = await GroupMember.findAll({ where: { groupId: req.params.groupId }, raw: true });
+    const blocked = await blockedUserIds(me);
+    const plan = planMemberAdds({
+      requestedIds: Array.isArray(req.body?.memberIds) ? req.body.memberIds : [],
+      existingIds: existing.map((row) => row.userId),
+      blockedIds: blocked,
+    });
+    if (plan.error) throw httpError(...plan.error);
+    const toAdd = plan.toAdd;
+    if (!toAdd.length) return res.json({ added: [] });
+    const users = await User.findAll({ where: { id: toAdd }, attributes: PUBLIC_USER, raw: true });
+    if (users.length !== toAdd.length) throw httpError(404, 'One or more selected accounts could not be found');
+    await GroupMember.bulkCreate(toAdd.map((userId) => ({ groupId: req.params.groupId, userId, isAdmin: false })));
+    publishToGroup(req.params.groupId);
+    res.status(201).json({ added: users });
+  } catch (error) { next(error); }
+});
+
+// Remove a member. Only the creator can remove others; to leave, use DELETE /groups/:groupId.
+router.delete('/groups/:groupId/members/:userId', async (req, res, next) => {
+  try {
+    const group = await GroupConversation.findByPk(req.params.groupId);
+    if (!group) throw httpError(404, 'Group not found');
+    const target = String(req.params.userId);
+    const rule = canRemoveMember({ creatorId: group.createdById, actorId: req.user.id, targetId: target });
+    if (!rule.ok) throw httpError(rule.status, rule.message);
+    const removed = await GroupMember.destroy({ where: { groupId: group.id, userId: target } });
+    if (!removed) throw httpError(404, 'That person is not in this group');
+    publishToGroup(group.id);
+    res.json({ removed: true });
+  } catch (error) { next(error); }
+});
+
 router.patch('/groups/:groupId', async (req, res, next) => {
   try {
     const member = await GroupMember.findOne({ where: { groupId: req.params.groupId, userId: req.user.id } });
