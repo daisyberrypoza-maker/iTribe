@@ -1,24 +1,94 @@
 const router = require('express').Router();
 const https = require('https');
 
-const cityMap = { Abuja:'Abuja', Lagos:'Lagos', 'Port Harcourt':'Port Harcourt', Accra:'Accra', Kano:'Kano', Ibadan:'Ibadan', Enugu:'Enugu', Jos:'Jos', 'Benin City':'Benin City' };
-const genres = { Afrobeats:'Afrobeats', 'Hip-Hop':'Hip-Hop', 'R&B':'R&B', Pop:'Pop', Rock:'Rock', Jazz:'Jazz', Gospel:'Gospel', Electronic:'Electronic', 'World Music':'World' };
-function getJson(url){return new Promise((resolve,reject)=>https.get(url,res=>{let body='';res.setEncoding('utf8');res.on('data',c=>body+=c);res.on('end',()=>{if(res.statusCode<200||res.statusCode>=300)return reject(new Error('Events provider returned '+res.statusCode));try{resolve(JSON.parse(body));}catch(e){reject(e);}});}).on('error',reject));}
-router.get('/concerts',async(req,res)=>{
- const key=process.env.TICKETMASTER_API_KEY;
- if(!key)return res.status(503).json({error:'Concert listings provider is not configured yet.'});
- const city=cityMap[String(req.query.city||'Abuja')]||'Abuja';
- const genre=String(req.query.genre||'All genres');
- const period=String(req.query.period||'upcoming');
- const now=new Date(), week=new Date(now.getTime()-7*86400000);
- const start=period==='new'?week.toISOString().slice(0,10):now.toISOString().slice(0,10);
- const params=new URLSearchParams({apikey:key,city,countryCode:'NG',classificationName:'music',sort:'date,asc',size:'100',startDateTime:start+'T00:00:00Z'});
- if(genre!=='All genres'&&genres[genre])params.set('keyword',genres[genre]);
- const url='https://app.ticketmaster.com/discovery/v2/events.json?'+params;
- try{const data=await getJson(url);const raw=data._embedded?.events||[];const cutoff=new Date(now.getTime()+7*86400000);
- const items=raw.map(e=>{const venue=e._embedded?.venues?.[0];const date=e.dates?.start?.dateTime||e.dates?.start?.date;return{id:e.id,name:e.name,artist:e._embedded?.attractions?.map(a=>a.name).join(', ')||e.name,city:venue?.city?.name||city,venue:venue?.name||null,date,genre:e.classifications?.[0]?.genre?.name||null,status:e.dates?.status?.code||'confirmed',image:e.images?.find(i=>i.ratio==='16_9'&&i.width>600)?.url||e.images?.[0]?.url||null,ticketUrl:e.url||null,sourceUrl:e.url||null};});
- const filtered=items.filter(e=>period==='new'?new Date(e.date)>=week:new Date(e.date)>=now);
- res.json({events:filtered,updatedAt:new Date().toISOString(),provider:'Ticketmaster Discovery API'});
- }catch(err){res.status(502).json({error:'Concert listings are temporarily unavailable.'});}
+const CITY_MAP = Object.freeze({
+  Abuja: 'Abuja', Lagos: 'Lagos', 'Port Harcourt': 'Port Harcourt',
+  Kano: 'Kano', Ibadan: 'Ibadan', Enugu: 'Enugu', Jos: 'Jos', 'Benin City': 'Benin City',
 });
-module.exports=router;
+const GENRES = Object.freeze({
+  Afrobeats: 'Afrobeats', 'Hip-Hop': 'Hip-Hop', 'R&B': 'R&B', Pop: 'Pop',
+  Rock: 'Rock', Jazz: 'Jazz', Gospel: 'Gospel', Electronic: 'Electronic', 'World Music': 'World',
+});
+
+function getJson(url) {
+  return new Promise((resolve, reject) => {
+    const request = https.get(url, (response) => {
+      let body = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk) => { body += chunk; });
+      response.on('end', () => {
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          reject(new Error('Events provider returned ' + response.statusCode));
+          return;
+        }
+        try { resolve(JSON.parse(body)); } catch (error) { reject(error); }
+      });
+    });
+    request.setTimeout(10000, () => request.destroy(new Error('Events provider timed out')));
+    request.on('error', reject);
+  });
+}
+
+router.get('/concerts', async (req, res) => {
+  const key = process.env.TICKETMASTER_API_KEY;
+  if (!key) return res.status(503).json({ error: 'Concert listings provider is not configured yet.' });
+
+  const requestedCity = String(req.query.city || 'Abuja');
+  if (!Object.prototype.hasOwnProperty.call(CITY_MAP, requestedCity)) {
+    return res.status(400).json({ error: 'Unsupported event city.' });
+  }
+  const city = CITY_MAP[requestedCity];
+  const genre = String(req.query.genre || 'All genres');
+  if (genre !== 'All genres' && !Object.prototype.hasOwnProperty.call(GENRES, genre)) {
+    return res.status(400).json({ error: 'Unsupported music genre.' });
+  }
+  const period = String(req.query.period || 'upcoming');
+  if (!['upcoming', 'new', 'saved'].includes(period)) {
+    return res.status(400).json({ error: 'Unsupported event period.' });
+  }
+
+  const now = new Date();
+  const weekAhead = new Date(now.getTime() + 7 * 86400000);
+  const params = new URLSearchParams({
+    apikey: key,
+    city,
+    countryCode: 'NG',
+    classificationName: 'music',
+    sort: 'date,asc',
+    size: '100',
+    startDateTime: now.toISOString().replace(/\\.\\d{3}Z$/, 'Z'),
+  });
+  if (period === 'new') params.set('endDateTime', weekAhead.toISOString().replace(/\\.\\d{3}Z$/, 'Z'));
+  if (genre !== 'All genres') params.set('keyword', GENRES[genre]);
+
+  try {
+    const data = await getJson('https://app.ticketmaster.com/discovery/v2/events.json?' + params);
+    const events = (data._embedded?.events || []).map((event) => {
+      const venue = event._embedded?.venues?.[0];
+      const start = event.dates?.start;
+      return {
+        id: event.id,
+        name: event.name,
+        artist: event._embedded?.attractions?.map((attraction) => attraction.name).join(', ') || event.name,
+        city: venue?.city?.name || city,
+        venue: venue?.name || null,
+        date: start?.dateTime || start?.date || null,
+        genre: event.classifications?.[0]?.genre?.name || null,
+        status: event.dates?.status?.code || 'confirmed',
+        image: event.images?.find((image) => image.ratio === '16_9' && image.width > 600)?.url || event.images?.[0]?.url || null,
+        ticketUrl: event.url || null,
+        sourceUrl: event.url || null,
+      };
+    }).filter((event) => {
+      if (!event.date) return true;
+      const date = new Date(event.date);
+      return !Number.isNaN(date.getTime()) && date >= now && (period !== 'new' || date <= weekAhead);
+    });
+
+    return res.json({ events, updatedAt: now.toISOString(), provider: 'Ticketmaster Discovery API' });
+  } catch (error) {
+    return res.status(502).json({ error: 'Concert listings are temporarily unavailable.' });
+  }
+});
+
+module.exports = router;
