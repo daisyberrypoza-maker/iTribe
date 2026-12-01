@@ -248,12 +248,7 @@ export default function Login() {
         {error && <p className="ig-auth-error" role="alert">{error}</p>}
       </section>
 
-      <footer className="ig-auth-footer">
-        <span className="ig-auth-meta-logo" aria-label="Meta">
-          <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M5.2 0C2.4 0 .6 2.8.6 7s1.8 7 4.6 7c1.9 0 3.2-1.5 5.2-4.8.9-1.5 1.7-2.7 2.7-3.3C12.2 2.6 10.5 0 8.2 0c-1 0-1.6.5-2.3 1.4C4.8 2.6 4 4.4 3.5 6c.5-1.9 1.4-3.9 2.5-5C6.5.4 7.2 0 8.2 0M14.8 14c2.8 0 4.6-2.8 4.6-7S17.6 0 14.8 0c-1.9 0-3.2 1.5-5.2 4.8-.9 1.5-1.7 2.7-2.7 3.3.9 1.2 2.6 3.9 4.9 3.9 1 0 1.6-.5 2.3-1.4 1-1.3 1.8-3 2.4-4.6-.5 1.9-1.4 3.9-2.5 5-.8.9-1.5 1.4-2.5 1.4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-          <span>iTribe</span>
-        </span>
-      </footer>
+      <footer className="ig-auth-footer"><span className="ig-auth-meta-logo"><img src="/icons/itribe.svg" alt="" /> <span>iTribe</span></span></footer>
     </main>
   );
 }
