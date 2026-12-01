@@ -63,6 +63,7 @@ export default function StoryViewer() {
   const [reactionsOpen, setReactionsOpen] = useState(false);
   // Which sheet is open: 'owner' (delete), 'share' (options for someone else's story), 'report'
   const [sheet, setSheet] = useState(null);
+  const [systemAlertOpen, setSystemAlertOpen] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
   const [favorite, setFavorite] = useState(false);
   const [resharing, setResharing] = useState(false);
@@ -93,7 +94,7 @@ export default function StoryViewer() {
   const total = stories?.length || 0;
   const isOwner = Boolean(me?.id) && group?.user?.id === me.id;
   // Stops the story while typing or while a sheet is open
-  const frozen = paused || typing || sheet !== null || reactionsOpen || !focused || AppState.currentState !== 'active';
+  const frozen = paused || typing || sheet !== null || systemAlertOpen || reactionsOpen || !focused || AppState.currentState !== 'active';
   const playing = focused && !frozen;
   // Story, its music and the timer start together: nothing runs until the picture or video and the track are loaded
   const [mediaReady, setMediaReady] = useState(false);
