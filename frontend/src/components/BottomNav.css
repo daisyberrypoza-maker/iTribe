@@ -1,108 +1,37 @@
-/* Bottom tab bar: Home, Chat, Post, Stories, Search.
-   Black bar on Home and Post; white bar on Chat, Stories and Search.
-   Active icon is filled; inactive icons are unfilled. */
+/* Fixed five-item tab bar. The safe-area region is painted by the same bar surface. */
 nav.bottomnav.bn-tabs {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  height: calc(56px + env(safe-area-inset-bottom, 0px));
-  padding: 0 0 env(safe-area-inset-bottom, 0px);
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  border-top: 0.5px solid #dbdbdb;
-  box-sizing: border-box;
+ position:fixed!important; inset:auto 0 0!important; z-index:100!important;
+ display:flex!important; align-items:center!important; justify-content:space-around!important;
+ width:100%!important; max-width:none!important;
+ height:calc(56px + env(safe-area-inset-bottom,0px))!important;
+ min-height:calc(56px + env(safe-area-inset-bottom,0px))!important;
+ padding:0 0 env(safe-area-inset-bottom,0px)!important; margin:0!important;
+ box-sizing:border-box!important; transform:none!important;
 }
-nav.bottomnav.bn-tabs a {
-  flex: 1;
-  min-width: 0;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  text-decoration: none;
-  background: transparent;
-  border: 0;
+nav.bottomnav.bn-tabs>a {
+ position:relative!important; display:flex!important; flex:1 1 20%!important;
+ align-items:center!important; justify-content:center!important;
+ height:56px!important; min-width:0!important; margin:0!important; padding:0!important;
+ background:transparent!important; border:0!important; text-decoration:none!important;
 }
-nav.bottomnav.bn-tabs.bn-dark { background: #000 !important; border-top-color: #262626 !important; }
-nav.bottomnav.bn-tabs.bn-dark a { color: #8e8e8e !important; }
-nav.bottomnav.bn-tabs.bn-dark a.active { color: #fff !important; }
-nav.bottomnav.bn-tabs.bn-light { background: #fff !important; border-top-color: #dbdbdb !important; }
-nav.bottomnav.bn-tabs.bn-light a { color: #4a4a4a !important; }
-nav.bottomnav.bn-tabs.bn-light a.active { color: #000 !important; }
-nav.bottomnav.bn-tabs a.active svg { fill: currentColor; }
-
-/* Post (+): always white, with a dark circular backing for contrast on light bars. */
-nav.bottomnav.bn-tabs a.bn-post { color: #fff !important; }
-nav.bottomnav.bn-tabs a.bn-post::before {
-  content: "";
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #000;
+nav.bottomnav.bn-tabs.bn-dark {background:#000!important;border-top:1px solid #262626!important;}
+nav.bottomnav.bn-tabs.bn-light {background:#fff!important;border-top:1px solid #e5e7eb!important;}
+nav.bottomnav.bn-tabs.bn-dark>a {color:#929292!important;}
+nav.bottomnav.bn-tabs.bn-dark>a.active {color:#fff!important;}
+nav.bottomnav.bn-tabs.bn-light>a {color:#777b84!important;}
+nav.bottomnav.bn-tabs.bn-light>a.active {color:#111!important;}
+nav.bottomnav.bn-tabs>a.bn-post {color:#fff!important;-webkit-text-fill-color:#fff!important;}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post::before {
+ content:""!important;position:absolute!important;left:50%!important;top:50%!important;
+ width:42px!important;height:42px!important;transform:translate(-50%,-50%)!important;
+ border-radius:50%!important;background:#000!important;z-index:0!important;
 }
-nav.bottomnav.bn-tabs a.bn-post svg {
-  position: relative;
-  z-index: 1;
-  width: 34px !important;
-  height: 34px !important;
-  color: #fff !important;
-  stroke: #fff !important;
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post::before {content:none!important;}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector {
+ position:relative!important;z-index:1!important;display:block!important;
+ width:34px!important;height:34px!important;color:#fff!important;stroke:#fff!important;
+ fill:none!important;opacity:1!important;filter:none!important;
 }
-
-
-/* Non-negotiable Post (+) contrast: keep the glyph white regardless of tab state/theme overrides. */
-nav.bottomnav.bn-tabs a.bn-post,
-nav.bottomnav.bn-tabs a.bn-post:link,
-nav.bottomnav.bn-tabs a.bn-post:visited,
-nav.bottomnav.bn-tabs a.bn-post:hover,
-nav.bottomnav.bn-tabs a.bn-post:active {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-}
-nav.bottomnav.bn-tabs a.bn-post::before { background: #000 !important; }
-nav.bottomnav.bn-tabs a.bn-post svg,
-nav.bottomnav.bn-tabs a.bn-post svg * {
-  color: #fff !important;
-  stroke: #fff !important;
-  fill: none !important;
-}
-
-
-/* Hard override for Lucide Post icon: filter guarantees a white glyph even if inherited SVG/currentColor rules win. */
-nav.bottomnav.bn-tabs > a.bn-post {
-  color: #ffffff !important;
-  background: transparent !important;
-}
-nav.bottomnav.bn-tabs > a.bn-post::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  inset: 50% auto auto 50% !important;
-  width: 42px !important;
-  height: 42px !important;
-  transform: translate(-50%, -50%) !important;
-  border-radius: 50% !important;
-  background: #000000 !important;
-  z-index: 0 !important;
-}
-nav.bottomnav.bn-tabs > a.bn-post > svg.icon-vector {
-  display: block !important;
-  position: relative !important;
-  z-index: 2 !important;
-  width: 34px !important;
-  height: 34px !important;
-  color: #ffffff !important;
-  stroke: #ffffff !important;
-  fill: none !important;
-  filter: brightness(0) invert(1) !important;
-  opacity: 1 !important;
-}
-nav.bottomnav.bn-tabs > a.bn-post > svg.icon-vector * {
-  stroke: #ffffff !important;
-  fill: none !important;
-}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector line,
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector polyline {stroke:#fff!important;fill:none!important;}
