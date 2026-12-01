@@ -1,9 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { mediaUrl } from '../lib/config.js';
-import { logError } from '../toast.js';
 import './Series.css';
+
+function EpisodePlayer({ initialEpisode }) {
+  const [episode, setEpisode] = useState(initialEpisode);
+  const [nextLoading, setNextLoading] = useState(false);
+  const [endMessage, setEndMessage] = useState('');
+  const videoRef = useRef(null);
+  const lastProgressSlot = useRef(-1);
+
+  useEffect(() => { setEpisode(initialEpisode); lastProgressSlot.current = -1; }, [initialEpisode.id]);
+  async function progress(video) {
+    if (!video.duration || !Number.isFinite(video.duration)) return;
+    try {
+      await api('/v1/series/progress', { method: 'POST', body: {
+        postId: episode.postId, positionSeconds: Math.floor(video.currentTime), durationSeconds: Math.floor(video.duration),
+      } });
+    } catch { /* Playback continues if a progress update fails. */ }
+  }
+  async function nextEpisode(video) {
+    await progress(video);
+    setNextLoading(true); setEndMessage('');
+    try {
+      const result = await api('/v1/series/episodes/' + episode.id + '/next');
+      if (!result.nextEpisode) { setEndMessage('You have reached the end of this series.'); return; }
+      setEpisode(result.nextEpisode);
+      lastProgressSlot.current = -1;
+    } catch { setEndMessage('Could not load the next episode.'); }
+    finally { setNextLoading(false); }
+  }
+  useEffect(() => {
+    if (episode.id !== initialEpisode.id && videoRef.current) {
+      videoRef.current.play().catch(() => setEndMessage('Tap play to continue to the next episode.'));
+    }
+  }, [episode.id, initialEpisode.id]);
+
+  return <article className="series-episode" key={episode.id}>
+    <div className="series-episode-copy"><strong>Episode {episode.episodeNumber}: {episode.title}</strong><p>{episode.synopsis}</p></div>
+    <video ref={videoRef} controls playsInline preload="metadata" poster={mediaUrl(episode.thumbnailUrl || episode.post?.thumbUrl) || undefined}
+      src={mediaUrl(episode.post?.mediaUrl)}
+      onTimeUpdate={(e) => { const v=e.currentTarget; const slot=Math.floor(v.currentTime/15); if(slot>lastProgressSlot.current){lastProgressSlot.current=slot;progress(v);} }}
+      onEnded={(e) => nextEpisode(e.currentTarget)} />
+    {nextLoading && <small className="series-player-status">Loading next episode…</small>}
+    {endMessage && <small className="series-player-status">{endMessage}</small>}
+  </article>;
+}
 
 export default function Series() {
   const { seriesId } = useParams();
@@ -25,23 +68,14 @@ export default function Series() {
       }
     } catch (e) { setError(e.message || 'Series could not be loaded.'); }
   }
-  useEffect(() => { load(); }, [seriesId]);
+  useEffect(() => { setDetail(null); setError(''); load(); }, [seriesId]);
 
   async function toggleFollow() {
     setBusy(true);
     try {
       const result = await api('/v1/series/' + detail.id + '/follow', { method: following ? 'DELETE' : 'POST' });
       setFollowing(result.following);
-    } catch (e) { logError(e); } finally { setBusy(false); }
-  }
-
-  async function saveProgress(postId, video) {
-    if (!video.duration || !Number.isFinite(video.duration)) return;
-    try {
-      await api('/v1/series/progress', { method: 'POST', body: {
-        postId, positionSeconds: Math.floor(video.currentTime), durationSeconds: Math.floor(video.duration),
-      } });
-    } catch { /* Playback continues if a progress update fails. */ }
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
 
   if (error) return <main className="series-page"><p>{error}</p></main>;
@@ -50,19 +84,14 @@ export default function Series() {
     <Link className="series-back" to="/series">← All series</Link>
     <header className="series-hero">
       {detail.coverUrl && <img src={mediaUrl(detail.coverUrl)} alt="" />}
-      <div><span className="series-kicker">iTRIBE ORIGINAL SERIES</span><h1>{detail.title}</h1>
+      <div><span className="series-kicker">ITRIBE ORIGINAL SERIES</span><h1>{detail.title}</h1>
         <p>{detail.synopsis}</p><small>By @{detail.creator?.username || 'creator'} · {detail.genre || 'Series'}</small>
         <button onClick={toggleFollow} disabled={busy}>{following ? 'Following' : 'Follow series'}</button>
       </div>
     </header>
     {(detail.seasons || []).map((season) => <section className="series-season" key={season.id}>
       <h2>{season.title || 'Season ' + season.seasonNumber}</h2>
-      {(season.episodes || []).map((episode) => <article className="series-episode" key={episode.id}>
-        <div className="series-episode-copy"><strong>Episode {episode.episodeNumber}: {episode.title}</strong><p>{episode.synopsis}</p></div>
-        <video controls playsInline preload="metadata" poster={mediaUrl(episode.thumbnailUrl || episode.post?.thumbUrl) || undefined}
-          src={mediaUrl(episode.post?.mediaUrl)} onTimeUpdate={(e) => { const v=e.currentTarget; if (Math.floor(v.currentTime) % 15 === 0) saveProgress(episode.postId, v); }}
-          onEnded={(e) => saveProgress(episode.postId, e.currentTarget)} />
-      </article>)}
+      {(season.episodes || []).map((episode) => <EpisodePlayer key={episode.id} initialEpisode={episode} />)}
     </section>)}
   </main>;
 
