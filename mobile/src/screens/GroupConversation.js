@@ -50,6 +50,9 @@ export default function GroupConversation() {
   const [replyTo, setReplyTo] = useState(null);
   const [photoPick, setPhotoPick] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameText, setRenameText] = useState('');
+  const [renaming, setRenaming] = useState(false);
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -174,8 +177,31 @@ export default function GroupConversation() {
   }
 
   function showOptions() { setMenuOpen(true); }
+  function openRename() {
+    setMenuOpen(false);
+    setRenameText(group?.name || '');
+    setRenameOpen(true);
+  }
+
+  // Any member can rename the group (same rule as the web group info sheet and the server)
+  async function saveRename() {
+    const next = renameText.trim();
+    if (!next || renaming) return;
+    setRenaming(true);
+    try {
+      const data = await api(`/v1/messages/groups/${group.id}`, { method: 'PATCH', body: { name: next } });
+      setGroup((current) => ({ ...current, name: data.group.name }));
+      setRenameOpen(false);
+    } catch (e) {
+      Alert.alert('Could not rename the group', e?.message || 'Try again.');
+    } finally {
+      setRenaming(false);
+    }
+  }
+
   function runGroupAction(action) {
     setMenuOpen(false);
+    if (action === 'rename') return openRename();
     if (action === 'mute') return toggleMute();
     if (action === 'leave') return leaveGroup();
     if (action === 'delete') return deleteForEveryone();
@@ -264,6 +290,7 @@ export default function GroupConversation() {
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} />
           <View style={styles.menuCard}>
             <Text style={styles.menuTitle}>Group options</Text>
+            <Pressable style={styles.menuOption} onPress={() => runGroupAction('rename')}><Text style={styles.menuText}>Rename group</Text></Pressable>
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('mute')}><Text style={styles.menuText}>{muted ? 'Unmute messages' : 'Mute messages'}</Text></Pressable>
             {String(group?.createdById) === String(me?.id) && <Pressable style={styles.menuOption} onPress={() => runGroupAction('delete')}><Text style={styles.menuDanger}>Delete group for everyone</Text></Pressable>}
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('leave')}><Text style={styles.menuDanger}>Leave group</Text></Pressable>
@@ -281,6 +308,29 @@ export default function GroupConversation() {
               <Pressable style={styles.menuOption} onPress={() => deleteMessage(menuFor)}><Text style={styles.menuDanger}>Delete for everyone</Text></Pressable>
             )}
             <Pressable style={styles.menuCancel} onPress={() => setMenuFor(null)}><Text style={styles.menuText}>Cancel</Text></Pressable>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={renameOpen} transparent animationType="fade" onRequestClose={() => setRenameOpen(false)}>
+        <View style={styles.menuBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setRenameOpen(false)} />
+          <View style={styles.menuCard}>
+            <Text style={styles.menuTitle}>Group name</Text>
+            <TextInput
+              style={styles.renameInput}
+              value={renameText}
+              onChangeText={setRenameText}
+              maxLength={80}
+              autoFocus
+              placeholder="Group name"
+              accessibilityLabel="Group name"
+              returnKeyType="done"
+              onSubmitEditing={saveRename}
+            />
+            <Pressable style={[styles.menuOption, (!renameText.trim() || renaming) && { opacity: 0.5 }]} disabled={!renameText.trim() || renaming} onPress={saveRename} accessibilityRole="button">
+              <Text style={styles.menuText}>{renaming ? 'Saving…' : 'Save'}</Text>
+            </Pressable>
+            <Pressable style={styles.menuCancel} onPress={() => setRenameOpen(false)}><Text style={styles.menuText}>Cancel</Text></Pressable>
           </View>
         </View>
       </Modal>
@@ -320,6 +370,7 @@ const styles = StyleSheet.create({
   menuOption: { minHeight: 46, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#eee' },
   menuText: { fontSize: 15, color: '#111', fontWeight: '500' },
   menuDanger: { fontSize: 15, color: '#d93025', fontWeight: '500' },
+  renameInput: { minHeight: 44, borderWidth: StyleSheet.hairlineWidth, borderColor: '#ccc', borderRadius: 10, paddingHorizontal: 12, fontSize: 15, color: '#111', marginVertical: 8 },
   menuCancel: { minHeight: 44, justifyContent: 'center', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#eee', marginTop: 4 },
   header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e8e8e8' },
   groupIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#f1f1f1', alignItems: 'center', justifyContent: 'center' },
