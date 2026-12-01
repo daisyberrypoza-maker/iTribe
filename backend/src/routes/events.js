@@ -5,6 +5,8 @@ const CITY_MAP = Object.freeze({
   Abuja: 'Abuja', Lagos: 'Lagos', 'Port Harcourt': 'Port Harcourt',
   Kano: 'Kano', Ibadan: 'Ibadan', Enugu: 'Enugu', Jos: 'Jos', 'Benin City': 'Benin City',
 });
+const responseCache = new Map();
+const CACHE_TTL_MS = 10 * 60 * 1000;
 const GENRES = Object.freeze({
   Afrobeats: 'Afrobeats', 'Hip-Hop': 'Hip-Hop', 'R&B': 'R&B', Pop: 'Pop',
   Rock: 'Rock', Jazz: 'Jazz', Gospel: 'Gospel', Electronic: 'Electronic', 'World Music': 'World',
@@ -47,6 +49,10 @@ router.get('/concerts', async (req, res) => {
     return res.status(400).json({ error: 'Unsupported event period.' });
   }
 
+  const cacheKey = [requestedCity, genre, period].join(':');
+  const cached = responseCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return res.json(cached.payload);
+
   const now = new Date();
   const weekAhead = new Date(now.getTime() + 7 * 86400000);
   const params = new URLSearchParams({
@@ -85,7 +91,9 @@ router.get('/concerts', async (req, res) => {
       return !Number.isNaN(date.getTime()) && date >= now && (period !== 'new' || date <= weekAhead);
     });
 
-    return res.json({ events, updatedAt: now.toISOString(), provider: 'Ticketmaster Discovery API' });
+    const payload = { events, updatedAt: now.toISOString(), provider: 'Ticketmaster Discovery API' };
+    responseCache.set(cacheKey, { payload, expiresAt: Date.now() + CACHE_TTL_MS });
+    return res.json(payload);
   } catch (error) {
     return res.status(502).json({ error: 'Concert listings are temporarily unavailable.' });
   }
