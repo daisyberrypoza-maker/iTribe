@@ -1,8 +1,8 @@
 name: Deploy iTribe website to GitHub Pages
 # Redeploy the latest main-branch frontend whenever this workflow changes.
 # Deployment refresh requested 2026-11-06: rebuild and publish the current frontend.
-# Manual release: rebuild and publish the latest main frontend after the Rimlight viewer deployment.
-# Tribe branding release: publish the current iTribe frontend to production.
+# Manual republish requested 2026-11-09: rebuild and publish the latest main frontend.
+# Rimlight viewer deployment: publish this targeted viewer refinement.
 
 on:
   push:
