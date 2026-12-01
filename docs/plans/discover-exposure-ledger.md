@@ -1,6 +1,6 @@
 # Discover: per-viewer exposure ledger (plan)
 
-Status: plan only. No runtime code, no migration. Decisions on migrations and rollout belong to ChatGPT (release owner).
+Status: plan only. No runtime code, no migration. Decisions below were given by the release owner on PR #320.
 
 ## Problem
 Discover, Spotlight and Explore rank candidates per viewer and cache the ordered ids in Redis
@@ -14,47 +14,34 @@ first. There is no record of exposures, so the ranker cannot avoid repeats or gi
 - Per-viewer state lives in Redis only: ranked id cache, personalization toggle, topic and preference pipelines.
 - No persistent exposure or impression record. `StoryView` records story views, not feed exposures.
 
-## Goal
-1. Record each post shown in a Discover, Spotlight or Explore page to the viewer who was shown it.
-2. Before serving a page, demote or skip posts the viewer was shown recently (repeat window), unless the page would be empty.
-3. Give fresh posts (no exposures yet) a bounded boost so new creators get a first showing.
-4. Keep the read path fast: no per-post database query on a page request.
+## Decisions (release owner, PR #320)
+- **Storage:** Redis only. No MySQL table and no migration.
+- **Separate ledgers:** one per surface. Discover, Spotlight and Explore each keep their own exposure set, so a post shown on one surface does not block it on another.
+- **Caps:** 500 entries per viewer per surface and a 14-day TTL, subject to Redis memory checks before enabling.
+- **Failure handling:** a Redis read or write failure must not interrupt the feed. On a read failure, serve the ranked order unfiltered. Writes are fire-and-forget with errors logged.
+- **What is recorded:** only the posts actually returned on the page, not the full ranked list.
+- **Safety order:** blocks, mutes and privacy restrictions always take priority. The ledger only reorders the list that those filters have already produced, so it can never bring back a removed post.
+- **Feature flag:** `feed:exposure-ledger` stays off until staging verification and a separate release decision.
 
-## Proposed design
-- **Write path:** when a page is served, push `{postId, shownAt}` for the returned items into a per-viewer Redis sorted set
-  `feed:exposed:<userId>` (score = shownAt ms), trimmed to the last N entries (N = 500) and expired after 14 days.
-  Write in one pipeline per page. Failures are logged and never fail the page.
-- **Read path:** when building the ranked list, drop candidates in the exposed set whose shownAt is inside the repeat window
-  (default 24 hours). If the result would be shorter than one page, keep the dropped items at the end instead of returning less.
-- **Freshness boost:** candidates with zero exposures get the same boost the seed pool uses, capped so it cannot override blocks
-  or mutes.
-- **Feature flag:** `feed:exposure-ledger` (env-controlled, default off) so the change can ship dark and be enabled per
-  environment after ChatGPT verifies it.
-
-## Why Redis first, not MySQL
-A MySQL ledger would need a migration and a high-write table. Redis sorted sets already hold per-viewer feed state, need no
-migration, and expire on their own. A MySQL ledger is a later option only if analytics needs durable exposure history.
-That choice is for ChatGPT to make.
+## Design
+- **Write path:** after a page is built, push `{postId, shownAt}` for the returned items into `feed:exposed:<surface>:<userId>` (score = shownAt ms), trim to the last 500 entries, and set a 14-day expiry. Write errors are logged and never fail the page.
+- **Read path:** before serving the ranked list, read the viewer's exposed set for that surface. Demote posts shown inside the 24-hour repeat window to the end. Nothing is dropped. On any read error, skip the demotion and serve the list as ranked.
+- **Freshness boost:** posts the viewer has never been shown get a first showing, one per five slots, capped so it cannot override blocks or mutes. Applied after the safety filters.
+- **Flag:** `feed:exposure-ledger`, default off. With the flag off, output is byte-for-byte what it is today.
 
 ## Files this would touch (when approved)
-- `backend/src/services/feed.js`: write exposures in `getSpotlightPage` and filter the ranked list.
-- `backend/src/services/ranking.js`: freshness boost helper, if kept separate.
-- `backend/src/lib/` or `backend/src/services/`: a small `exposure.js` module with pure functions for the filter and the
-  boost, so they can be unit tested without Redis.
-- `backend/test/`: unit tests for the pure filter and boost (repeat window, fallback to a full page, zero-exposure boost,
-  blocks and mutes still removed).
+- `backend/src/services/exposure.js`: pure demotion and boost rules (already on #321).
+- `backend/src/services/feed.js`: record returned posts and apply the demotion in `getSpotlightPage`, behind the flag.
+- `backend/test/`: unit tests for the pure rules, plus a test that a Redis failure returns the unfiltered list.
 
 ## Test plan
-- Unit tests: repeat window filter, short-page fallback, freshness boost cap, flag off leaves output unchanged.
+- Unit tests: repeat window demotion, unseen boost without duplicates, blocks and mutes still removed, flag off leaves output unchanged.
+- Failure test: Redis read and write errors return the ranked list and do not throw.
 - Backend suite must stay green (`node --test --test-force-exit` in `backend`).
-- Manual check after ChatGPT enables the flag on staging: the same viewer does not see the same top post on two refreshes
-  inside the window.
-
-## Open questions for ChatGPT
-1. Is Redis memory acceptable for 500 entries per active viewer with a 14-day TTL?
-2. Should Spotlight and Explore share one ledger or keep separate keys?
-3. Is a MySQL exposure table wanted for analytics? If so it needs a migration, which is outside Claude's role.
+- Staging check before the flag is turned on: the same viewer does not see the same top post on two refreshes inside the window. Flag enablement is a separate release decision.
 
 ## Out of scope
 - Trending-sound affinity (separate item in `docs/blueprint-reference.md`).
 - Any change to ranking weights.
+- Any MySQL exposure table or migration.
+- Any production Redis change.
