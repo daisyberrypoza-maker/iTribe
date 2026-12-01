@@ -33,7 +33,7 @@ router.post('/payouts/:id/transfer', async (req, res, next) => {
     const reference = `clipverse_${payout.id.replace(/-/g, '')}`;
     const response = await fetch('https://api.paystack.co/transfer', {
       method: 'POST', headers: { Authorization: `Bearer ${config.paystackSecret}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source: 'balance', amount: Number(payout.amountMinor), recipient: profile.recipientCode, reference, reason: 'ClipVerse creator earnings' }),
+      body: JSON.stringify({ source: 'balance', amount: Number(payout.amountMinor), recipient: profile.recipientCode, reference, reason: 'iTribe creator earnings' }),
     });
     const result = await response.json();
     if (!response.ok || !result.status) throw httpError(502, result.message || 'Paystack could not initiate this transfer');

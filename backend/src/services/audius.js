@@ -10,7 +10,7 @@ const API_NODES = [...new Set([
   ...(process.env.AUDIUS_API_BASE ? [process.env.AUDIUS_API_BASE.replace(/\/$/, '')] : []),
   ...DEFAULT_NODES,
 ])];
-const APP_NAME = process.env.AUDIUS_APP_NAME || 'RimSocial';
+const APP_NAME = process.env.AUDIUS_APP_NAME || 'iTribe';
 const TIMEOUT_MS = 8000;
 
 function toTrack(raw) {
@@ -53,21 +53,38 @@ async function audiusGet(path, params = {}) {
   throw Object.assign(new Error(lastError?.message || 'All Audius discovery nodes are unavailable'), { status: 502 });
 }
 
+async function fetchPlayablePage(path, params, limit = 30, offset = 0) {
+  const pageSize = bounded(limit, 30, 50);
+  let cursor = Math.max(0, Number.parseInt(offset, 10) || 0);
+  const items = [];
+  let hasMore = true;
+
+  // Track each raw Audius offset. If a raw page contains more playable tracks than
+  // the requested page, resume after the last returned track rather than skipping overflow.
+  for (let attempt = 0; attempt < 5 && items.length < pageSize; attempt += 1) {
+    const body = await audiusGet(path, { ...params, limit: 50, offset: cursor });
+    const raw = Array.isArray(body.data) ? body.data : [];
+    items.push(...raw.map((entry, index) => ({
+      track: toTrack(entry),
+      offset: cursor + index,
+    })).filter((entry) => entry.track.streamable));
+    cursor += raw.length;
+    hasMore = raw.length === 50;
+    if (!hasMore) break;
+  }
+
+  const page = items.slice(0, pageSize);
+  const overflow = items.length > pageSize;
+  const nextOffset = overflow ? page[page.length - 1].offset + 1 : cursor;
+  return { items: page.map((entry) => entry.track), nextOffset, hasMore: overflow || hasMore };
+}
+
 async function trending(limit = 30, offset = 0) {
-  const body = await audiusGet('/tracks/trending', {
-    limit: bounded(limit, 30, 50),
-    offset: Math.max(0, Number.parseInt(offset, 10) || 0),
-  });
-  return (body.data || []).map(toTrack).filter((track) => track.streamable);
+  return fetchPlayablePage('/tracks/trending', {}, limit, offset);
 }
 
 async function search(query, limit = 30, offset = 0) {
-  const body = await audiusGet('/tracks/search', {
-    query: String(query || '').slice(0, 80),
-    limit: bounded(limit, 30, 50),
-    offset: Math.max(0, Number.parseInt(offset, 10) || 0),
-  });
-  return (body.data || []).map(toTrack).filter((track) => track.streamable);
+  return fetchPlayablePage('/tracks/search', { query: String(query || '').slice(0, 80) }, limit, offset);
 }
 
 // Ask each healthy discovery node for its redirected CDN URL. A one-byte range request

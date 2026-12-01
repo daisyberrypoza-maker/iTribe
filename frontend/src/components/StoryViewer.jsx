@@ -619,7 +619,7 @@ export default function StoryViewer({ groups, startIndex, startStory = 0, startS
 
   async function shareStory() {
     const url = storyShareUrl();
-    if (navigator.share) navigator.share({ title: 'RimSocial Story', text: `View ${creatorName}'s story on RimSocial`, url }).catch(() => {});
+    if (navigator.share) navigator.share({ title: 'iTribe Story', text: `View ${creatorName}'s story on iTribe`, url }).catch(() => {});
     else copyStoryLink();
   }
 
@@ -871,7 +871,7 @@ export default function StoryViewer({ groups, startIndex, startStory = 0, startS
             <button type="button" className="sv-share-row sv-send-snap" onClick={() => {
               setShareOpen(false);
               const url = `${window.location.origin}/u/${group.user.username}`;
-              if (navigator.share) navigator.share({ title: 'RimSocial Story', text: `View ${creatorName}'s story on RimSocial`, url }).catch(() => {});
+              if (navigator.share) navigator.share({ title: 'iTribe Story', text: `View ${creatorName}'s story on iTribe`, url }).catch(() => {});
               else copyProfileLink();
             }}>
               <span>Share Story</span><span className="sv-send-snap-icon"><Icon name="send" size={25} /></span>

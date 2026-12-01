@@ -1,4 +1,4 @@
-# RimSocial mobile (React Native)
+# iTribe mobile (React Native)
 
 This is the native app, written to mirror the website (`frontend/`) screen for screen.
 Every web fix should be mirrored here too; the behaviour rules are in `docs/SCREEN-RULES.md`.
@@ -12,7 +12,7 @@ so expect a first-run fix or two when you build it.
 2. Create the native project next to this folder:
 
    ```
-   npx @react-native-community/cli@13 init RimSocialNative --version 0.75.4 --skip-install
+   npx @react-native-community/cli@13 init iTribeNative --version 0.75.4 --skip-install
    ```
 
 3. Copy this `mobile/` folder's contents over the new project: `App.js`, `index.js`, `src/`,

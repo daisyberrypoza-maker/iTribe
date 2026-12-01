@@ -436,7 +436,7 @@ export default function Upload() {
     if (!preview) return;
     const link = document.createElement('a');
     link.href = preview;
-    link.download = file?.name || 'rimsocial-media';
+    link.download = file?.name || 'itribe-media';
     link.click();
   }
 

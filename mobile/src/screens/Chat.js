@@ -47,13 +47,13 @@ export default function Chat() {
     try {
       const data = await api(`/v1/messages/direct/${item.user.id}/mute`, { method: 'PUT', body: { enabled } });
       setItems((current) => (current || []).map((row) => row.user.id === item.user.id ? { ...row, muted: Boolean(data.muted) } : row));
-    } catch (error) { Alert.alert('RimSocial', error.message || 'Could not update mute setting'); }
+    } catch (error) { Alert.alert('iTribe', error.message || 'Could not update mute setting'); }
   }
   async function setReadState(item, unread) {
     try {
       await api(`/v1/messages/with/${item.user.id}/${unread ? 'unread' : 'read'}`, { method: 'POST', body: {} });
       setItems((current) => (current || []).map((row) => row.user.id === item.user.id ? { ...row, unread: unread ? Math.max(1, Number(row.unread || 0)) : 0 } : row));
-    } catch (error) { Alert.alert('RimSocial', error.message || 'Could not update read status'); }
+    } catch (error) { Alert.alert('iTribe', error.message || 'Could not update read status'); }
   }
   function blockChat(item) {
     Alert.alert('Block account?', `You and ${item.user.displayName || item.user.username} will no longer be able to interact normally.`, [
@@ -62,7 +62,7 @@ export default function Chat() {
         try {
           await api(`/v1/users/${item.user.id}/block`, { method: 'POST', body: {} });
           setItems((current) => (current || []).filter((row) => row.user.id !== item.user.id));
-        } catch (error) { Alert.alert('RimSocial', error.message || 'Could not block account'); }
+        } catch (error) { Alert.alert('iTribe', error.message || 'Could not block account'); }
       } },
     ]);
   }
@@ -70,13 +70,13 @@ export default function Chat() {
     try {
       await api(`/v1/messages/direct/${item.user.id}`, { method: 'DELETE' });
       setItems((current) => (current || []).filter((row) => row.user.id !== item.user.id));
-    } catch (error) { Alert.alert('RimSocial', error.message || 'Could not delete conversation'); }
+    } catch (error) { Alert.alert('iTribe', error.message || 'Could not delete conversation'); }
   }
   async function toggleGroupMute(group) {
     try {
       const result = await api(`/v1/messages/groups/${group.id}/mute`, { method: 'PUT', body: { enabled: !group.muted } });
       setGroups((current) => current.map((row) => row.id === group.id ? { ...row, muted: Boolean(result.muted) } : row));
-    } catch (error) { Alert.alert('RimSocial', error.message || 'Could not update group mute setting'); }
+    } catch (error) { Alert.alert('iTribe', error.message || 'Could not update group mute setting'); }
   }
   function showGroupOptions(group) { setMenuItem(group); setMenuIsGroup(true); }
   function leaveGroup(group) {
@@ -84,7 +84,7 @@ export default function Chat() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Leave', style: 'destructive', onPress: async () => {
         try { await api(`/v1/messages/groups/${group.id}`, { method: 'DELETE' }); setGroups((current) => current.filter((row) => row.id !== group.id)); }
-        catch (error) { Alert.alert('RimSocial', error.message || 'Could not leave group'); }
+        catch (error) { Alert.alert('iTribe', error.message || 'Could not leave group'); }
       } },
     ]);
   }
@@ -93,7 +93,7 @@ export default function Chat() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try { await api(`/v1/messages/groups/${group.id}?scope=everyone`, { method: 'DELETE' }); setGroups((current) => current.filter((row) => row.id !== group.id)); }
-        catch (error) { Alert.alert('RimSocial', error.message || 'Could not delete group'); }
+        catch (error) { Alert.alert('iTribe', error.message || 'Could not delete group'); }
       } },
     ]);
   }

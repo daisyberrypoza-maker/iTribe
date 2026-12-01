@@ -5,6 +5,7 @@ import MainTabs from './MainTabs';
 import BottomBar from '../components/BottomBar';
 import Login from '../screens/Login';
 import Upload from '../screens/Upload';
+import StoryComposer from '../screens/StoryComposer';
 import Camera from '../screens/Camera';
 import MyFriends from '../screens/MyFriends';
 import StoryViewer from '../screens/StoryViewer';
@@ -47,9 +48,10 @@ export default function RootNavigator({ signedIn }) {
     <Stack.Navigator initialRouteName="Main" screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Main" component={MainTabs} />
       <Stack.Screen name="SendTo" component={SendTo} options={{ presentation: 'modal' }} />
-      <Stack.Screen name="MusicPicker" component={MusicPicker} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="MusicPicker" component={MusicPicker} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: true }} />
       <Stack.Screen name="Terms" component={Terms} />
       <Stack.Screen name="Upload" component={Upload} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="StoryComposer" component={StoryComposer} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="MyFriends" component={MyFriends} />
       <Stack.Screen name="Camera" component={Camera} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="StoryViewer" component={StoryViewer} options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

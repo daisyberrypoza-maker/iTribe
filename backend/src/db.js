@@ -474,7 +474,7 @@ const DirectMessage = sequelize.define('DirectMessage', {
   mediaUrl: { type: DataTypes.STRING(512), allowNull: true },
   mediaKind: { type: DataTypes.STRING(12), allowNull: true },
   mediaName: { type: DataTypes.STRING(255), allowNull: true },
-  // RimSocial post the message links to, shown as a preview card
+  // iTribe post the message links to, shown as a preview card
   postId: { type: DataTypes.UUID, allowNull: true },
   // Status: delivered when the recipient's app fetches it, read when they open the chat
   deliveredAt: DataTypes.DATE,

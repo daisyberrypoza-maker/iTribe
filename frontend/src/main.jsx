@@ -39,6 +39,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     // updateViaCache 'none': the browser checks sw.js on the network, not from its HTTP cache, so new versions are found
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL, updateViaCache: 'none' })
       .then((registration) => registration.update())
-      .catch((error) => console.error('RimSocial offline support unavailable:', error));
+      .catch((error) => console.error('iTribe offline support unavailable:', error));
   });
 }

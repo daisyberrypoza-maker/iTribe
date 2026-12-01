@@ -20,17 +20,19 @@ test('local upload cleanup confines path resolution to the upload directory', ()
 });
 
 
-const { Post, User, MediaCleanupJob } = require('../src/db');
+const { Post, User, AudioTrack, MediaCleanupJob } = require('../src/db');
 const cloudinary = require('../src/services/cloudinary');
 const { requestAssetCleanup } = require('../src/services/mediaCleanup');
 const originalPostCount = Post.count;
 const originalUserCount = User.count;
+const originalAudioTrackCount = AudioTrack.count;
 const originalFindOrCreate = MediaCleanupJob.findOrCreate;
 const originalDeleteAsset = cloudinary.deleteAsset;
 
 test.afterEach(() => {
   Post.count = originalPostCount;
   User.count = originalUserCount;
+  AudioTrack.count = originalAudioTrackCount;
   MediaCleanupJob.findOrCreate = originalFindOrCreate;
   cloudinary.deleteAsset = originalDeleteAsset;
 });
@@ -72,11 +74,54 @@ test('shared assets are never deleted or queued for deletion', async () => {
   let deleteCalls = 0;
   let queueCalls = 0;
   Post.count = async () => 1;
+  Post.findAll = async () => [];
   User.count = async () => 0;
+  AudioTrack.count = async () => 0;
   MediaCleanupJob.findOrCreate = async () => { queueCalls += 1; return [{ status: 'pending', attempts: 0, async update() {} }, true]; };
   cloudinary.deleteAsset = async () => { deleteCalls += 1; };
   const result = await requestAssetCleanup('test/shared-asset', 'image', 'test');
   assert.equal(result.shared, true);
   assert.equal(deleteCalls, 0);
   assert.equal(queueCalls, 0);
+});
+
+
+const originalPostFindAll = Post.findAll;
+const { cleanupRemovedPostMedia } = require('../src/services/mediaCleanup');
+
+test.afterEach(() => {
+  Post.findAll = originalPostFindAll;
+});
+
+test('asset reference checks include media stored in carousel items', async () => {
+  Post.count = async () => 0;
+  Post.findAll = async () => [{ mediaItems: [{ publicId: 'carousel/shared-image' }] }];
+  User.count = async () => 0;
+  AudioTrack.count = async () => 0;
+  const { isAssetReferenced } = require('../src/services/mediaCleanup');
+  assert.equal(await isAssetReferenced('carousel/shared-image'), true);
+});
+
+test('removing a carousel post queues cleanup for every unique media asset', async () => {
+  const deleted = [];
+  Post.count = async () => 0;
+  Post.findAll = async () => [];
+  User.count = async () => 0;
+  AudioTrack.count = async () => 0;
+  MediaCleanupJob.findOrCreate = async ({ where }) => [{ status: 'pending', attempts: 0, async update(patch) { Object.assign(this, patch); } }, true];
+  cloudinary.deleteAsset = async (publicId) => { deleted.push(publicId); return { result: 'ok' }; };
+  const post = {
+    id: 'carousel-post',
+    mediaUrl: 'https://res.cloudinary.com/demo/image/upload/cover.jpg',
+    mediaPublicId: 'posts/cover',
+    kind: 'image',
+    mediaItems: [
+      { url: 'https://res.cloudinary.com/demo/image/upload/cover.jpg', publicId: 'posts/cover', kind: 'image' },
+      { url: 'https://res.cloudinary.com/demo/video/upload/clip.mp4', publicId: 'posts/clip', kind: 'video' },
+    ],
+    async update(patch) { Object.assign(this, patch); },
+  };
+  assert.equal(await cleanupRemovedPostMedia(post), true);
+  assert.deepEqual(deleted.sort(), ['posts/clip', 'posts/cover']);
+  assert.equal(post.mediaItems, null);
 });

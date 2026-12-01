@@ -78,6 +78,7 @@ export default function Rimlight() {
           {pending.mediaKind === 'video'
             ? <Video source={{ uri: pending.thumb }} style={styles.uploadThumb} paused muted resizeMode="cover" />
             : <Image source={{ uri: pending.thumb }} style={styles.uploadThumb} />}
+          <View style={styles.uploadPercent}><Text style={styles.uploadPercentText}>{pending.progress || 0}%</Text></View>
         </View>
       )}
       <View style={styles.tabs} pointerEvents="box-none">
@@ -138,6 +139,8 @@ const styles = StyleSheet.create({
   tabLine: { alignSelf: 'stretch', height: 3, marginTop: 4, borderRadius: 2, backgroundColor: SNAP_YELLOW },
   upload: { position: 'absolute', top: 72, right: 14, zIndex: 6, width: 46, height: 46, borderRadius: 23, padding: 3, backgroundColor: 'rgba(255,255,255,0.28)', overflow: 'hidden' },
   uploadThumb: { width: '100%', height: '100%', borderRadius: 20 },
+  uploadPercent: { position: 'absolute', left: 2, right: 2, bottom: 2, height: 16, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.7)', alignItems: 'center', justifyContent: 'center' },
+  uploadPercentText: { color: '#fff', fontSize: 9, fontWeight: '700' },
   emptyOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
   emptyText: { color: 'rgba(255,255,255,0.8)', fontSize: 15, textAlign: 'center' },
 });

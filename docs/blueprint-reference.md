@@ -1,4 +1,4 @@
-# Architecture blueprint: what RimSocial applies
+# Architecture blueprint: what iTribe applies
 
 Applied (backend `services/formulas.js` holds the formulas):
 - Time_Decay, streaks (days with activity): used across ranking.

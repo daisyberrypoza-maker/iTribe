@@ -21,7 +21,7 @@ import { boxOf, closeMotion, dragMotion, dragState, isDismissDrag, openMotion, s
 
 // One conversation, WhatsApp-style: delivered and seen ticks, times, typing, reply (swipe right or the menu),
 // edit (own text within 15 minutes), forward, delete for me or for everyone (own messages within 48 hours),
-// copy and block. Links are clickable and RimSocial post links show a preview card. Photos, videos, audio and
+// copy and block. Links are clickable and iTribe post links show a preview card. Photos, videos, audio and
 // files can be sent. Refreshes every few seconds.
 const URL_PATTERN = /(https?:\/\/[^\s]+)/g;
 const POST_PATTERN = /\/p\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
@@ -609,7 +609,7 @@ function Bubble({ message, mine }) {
   if (message.order) return <OrderCard order={message.order} mine={mine} />;
   const deleted = Boolean(message.deletedForEveryone);
   const hasText = Boolean(message.body) && !deleted;
-  // A post or profile shared from RimSocial is shown as a plain card, without the link text or a bubble
+  // A post or profile shared from iTribe is shown as a plain card, without the link text or a bubble
   const sharedLink = hasText && /^https?:\/\/\S+\/(p\/[0-9a-f-]{20,}|u\/[A-Za-z0-9_.-]+)\/?$/i.test(message.body.trim());
   const reply = message.replyTo;
   // A photo, video or story sent on its own shows without a bubble, like the reference

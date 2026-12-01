@@ -1,5 +1,5 @@
 {
-  "name": "rimsocial-mobile",
+  "name": "itribe-mobile",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -21,7 +21,8 @@
     "react-native-screens": "3.34.0",
     "react-native-svg": "15.7.1",
     "react-native-video": "6.6.2",
-    "zustand": "4.5.5"
+    "zustand": "4.5.5",
+    "react-native-audio-recorder-player": "3.6.12"
   },
   "devDependencies": {
     "@babel/core": "7.25.2",

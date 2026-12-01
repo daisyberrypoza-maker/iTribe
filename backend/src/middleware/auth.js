@@ -18,8 +18,8 @@ function requireAuth(req, res, next) {
     redis.set('presence:' + req.user.id, '1', 'EX', 300).catch(() => {});
     next();
   }).catch(() => {
-    redis.set('presence:' + req.user.id, '1', 'EX', 300).catch(() => {});
-    next();
+    // Fail closed: if Redis cannot confirm deletion status, do not authorize the request.
+    return res.status(503).json({ error: 'Authentication temporarily unavailable' });
   });
 }
 

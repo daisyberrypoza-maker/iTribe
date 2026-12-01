@@ -1,4 +1,4 @@
-# Clipverse API
+# iTribe API
 
 Base URL: `http://localhost:3000` in development, your HTTPS domain in production.
 All request and response bodies are JSON unless noted. Send `Authorization: Bearer <token>` on every request except register, login, and the view counter.

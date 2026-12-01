@@ -56,7 +56,10 @@ export default function MusicPicker({ selectedId, onSelect, onClose, onSettings 
       }
       if (!fallback) {
         const network = await api(`/v1/audio/network-trending?offset=${offset}&limit=${PAGE_SIZE}`);
-        if ((network.items || []).length || offset > 0) return { ...network, source: 'network' };
+        if ((network.items || []).length) return { ...network, source: 'network' };
+        // Once followed-user sounds are exhausted, start the general Trending feed from page one.
+        const general = await api(`/v1/audio/audius/trending?offset=0&limit=${PAGE_SIZE}`);
+        return { ...general, source: 'audius' };
       }
       const general = await api(`/v1/audio/audius/trending?offset=${offset}&limit=${PAGE_SIZE}`);
       return { ...general, source: 'audius' };

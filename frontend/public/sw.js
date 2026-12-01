@@ -1,4 +1,4 @@
-// RimSocial service worker.
+// iTribe service worker.
 // - App shell: network first, cached copy when offline. Fingerprinted JS/CSS: cache first.
 // - Images and avatars: cache first, so repeat views are instant.
 // - Videos: served from the cache when prefetched (including seeking), otherwise from the network.
@@ -186,11 +186,11 @@ async function prefetch(items) {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'RimSocial', {
+  event.waitUntil(self.registration.showNotification(data.title || 'iTribe', {
     body: data.body || 'New activity',
     tag: data.tag,
     data: { url: data.url || '/' },
-    icon: `${APP_ROOT}icons/rimsocial.svg`,
+    icon: `${APP_ROOT}icons/itribe.svg`,
   }));
 });
 

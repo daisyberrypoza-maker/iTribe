@@ -86,7 +86,7 @@ export async function rememberPlain(id, text) {
       tx.onerror = () => reject(tx.error);
     });
   } catch (error) {
-    console.warn('[RimSocial] could not keep decrypted text:', error);
+    console.warn('[iTribe] could not keep decrypted text:', error);
   }
 }
 
@@ -154,7 +154,7 @@ async function peerPublicKey(userId) {
     const data = await api(`/v1/messages/keys/${id}`);
     if (data.publicKey) key = await crypto.subtle.importKey('jwk', JSON.parse(data.publicKey), { name: 'ECDH', namedCurve: 'P-256' }, true, []);
   } catch (error) {
-    console.warn('[RimSocial] could not load encryption key:', error);
+    console.warn('[iTribe] could not load encryption key:', error);
   }
   if (!key) return null;
   peerKeys.set(id, { key, at: Date.now() });

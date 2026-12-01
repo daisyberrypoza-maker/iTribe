@@ -1,4 +1,4 @@
-# RimSocial Product Requirements and Verification Tracker
+# iTribe Product Requirements and Verification Tracker
 
 **Audit baseline:** `main` at `25b02cbbcc5d58c8638438102e78d3becf87fd56`.
 **Policy:** A PR or commit is not proof of completion. **Done** means code is on main and relevant automated checks pass. Visual playback and Android-specific requirements still need physical-device QA. No deployment is authorized by this tracker.

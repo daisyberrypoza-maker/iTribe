@@ -60,6 +60,9 @@ export const useAppStore = create(
       setSession: (token, user) => set({ token, user }),
       logout: () => {
         clearMediaCache();
+        if (typeof localStorage !== 'undefined') {
+          try { localStorage.removeItem('rim.savedSounds'); } catch {}
+        }
         set({
           token: null, user: null, gifts: [], coinBalance: 0, feeds: {}, profiles: {},
           storyRail: EMPTY_STORIES, storyCache: {}, lastPath: '/',

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useAppStore } from '../store.js';
 
-// Shown in place of the screen when the device cannot reach RimSocial.
+// Shown in place of the screen when the device cannot reach iTribe.
 export default function ConnectionFailed() {
   const setOffline = useAppStore((s) => s.setOffline);
   const [checking, setChecking] = useState(false);

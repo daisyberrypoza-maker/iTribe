@@ -356,13 +356,13 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
 
   async function copyPostLink() {
     const url = postShareUrl(post.id);
-    if (!url) return toast('External sharing needs VITE_PUBLIC_APP_URL set to the public RimSocial website.');
+    if (!url) return toast('External sharing needs VITE_PUBLIC_APP_URL set to the public iTribe website.');
     try { await navigator.clipboard.writeText(url); toast('Post link copied'); setShowMenu(false); }
     catch { toast(url); }
   }
 
   function sharePost() {
-    if (!postShareUrl(post.id)) return toast('External sharing needs VITE_PUBLIC_APP_URL set to the public RimSocial website.');
+    if (!postShareUrl(post.id)) return toast('External sharing needs VITE_PUBLIC_APP_URL set to the public iTribe website.');
     setShowMenu(false);
     setShowShare(true);
   }

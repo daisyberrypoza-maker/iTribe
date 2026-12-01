@@ -1,4 +1,4 @@
-name: Build RimSocial Android app
+name: Build iTribe Android app
 # Builds an installable debug APK from the latest main-branch frontend, so the native app
 # gets every change the website gets. Download it from the run's "Artifacts" section.
 
@@ -59,7 +59,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: rimsocial-android-debug-${{ github.sha }}
+          name: itribe-android-debug-${{ github.sha }}
           path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

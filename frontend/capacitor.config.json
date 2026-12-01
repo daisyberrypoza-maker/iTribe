@@ -1,6 +1,6 @@
 {
   "appId": "com.clipverse.app",
-  "appName": "RimSocial",
+  "appName": "iTribe",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

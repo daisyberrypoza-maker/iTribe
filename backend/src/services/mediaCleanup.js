@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
 const config = require('../config');
-const { Post, User, MediaCleanupJob } = require('../db');
+const { Post, User, AudioTrack, MediaCleanupJob } = require('../db');
 const cloudinary = require('./cloudinary');
 
 function excludedPostWhere(excludePostIds = []) {
@@ -12,14 +12,23 @@ function excludedPostWhere(excludePostIds = []) {
 async function isAssetReferenced(publicId, excludePostIds = []) {
   const base = { status: 'live', ...excludedPostWhere(excludePostIds) };
   const pattern = '%' + publicId + '%';
-  const [currentPosts, legacyPosts, activeStories, avatars, covers] = await Promise.all([
+  const [currentPosts, legacyPosts, activeStories, avatars, covers, audioTracks, carouselPosts] = await Promise.all([
     Post.count({ where: { ...base, isStory: false, mediaPublicId: publicId } }),
     Post.count({ where: { ...base, isStory: false, mediaUrl: { [Op.like]: pattern } } }),
     Post.count({ where: { ...base, isStory: true, expiresAt: { [Op.gt]: new Date() }, [Op.or]: [{ mediaPublicId: publicId }, { mediaUrl: { [Op.like]: pattern } }] } }),
     User.count({ where: { avatarUrl: { [Op.like]: pattern } } }),
     User.count({ where: { coverUrl: { [Op.like]: pattern } } }),
+    AudioTrack.count({ where: { mediaUrl: { [Op.like]: pattern } } }),
+    Post.findAll({ where: { ...base, mediaItems: { [Op.ne]: null } }, attributes: ['mediaItems'], raw: true }),
   ]);
-  return currentPosts + legacyPosts + activeStories + avatars + covers > 0;
+  const carouselReferenced = carouselPosts.some((post) => {
+    let items = post.mediaItems;
+    if (typeof items === 'string') { try { items = JSON.parse(items); } catch { items = []; } }
+    return Array.isArray(items) && items.some((item) =>
+      String(item?.publicId || '') === String(publicId) || String(item?.url || '').includes(publicId)
+    );
+  });
+  return currentPosts + legacyPosts + activeStories + avatars + covers + audioTracks > 0 || carouselReferenced;
 }
 
 function localUploadPath(mediaUrl) {
@@ -39,13 +48,22 @@ function localUploadPath(mediaUrl) {
 async function cleanupLocalUpload(mediaUrl, excludePostIds = []) {
   const localPath = localUploadPath(mediaUrl);
   if (!localPath) return { done: true };
-  const refs = await Post.findAll({
+  const [refs, audioRefs, carouselRefs] = await Promise.all([Post.findAll({
     where: { status: 'live', mediaUrl, ...excludedPostWhere(excludePostIds) },
     attributes: ['id', 'isStory', 'expiresAt'],
     limit: 500,
-  });
+  }), AudioTrack.count({ where: { mediaUrl } }), Post.findAll({
+    where: { status: 'live', ...excludedPostWhere(excludePostIds), mediaItems: { [Op.ne]: null } },
+    attributes: ['mediaItems'],
+    raw: true,
+  })]);
   const now = Date.now();
-  if (refs.some((row) => !row.isStory || (row.expiresAt && new Date(row.expiresAt).getTime() > now))) return { shared: true };
+  const carouselReferenced = carouselRefs.some((post) => {
+    let items = post.mediaItems;
+    if (typeof items === 'string') { try { items = JSON.parse(items); } catch { items = []; } }
+    return Array.isArray(items) && items.some((item) => item?.url === mediaUrl);
+  });
+  if (audioRefs || carouselReferenced || refs.some((row) => !row.isStory || (row.expiresAt && new Date(row.expiresAt).getTime() > now))) return { shared: true };
   try { await fs.promises.unlink(localPath); }
   catch (error) { if (error.code !== 'ENOENT') return { done: false, error }; }
   return { done: true };
@@ -115,15 +133,25 @@ async function requestAssetCleanup(publicId, resourceType = 'image', reason = 'c
 }
 
 async function cleanupRemovedPostMedia(post) {
-  const publicId = post.mediaPublicId || cloudinary.publicIdFromUrl(post.mediaUrl);
-  let result;
-  if (publicId) {
-    result = await requestAssetCleanup(publicId, post.kind === 'video' ? 'video' : 'image', 'post_removed', { excludePostIds: [post.id] });
-  } else {
-    result = await cleanupLocalUpload(post.mediaUrl, [post.id]);
+  const items = [
+    { url: post.mediaUrl, publicId: post.mediaPublicId, kind: post.kind },
+    ...(Array.isArray(post.mediaItems) ? post.mediaItems : []),
+  ].filter((item) => item?.url);
+  const unique = new Map();
+  for (const item of items) {
+    const publicId = item.publicId || cloudinary.publicIdFromUrl(item.url);
+    const key = publicId || item.url;
+    if (key && !unique.has(key)) unique.set(key, { ...item, publicId });
   }
-  if (result.shared || result.queued || result.done) {
-    await post.update({ mediaPublicId: null, mediaUrl: '', thumbUrl: null });
+  let handled = true;
+  for (const item of unique.values()) {
+    const result = item.publicId
+      ? await requestAssetCleanup(item.publicId, item.kind === 'video' ? 'video' : 'image', 'post_removed', { excludePostIds: [post.id] })
+      : await cleanupLocalUpload(item.url, [post.id]);
+    if (!(result.shared || result.queued || result.done)) handled = false;
+  }
+  if (handled) {
+    await post.update({ mediaPublicId: null, mediaUrl: '', mediaItems: null, thumbUrl: null });
     return true;
   }
   return false;

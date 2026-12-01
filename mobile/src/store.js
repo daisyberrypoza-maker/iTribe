@@ -24,13 +24,14 @@ export const useAppStore = create(
       storyCache: {},     // { [userId]: { items, updatedAt } } so stories open instantly
       pendingUpload: null, // not saved: { kind: 'post' | 'story', thumb, mediaKind } while an upload runs
       // Music state is global to the app, not the picker screen. Signed stream URLs are never persisted.
-      music: { tab: 'featured', query: '', lists: {}, scrollOffset: 0, activeTrack: null, playbackUrls: [], playbackIndex: 0, playing: false },
+      music: { tab: 'featured', query: '', lists: {}, scrollOffset: 0, activeTrack: null, playbackUrls: [], playbackIndex: 0, playing: false, savedItems: [] },
 
       setOffline: (offline) => { if (get().offline !== offline) set({ offline }); },
       setSession: (token, user) => set({ token, user }),
       logout: () => set({
         token: null, user: null, gifts: [], coinBalance: 0, feeds: {}, profiles: {},
         storyRail: EMPTY_RAIL, storyRailAt: 0, storyDiscover: EMPTY_DISCOVER, storyCache: {},
+        music: { tab: 'featured', query: '', lists: {}, scrollOffset: 0, activeTrack: null, playbackUrls: [], playbackIndex: 0, playing: false, savedItems: [] },
       }),
       setGifts: (gifts) => set({ gifts }),
       setCoins: (coinBalance) => set({ coinBalance }),

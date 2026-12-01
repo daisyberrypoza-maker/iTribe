@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { api } from '../api';
+import { api, apiWithProgress } from '../api';
 import { useAppStore } from '../store';
 import { loadPage } from './paged';
 import { toast, logError } from './toast';
@@ -18,7 +18,7 @@ async function ensureTermsAccepted() {
   if (result.user?.termsAcceptedAt) return;
   const accepted = await new Promise((resolve) => Alert.alert(
     'Terms of Service',
-    'Before publishing your first post or story, you must review and accept the RimSocial Terms of Service.',
+    'Before publishing your first post or story, you must review and accept the iTribe Terms of Service.',
     [{ text: 'Not now', style: 'cancel', onPress: () => resolve(false) }, { text: 'Accept', onPress: () => resolve(true) }],
     { cancelable: false, onDismiss: () => resolve(false) },
   ));
@@ -26,41 +26,84 @@ async function ensureTermsAccepted() {
   await api('/v1/auth/accept-terms', { method: 'POST' });
 }
 
-export function startUpload(job) {
-  const { toStory, file, caption, topic, aiLabel, allowRemix, visibility, sourcePostId, sponsor, shareToStory, music } = job;
-  const mediaKind = String(file.type || '').startsWith('video/') ? 'video' : 'image';
-  useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: file.uri, mediaKind });
+function setUploadProgress(percent, status) {
+  const current = useAppStore.getState().pendingUpload;
+  if (!current) return;
+  const next = Math.max(Number(current.progress) || 0, Math.min(100, Math.round(percent)));
+  useAppStore.getState().setPendingUpload({ ...current, progress: next, status });
+}
 
-  const mediaPart = () => ({ uri: file.uri, name: file.name || 'upload', type: file.type || 'application/octet-stream' });
+export function startUpload(job) {
+  const { toStory, file, files, storyFiles, caption, topic, aiLabel, allowRemix, loopVideo, visibility, sourcePostId, sponsor, shareToStory, music, voice } = job;
+  const postFiles = !toStory && Array.isArray(files) && files.length ? files.slice(0, 10) : [file];
+  const storyItems = toStory && Array.isArray(storyFiles) && storyFiles.length > 1 ? storyFiles.slice(0, 10) : null;
+  const primaryFile = toStory ? (storyItems?.[0] || file) : postFiles[0];
+  const mediaKind = String(primaryFile.type || '').startsWith('video/') ? 'video' : 'image';
+  useAppStore.getState().setPendingUpload({ kind: toStory ? 'story' : 'post', thumb: primaryFile.uri, mediaKind, progress: 0, status: 'Preparing media' });
+
+  const mediaPart = (item) => ({ uri: item.uri, name: item.name || 'upload', type: item.type || 'application/octet-stream' });
+  const appendVoice = (form) => { if (voice?.uri) form.append('voice', mediaPart(voice)); };
 
   (async () => {
-    const fd = new FormData();
-    fd.append('caption', caption || '');
-    fd.append('topic', topic || '');
-    fd.append('aiLabel', String(aiLabel));
-    fd.append('allowRemix', String(!toStory && allowRemix));
-    if (sourcePostId) fd.append('sourcePostId', sourcePostId);
-    if (!toStory) fd.append('visibility', visibility);
-    if (!toStory && sponsor) {
-      fd.append('isSponsored', 'true');
-      fd.append('sponsorName', sponsor.name);
-      fd.append('sponsorDescription', sponsor.description);
-      fd.append('sponsorCta', sponsor.cta);
-      fd.append('sponsorUrl', sponsor.url);
+    await ensureTermsAccepted();
+    if (storyItems) {
+      for (let index = 0; index < storyItems.length; index += 1) {
+        const item = storyItems[index];
+        const storyFd = new FormData();
+        storyFd.append('caption', (caption || '').slice(0, 200));
+        appendMusic(storyFd, music);
+        appendVoice(storyFd);
+        storyFd.append('media', mediaPart(item));
+        const offset = index / storyItems.length * 90;
+        const span = 90 / storyItems.length;
+        await apiWithProgress('/v1/stories', {
+          method: 'POST',
+          body: storyFd,
+          onUploadProgress: ({ percent }) => setUploadProgress(offset + percent * span / 100, `Uploading story ${index + 1} of ${storyItems.length}`),
+        });
+      }
+    } else {
+      const fd = new FormData();
+      fd.append('caption', caption || '');
+      fd.append('topic', topic || '');
+      fd.append('aiLabel', String(aiLabel));
+      fd.append('allowRemix', String(!toStory && allowRemix));
+      if (!toStory) fd.append('loopVideo', String(loopVideo !== false));
+      if (sourcePostId) fd.append('sourcePostId', sourcePostId);
+      if (!toStory) fd.append('visibility', visibility);
+      if (!toStory && sponsor) {
+        fd.append('isSponsored', 'true');
+        fd.append('sponsorName', sponsor.name);
+        fd.append('sponsorDescription', sponsor.description);
+        fd.append('sponsorCta', sponsor.cta);
+        fd.append('sponsorUrl', sponsor.url);
+      }
+      if (toStory) { appendMusic(fd, music); appendVoice(fd); }
+      for (const item of (toStory ? [file] : postFiles)) fd.append('media', mediaPart(item));
+      await apiWithProgress(toStory ? '/v1/stories' : '/v1/posts', {
+        method: 'POST',
+        body: fd,
+        onUploadProgress: ({ percent }) => setUploadProgress(percent * 0.9, toStory ? 'Uploading story' : 'Uploading post'),
+      });
     }
-    if (toStory) appendMusic(fd, music);
-    fd.append('media', mediaPart());
-    await api(toStory ? '/v1/stories' : '/v1/posts', { method: 'POST', body: fd });
 
     if (!toStory && shareToStory) {
       const storyFd = new FormData();
       appendMusic(storyFd, music);
-      storyFd.append('media', mediaPart());
+      appendVoice(storyFd);
+      storyFd.append('media', mediaPart(primaryFile));
       storyFd.append('caption', (caption || '').slice(0, 200));
-      try { await api('/v1/stories', { method: 'POST', body: storyFd }); }
+      try {
+        await apiWithProgress('/v1/stories', {
+          method: 'POST',
+          body: storyFd,
+          onUploadProgress: ({ percent }) => setUploadProgress(90 + percent * 0.1, 'Sharing to Story'),
+        });
+      }
       catch (storyError) { toast('Post published, but Story sharing failed'); logError(storyError); }
     }
 
+    setUploadProgress(100, 'Finishing');
     if (toStory) {
       const rail = await api('/v1/stories/rail');
       useAppStore.getState().setStoryRail({ items: rail.items || [], updatedAt: Date.now() });

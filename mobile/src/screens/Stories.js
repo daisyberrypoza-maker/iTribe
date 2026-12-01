@@ -148,6 +148,14 @@ export default function Stories() {
               <Icon name="plus" size={13} color="#fff" strokeWidth={3} />
             </Pressable>
             <Text style={styles.name}>My Story</Text>
+            {pending?.kind === 'story' && (
+              <View style={styles.storyUploadProgress}>
+                <Text style={styles.storyUploadLabel}>{pending.status || 'Uploading'} {pending.progress || 0}%</Text>
+                <View style={styles.storyUploadTrack}>
+                  <View style={[styles.storyUploadFill, { width: `${pending.progress || 0}%` }]} />
+                </View>
+              </View>
+            )}
           </Pressable>
 
           {others.map((group) => (
@@ -237,6 +245,10 @@ const styles = StyleSheet.create({
   plus: { position: 'absolute', right: 0, top: 50, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.myRing, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   // Name 12px, with a little space above it so it does not sit tight against the ring
   name: { fontFamily: FONT, marginTop: 1.5, fontSize: 12, lineHeight: 14, fontWeight: '500', color: colors.text, maxWidth: 92 },
+  storyUploadProgress: { width: 92, marginTop: 4, gap: 3 },
+  storyUploadLabel: { color: colors.muted, fontSize: 9, textAlign: 'center' },
+  storyUploadTrack: { height: 3, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden' },
+  storyUploadFill: { height: '100%', backgroundColor: '#f5d90a' },
   handle: { fontFamily: FONT, fontSize: 12, lineHeight: 14, fontWeight: '400', color: colors.handle, maxWidth: 92 },
   storyBorder: { borderWidth: 2, borderColor: colors.unseen },
   empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 32 },

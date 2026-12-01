@@ -1,4 +1,4 @@
-// Ranking formulas from the architecture blueprint. Each takes the signals RimSocial measures;
+// Ranking formulas from the architecture blueprint. Each takes the signals iTribe measures;
 // a signal that is not tracked yet is passed as 0 by the caller.
 
 const DAY = 86400000;
@@ -83,7 +83,7 @@ function interestBoostFor(topic, likedTopics) {
 }
 
 
-// Shared interpolation and production-ranking helpers from the RimSocial architecture blueprint.
+// Shared interpolation and production-ranking helpers from the iTribe architecture blueprint.
 function lerp(start, end, t) { return start + (end - start) * clamp(t, 0, 1); }
 function normalize(value, min, max) {
   if (max <= min) return 0;

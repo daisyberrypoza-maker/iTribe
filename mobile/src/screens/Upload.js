@@ -5,6 +5,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Video from 'react-native-video';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import { Download } from 'lucide-react-native';
 import Icon from '../components/Icon';
 import { api } from '../api';
@@ -19,10 +20,12 @@ const CTA_OPTIONS = ['Shop Now', 'Learn More', 'Sign Up', 'Contact Us', 'Downloa
 async function requestGalleryPermission() {
   if (Platform.OS !== 'android') return true;
   const perms = Platform.Version >= 33
-    ? [PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES, PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO]
+    ? [PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES, PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+      ...(Platform.Version >= 34 && PermissionsAndroid.PERMISSIONS.READ_MEDIA_VISUAL_USER_SELECTED ? [PermissionsAndroid.PERMISSIONS.READ_MEDIA_VISUAL_USER_SELECTED] : [])]
     : [PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
   const result = await PermissionsAndroid.requestMultiple(perms);
-  return Object.values(result).every((r) => r === PermissionsAndroid.RESULTS.GRANTED);
+  // Allow photo-only or Android 14 selected-photo access instead of requiring every permission.
+  return Object.values(result).some((value) => value === PermissionsAndroid.RESULTS.GRANTED);
 }
 
 function fromAsset(asset) {
@@ -39,22 +42,38 @@ export default function Upload() {
   const toStory = Boolean(route.params?.story);
   const remixId = route.params?.remix || null;
   const { width } = useWindowDimensions();
-  const tileSize = (width - 2) / 3;
+  const galleryColumns = width >= 1000 ? 6 : width >= 700 ? 5 : width >= 520 ? 4 : 3;
+  const tileSize = (width - (galleryColumns - 1)) / galleryColumns;
   const maxCaption = toStory ? 200 : 500;
 
   const [view, setView] = useState('gallery');
   const [tab, setTab] = useState('Camera Roll');
   const [recents, setRecents] = useState([]);
+  const [galleryCursor, setGalleryCursor] = useState(null);
+  const [galleryHasNextPage, setGalleryHasNextPage] = useState(false);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const galleryLoadingRef = useRef(false);
+  const [galleryPermissionReady, setGalleryPermissionReady] = useState(false);
+  const [galleryError, setGalleryError] = useState(null);
   const [memories, setMemories] = useState([]);
   const [file, setFile] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [activeFileIndex, setActiveFileIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [caption, setCaption] = useState('');
   const [topic, setTopic] = useState('');
   const [aiLabel, setAiLabel] = useState(false);
+  const [loopVideo, setLoopVideo] = useState(true);
   const [shareToStory, setShareToStory] = useState(false);
   const [storyMusic, setStoryMusic] = useState(null); // chosen sound for the story
+  const [storyVoice, setStoryVoice] = useState(null);
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const [voiceSeconds, setVoiceSeconds] = useState(0);
+  const voiceRecordingRef = useRef(false);
+  const recorderRef = useRef(null);
+  if (!recorderRef.current) recorderRef.current = new AudioRecorderPlayer();
   const [allowRemix, setAllowRemix] = useState(false);
   const [visibility, setVisibility] = useState('public');
   const [isSponsored, setIsSponsored] = useState(false);
@@ -75,21 +94,108 @@ export default function Upload() {
   })).current;
 
   const isVideo = Boolean(file && String(file.type).startsWith('video/'));
+  const hasVideo = selectedFiles.some((item) => String(item.type).startsWith('video/'));
   const sponsorValid = sponsorName.trim().length > 0 && /^https?:\/\//i.test(sponsorUrl.trim());
+  async function startVoiceRecording() {
+    if (voiceRecording) return;
+    try {
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          toast('Allow microphone access to record a voice note');
+          return;
+        }
+      }
+      await recorderRef.current.startRecorder();
+      setVoiceSeconds(0);
+      voiceRecordingRef.current = true;
+      setVoiceRecording(true);
+      recorderRef.current.addRecordBackListener((event) => {
+        const elapsed = Math.floor((event.currentPosition || 0) / 1000);
+        setVoiceSeconds(elapsed);
+        if (elapsed >= 60) stopVoiceRecording();
+      });
+    } catch (error) {
+      logError(error);
+      toast('Could not start voice recording');
+    }
+  }
 
-  // Camera roll thumbnails
+  async function stopVoiceRecording() {
+    if (!voiceRecordingRef.current) return;
+    try {
+      const path = await recorderRef.current.stopRecorder();
+      recorderRef.current.removeRecordBackListener();
+      setStoryVoice({ uri: path.startsWith('file://') ? path : `file://${path}`, name: 'story-voice.m4a', type: 'audio/mp4' });
+    } catch (error) {
+      logError(error);
+      toast('Could not save voice recording');
+    } finally {
+      voiceRecordingRef.current = false;
+      setVoiceRecording(false);
+    }
+  }
+
+  useEffect(() => () => {
+    if (recorderRef.current) {
+      recorderRef.current.removeRecordBackListener();
+      if (voiceRecordingRef.current) recorderRef.current.stopRecorder().catch(() => {});
+    }
+  }, []);
+
+
+  // Camera roll thumbnails: page through the full library instead of stopping at 90 assets.
+  const loadGalleryPage = async (after = null) => {
+    if (galleryLoadingRef.current || (after && !galleryHasNextPage)) return;
+    galleryLoadingRef.current = true;
+    setGalleryLoading(true);
+    try {
+      setGalleryError(null);
+      const page = await CameraRoll.getPhotos({ first: 90, assetType: 'All', ...(after ? { after } : {}) });
+      const next = page.edges.map((edge) => ({
+        uri: edge.node.image.uri,
+        name: edge.node.image.filename || 'media',
+        type: edge.node.type || 'image/jpeg',
+      }));
+      setRecents((current) => {
+        const known = new Set(current.map((item) => item.uri));
+        return [...current, ...next.filter((item) => !known.has(item.uri))];
+      });
+      setGalleryCursor(page.page_info?.end_cursor || null);
+      setGalleryHasNextPage(Boolean(page.page_info?.has_next_page));
+    } catch (error) {
+      setGalleryError('Could not load your photos and videos. Check access and try again.');
+      logError(error);
+    }
+    finally {
+      galleryLoadingRef.current = false;
+      setGalleryLoading(false);
+    }
+  };
+
+  async function openGalleryAccess() {
+    setGalleryError(null);
+    try {
+      const granted = await requestGalleryPermission();
+      if (!granted) {
+        setGalleryPermissionReady(false);
+        setGalleryError('Photo or video access is required to show Camera Roll. Allow access and try again.');
+        return;
+      }
+      setGalleryPermissionReady(true);
+      await loadGalleryPage();
+    } catch (error) {
+      setGalleryError('Could not access Camera Roll. Check your device permissions and try again.');
+      logError(error);
+    }
+  }
+
   useEffect(() => {
+    let active = true;
     (async () => {
-      try {
-        if (!(await requestGalleryPermission())) return;
-        const page = await CameraRoll.getPhotos({ first: 90, assetType: 'All' });
-        setRecents(page.edges.map((e) => ({
-          uri: e.node.image.uri,
-          name: e.node.image.filename || 'media',
-          type: e.node.type || 'image/jpeg',
-        })));
-      } catch (e) { logError(e); }
+      if (active) await openGalleryAccess();
     })();
+    return () => { active = false; };
   }, []);
 
   // Memories: the person's own posts
@@ -130,7 +236,11 @@ export default function Upload() {
   }, [route.params?.captured]);
 
   function choose(item) {
-    setFile(item);
+    const items = (Array.isArray(item) ? item : [item]).filter(Boolean).slice(0, 10);
+    if (!items.length) return;
+    setSelectedFiles(items);
+    setActiveFileIndex(0);
+    setFile(items[0]);
     setPlaying(false);
     setView('editor');
   }
@@ -142,9 +252,9 @@ export default function Upload() {
   }
 
   async function pickFromLibrary() {
-    const r = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: 1 }).catch(logError);
-    const asset = r?.assets?.[0];
-    if (asset) choose(fromAsset(asset));
+    const r = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: 10 }).catch(logError);
+    const assets = (r?.assets || []).map(fromAsset);
+    if (assets.length) choose(assets);
   }
 
   function onCaptionChange(value) {
@@ -189,10 +299,13 @@ export default function Upload() {
     startUpload({
       toStory: asStory, file, caption: caption.trim(), topic: topic.trim(), aiLabel, allowRemix, visibility,
       sourcePostId: sourcePost?.id, sponsor, shareToStory,
-      music: asStory || shareToStory ? storyMusic : null,
+      files: !asStory && selectedFiles.length > 1 ? selectedFiles : null,
+      loopVideo,
+      storyFiles: asStory && selectedFiles.length > 1 ? selectedFiles : null,
+      music: asStory || shareToStory ? storyMusic : null, voice: asStory || shareToStory ? storyVoice : null,
     });
-    setCaption(''); setTopic(''); setAiLabel(false); setShareToStory(false); setStoryMusic(null);
-    setFile(null); setSourcePost(null); setSheetOpen(false); setView('gallery');
+    setCaption(''); setTopic(''); setAiLabel(false); setLoopVideo(true); setShareToStory(false); setStoryMusic(null); setStoryVoice(null); setVoiceSeconds(0);
+    setFile(null); setSelectedFiles([]); setActiveFileIndex(0); setSourcePost(null); setSheetOpen(false); setView('gallery');
     navigation.navigate('Main', { screen: asStory ? 'Stories' : 'Rimlight' });
   }
 
@@ -202,7 +315,10 @@ export default function Upload() {
         <View style={styles.galleryTop}>
           <Pressable onPress={() => navigation.goBack()} accessibilityLabel="Close" hitSlop={10}><Icon name="chevron-down" size={30} color={colors.text} /></Pressable>
           <Text style={styles.title}>{toStory ? 'Post To Story' : 'Post'}</Text>
-          <Pressable onPress={openCamera} accessibilityLabel="Take a photo or video" hitSlop={10}><Icon name="camera" size={26} color={colors.text} /></Pressable>
+          <View style={styles.galleryActions}>
+            {toStory && <Pressable onPress={() => navigation.navigate('StoryComposer')} accessibilityLabel="Create text story" hitSlop={10}><Text style={styles.textStoryAction}>Aa</Text></Pressable>}
+            <Pressable onPress={openCamera} accessibilityLabel="Take a photo or video" hitSlop={10}><Icon name="camera" size={26} color={colors.text} /></Pressable>
+          </View>
         </View>
         <View style={styles.tabs}>
           {['Memories', 'Camera Roll'].map((name) => (
@@ -211,7 +327,15 @@ export default function Upload() {
             </Pressable>
           ))}
         </View>
-        <ScrollView contentContainerStyle={styles.grid}>
+        <ScrollView
+          contentContainerStyle={styles.grid}
+          onScroll={({ nativeEvent }) => {
+            const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+            if (tab === 'Camera Roll' && galleryHasNextPage && !galleryLoading
+              && layoutMeasurement.height + contentOffset.y >= contentSize.height - 500) loadGalleryPage(galleryCursor);
+          }}
+          scrollEventThrottle={250}
+        >
           {tab === 'Camera Roll' ? (
             <>
               <Pressable style={[styles.tile, { width: tileSize, height: tileSize }, styles.pickTile]} onPress={pickFromLibrary} accessibilityLabel="Choose from your phone">
@@ -232,6 +356,16 @@ export default function Upload() {
                 : <Image source={{ uri: mediaUrl(item.mediaUrl) }} style={styles.fill} />}
             </Pressable>
           ))}
+          {tab === 'Camera Roll' && galleryLoading && <Text style={styles.galleryLoading}>Loading media…</Text>}
+          {tab === 'Camera Roll' && galleryError && (
+            <View style={styles.galleryStatus}>
+              <Text style={styles.galleryLoading}>{galleryError}</Text>
+              <Pressable style={styles.galleryRetry} onPress={() => (galleryPermissionReady && galleryCursor ? loadGalleryPage(galleryCursor) : openGalleryAccess())}>
+                <Text style={styles.galleryRetryText}>Try again</Text>
+              </Pressable>
+            </View>
+          )}
+          {tab === 'Camera Roll' && galleryPermissionReady && !recents.length && !galleryLoading && !galleryError && <Text style={styles.galleryLoading}>No accessible photos or videos found.</Text>}
         </ScrollView>
       </View>
     );
@@ -264,6 +398,26 @@ export default function Upload() {
           )}
         </View>
       </View>
+
+      {selectedFiles.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selectedStrip}>
+          {selectedFiles.map((item, index) => (
+            <Pressable
+              key={item.uri}
+              onPress={() => { setActiveFileIndex(index); setFile(item); setPlaying(false); }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeFileIndex === index }}
+              accessibilityLabel={`Preview item ${index + 1} of ${selectedFiles.length}`}
+              style={[styles.selectedThumb, activeFileIndex === index && styles.selectedThumbActive]}
+            >
+              {String(item.type).startsWith('video/')
+                ? <Video source={{ uri: item.uri }} style={styles.fill} resizeMode="cover" paused muted />
+                : <Image source={{ uri: item.uri }} style={styles.fill} resizeMode="cover" />}
+              <View style={styles.selectedNumber}><Text style={styles.selectedNumberText}>{index + 1}</Text></View>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
 
       <View style={styles.bottom}>
         <Pressable style={styles.round} onPress={saveToDevice} accessibilityLabel="Save to your phone"><Download size={24} color="#fff" /></Pressable>
@@ -320,11 +474,21 @@ export default function Upload() {
                 </View>
               </Row>
               <Row label="Share to story"><Switch value={shareToStory} onValueChange={setShareToStory} /></Row>
+              {(toStory || shareToStory) && <Row label="Voice note">
+                <View style={styles.voiceControls}>
+                  <Pressable style={[styles.voiceButton, voiceRecording && styles.voiceButtonRecording]} onPress={voiceRecording ? stopVoiceRecording : startVoiceRecording} accessibilityRole="button" accessibilityLabel={voiceRecording ? 'Stop voice recording' : 'Record a story voice note'}>
+                    <Icon name={voiceRecording ? 'square' : 'mic'} size={16} color="#fff" />
+                    <Text style={styles.voiceButtonText}>{voiceRecording ? `Stop ${voiceSeconds}s` : storyVoice ? 'Re-record' : 'Record voice'}</Text>
+                  </Pressable>
+                  {storyVoice && !voiceRecording && <Pressable onPress={() => setStoryVoice(null)} accessibilityLabel="Remove voice note"><Icon name="x" size={18} color={colors.text} /></Pressable>}
+                </View>
+              </Row>}
               {(toStory || shareToStory) && <Row label="Music">
-                <Pressable style={styles.musicPick} onPress={() => navigation.navigate('MusicPicker', { selectedId: storyMusic?.id || null, onSelect: setStoryMusic })} accessibilityRole="button" accessibilityLabel={storyMusic ? `Change music: ${storyMusic.title}` : 'Add music to your story'}>
+                <Pressable style={styles.musicPick} onPress={() => navigation.navigate('MusicPicker', { selectedId: storyMusic?.id || null, selectedSource: storyMusic?.source || null, onSelect: setStoryMusic })} accessibilityRole="button" accessibilityLabel={storyMusic ? `Change music: ${storyMusic.title}` : 'Add music to your story'}>
                   <Text style={styles.musicPickText} numberOfLines={1}>{storyMusic ? storyMusic.title : 'Add music'}</Text>
                 </Pressable>
               </Row>}
+              {hasVideo && !toStory && <Row label="Loop video in feeds"><Switch value={loopVideo} onValueChange={setLoopVideo} /></Row>}
               <Row label="Allow remixing"><Switch value={allowRemix} onValueChange={setAllowRemix} /></Row>
               <Row label="AI-generated or AI-altered"><Switch value={aiLabel} onValueChange={setAiLabel} /></Row>
               {visibility === 'public' && <Row label="Paid partnership"><Switch value={isSponsored} onValueChange={setIsSponsored} /></Row>}
@@ -377,11 +541,17 @@ const styles = StyleSheet.create({
   gallery: { flex: 1, backgroundColor: colors.bg, paddingTop: 0 },
   galleryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, paddingHorizontal: 12 },
   title: { fontSize: 19, fontWeight: '600', color: colors.text },
+  galleryActions: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  textStoryAction: { fontSize: 20, fontWeight: '800', color: colors.text },
   tabs: { flexDirection: 'row', justifyContent: 'center', gap: 36, paddingVertical: 8 },
   tab: { fontSize: 18, fontWeight: '600', color: '#9a9aa1' },
   tabOn: { color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   tile: { backgroundColor: '#e9e9ee', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  galleryLoading: { width: '100%', padding: 18, textAlign: 'center', color: colors.muted, fontSize: 13 },
+  galleryStatus: { width: '100%', alignItems: 'center', paddingBottom: 18 },
+  galleryRetry: { paddingVertical: 9, paddingHorizontal: 18, borderRadius: 18, borderWidth: 1, borderColor: colors.line },
+  galleryRetryText: { color: colors.text, fontSize: 14, fontWeight: '600' },
   pickTile: { backgroundColor: colors.surface },
   fill: { width: '100%', height: '100%' },
 
@@ -392,6 +562,11 @@ const styles = StyleSheet.create({
   captionText: { color: '#fff', fontSize: 16, fontWeight: '600', flexShrink: 1 },
   media: { flex: 1, margin: 12, marginTop: 4, borderRadius: 22, overflow: 'hidden', backgroundColor: '#111' },
   tools: { position: 'absolute', right: 10, top: 16, alignItems: 'center', gap: 18 },
+  selectedStrip: { height: 62, paddingHorizontal: 12, alignItems: 'center', gap: 8 },
+  selectedThumb: { width: 48, height: 48, borderRadius: 6, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
+  selectedThumbActive: { borderColor: '#f5d90a' },
+  selectedNumber: { position: 'absolute', right: 2, top: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center' },
+  selectedNumberText: { color: '#fff', fontSize: 10, fontWeight: '700' },
   toolBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   toolT: { color: '#fff', fontSize: 24, fontWeight: '700' },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 24 },
@@ -402,6 +577,10 @@ const styles = StyleSheet.create({
   storyPill: { backgroundColor: '#fff' },
   storyText: { color: '#000', fontSize: 17, fontWeight: '700' },
   musicPick: { maxWidth: 180, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 16, backgroundColor: '#1f232a' },
+  voiceControls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  voiceButton: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 18, backgroundColor: '#555' },
+  voiceButtonRecording: { backgroundColor: '#d9304f' },
+  voiceButtonText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   musicPickText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   dim: { opacity: 0.6 },
 

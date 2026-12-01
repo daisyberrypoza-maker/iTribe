@@ -14,7 +14,7 @@ const LINE = '#dbdbdb';
 const CONTROL_H = 50;
 const RADIUS = 8;
 const SIGN_IN_WITH_APPLE_ENABLED = String(process.env.SIGN_IN_WITH_APPLE_ENABLED || global.SIGN_IN_WITH_APPLE_ENABLED || '').toLowerCase() === 'true';
-// Same logo as the web app (frontend/public/icons/rimsocial.svg)
+// Same logo as the web app (frontend/public/icons/itribe.svg)
 const LOGO_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#171717"/><path d="M116 368V144h112c77 0 126 35 126 98 0 45-25 74-68 87l80 39h-93l-67-34h-14v34zm76-95h36c34 0 51-10 51-31s-17-31-51-31h-36z" fill="#fff"/><circle cx="374" cy="362" r="44" fill="#6d7cff"/><circle cx="374" cy="362" r="14" fill="#fff"/></svg>`;
 
 const REGISTER_STEPS = [
@@ -123,7 +123,7 @@ export default function Login() {
             />
             <PasswordInput value={form.password} onChangeText={set('password')} placeholder="Password" visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
             <Btn label={busy ? 'Logging in…' : 'Log in'} onPress={next} disabled={busy || !loginReady} />
-            <Pressable onPress={() => setNotice('Password reset is not set up yet. Please contact RimSocial support.')} style={styles.linkWrap}>
+            <Pressable onPress={() => setNotice('Password reset is not set up yet. Please contact iTribe support.')} style={styles.linkWrap}>
               <Text style={styles.link}>Forgot password?</Text>
             </Pressable>
             {!!notice && <Text style={styles.notice}>{notice}</Text>}
@@ -161,7 +161,7 @@ export default function Login() {
             <Btn label={step < REGISTER_STEPS.length - 1 ? 'Next' : busy ? 'Please wait…' : 'Sign up'} onPress={next} disabled={busy || !stepValid() || (current.key === 'country' && !termsAccepted)} />
             {step === 0 && (Platform.OS !== 'ios' || SIGN_IN_WITH_APPLE_ENABLED) && <Pressable style={styles.grey} onPress={() => setNotice('Google sign-in is available on the web app.')} accessibilityRole="button"><Text style={styles.greyText}>Sign up with Google</Text></Pressable>}
             {step === REGISTER_STEPS.length - 1 && (
-              <Text style={styles.terms}>By signing up, you agree to RimSocial’s Terms and Privacy Policy.</Text>
+              <Text style={styles.terms}>By signing up, you agree to iTribe’s Terms and Privacy Policy.</Text>
             )}
             {!!notice && <Text style={styles.notice}>{notice}</Text>}
             <Pressable onPress={() => { setMode('login'); setStep(0); setError(''); }} style={styles.linkWrap}>
