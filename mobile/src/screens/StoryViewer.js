@@ -466,6 +466,20 @@ export default function StoryViewer() {
           </View>
         )}
         {!!current?.liked && !flash && <View style={[styles.likedMark, { bottom: insets.bottom + 128 }]} pointerEvents="none"><Icon name="heart" size={16} color="#fff" filled /></View>}
+        {isVideo && !isOwner && (
+          <View style={[styles.rail, { bottom: insets.bottom + 120 }]} pointerEvents="box-none">
+            <Pressable style={styles.railBtn} onPress={() => toggleLike()} accessibilityLabel={current?.liked ? 'Unlike story' : 'Like story'}>
+              <Icon name="heart" size={30} color={current?.liked ? colors.heart : '#fff'} filled={Boolean(current?.liked)} />
+              <Text style={styles.railCount}>{current?.likeCount || 0}</Text>
+            </Pressable>
+            <Pressable style={styles.railBtn} onPress={reshare} accessibilityLabel="Repost story">
+              <Icon name="repeat-2" size={28} color="#fff" />
+            </Pressable>
+            <Pressable style={styles.railBtn} onPress={shareStory} accessibilityLabel="Share story">
+              <Icon name="send" size={28} color="#fff" />
+            </Pressable>
+          </View>
+        )}
       </View>
 
       <View style={[styles.header, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
@@ -661,6 +675,9 @@ const styles = StyleSheet.create({
   caption: { position: 'absolute', left: 16, right: 16, color: '#fff', fontSize: 16, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
   flash: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   likedMark: { position: 'absolute', left: 18 },
+  rail: { position: 'absolute', right: 10, alignItems: 'center', gap: 16 },
+  railBtn: { alignItems: 'center', gap: 2 },
+  railCount: { color: '#fff', fontSize: 13, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 10 },
   bars: { flexDirection: 'row', gap: 4, marginBottom: 10 },
   bar: { flex: 1, height: 2.5, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
