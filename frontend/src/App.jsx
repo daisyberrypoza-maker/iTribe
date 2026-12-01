@@ -262,6 +262,7 @@ function titleFor(path) {
   if (path.startsWith('/activity')) return 'Activity';
   if (path.startsWith('/stories')) return 'Stories';
   if (path.startsWith('/live')) return 'LIVE';
+  if (path.startsWith('/concerts')) return 'Concerts & Live Music';
   if (path.startsWith('/upload')) return 'New post';
   if (path.startsWith('/creator')) return 'Creator Studio';
   if (path.startsWith('/ads-sponsors')) return 'Ads & Sponsors';
