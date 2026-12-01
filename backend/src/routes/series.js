@@ -71,6 +71,36 @@ router.post('/', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+
+router.patch('/:id', async (req, res, next) => {
+  try {
+    const series = await CreatorSeries.findOne({ where: { id: req.params.id, ownerId: req.user.id } });
+    if (!series) throw httpError(404, 'Series not found');
+    const update = {};
+    if (req.body.title !== undefined) {
+      const title = clean(req.body.title, 140);
+      if (title.length < 2) throw httpError(400, 'Series title must contain at least 2 characters');
+      update.title = title;
+    }
+    if (req.body.synopsis !== undefined) update.synopsis = clean(req.body.synopsis, 5000);
+    if (req.body.coverUrl !== undefined) update.coverUrl = clean(req.body.coverUrl, 512) || null;
+    if (req.body.genre !== undefined) update.genre = clean(req.body.genre, 60) || null;
+    if (req.body.visibility !== undefined) {
+      if (!['public', 'unlisted', 'private'].includes(req.body.visibility)) throw httpError(400, 'Invalid series visibility');
+      update.visibility = req.body.visibility;
+    }
+    if (req.body.status !== undefined) {
+      if (!['draft', 'published', 'archived'].includes(req.body.status)) throw httpError(400, 'Invalid series status');
+      if (req.body.status === 'published' && !(await CreatorSeriesEpisode.count({ where: { status: 'published' }, include: [{ model: CreatorSeriesSeason, as: 'season', where: { seriesId: series.id } }] }))) {
+        throw httpError(400, 'Publish at least one episode before publishing the series');
+      }
+      update.status = req.body.status;
+    }
+    await series.update(update);
+    res.json({ series });
+  } catch (error) { next(error); }
+});
+
 router.get('/:id', async (req, res, next) => {
   try {
     const series = await CreatorSeries.findByPk(req.params.id, {
@@ -186,7 +216,7 @@ router.post('/progress', async (req, res, next) => {
     const postId = String(req.body.postId || '');
     const positionSeconds = Math.max(0, Math.floor(Number(req.body.positionSeconds) || 0));
     const durationSeconds = Math.max(0, Math.floor(Number(req.body.durationSeconds) || 0));
-    if (!postId || !durationSeconds || positionSeconds > durationSeconds) throw httpError(400, 'Invalid playback progress');
+    if (!postId || !durationSeconds || durationSeconds > 21600 || positionSeconds > durationSeconds) throw httpError(400, 'Invalid playback progress');
     const episode = await CreatorSeriesEpisode.findOne({ where: { postId, status: 'published' }, include: [{ model: CreatorSeriesSeason, as: 'season', include: [{ model: CreatorSeries, as: 'series', where: { status: 'published', visibility: 'public' } }] }] });
     if (!episode) throw httpError(404, 'Episode not found');
     const completed = positionSeconds >= Math.max(durationSeconds * 0.9, Math.max(durationSeconds - 15, 0));
