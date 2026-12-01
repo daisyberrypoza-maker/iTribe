@@ -8052,3 +8052,7 @@ button:not(.story-bubble):not(.tap):not(.mention-inline):not(.share-target),
 .post .info > .post-seek::-moz-range-progress {
   background: #fff !important;
 }
+
+/* ===== Full-bleed app: fill the device vertically and horizontally, no outer margin or padding ===== */
+html, body, #root { margin:0 !important; padding:0 !important; width:100% !important; height:100% !important; }
+.app { margin:0 !important; padding:0 !important; width:100% !important; max-width:100% !important; height:100dvh !important; min-height:100dvh !important; border:0 !important; }
