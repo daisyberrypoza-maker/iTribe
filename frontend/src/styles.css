@@ -8196,3 +8196,9 @@ html, body, #root {
   border-radius: 50% !important;
   background: #fff !important;
 }
+
+
+/* Final device-viewport contract. The tab bar alone reserves system safe-area space. */
+html,body,#root{width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;}
+.app{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;}
+.app>.feed,.app>.page{flex:1 1 auto!important;min-height:0!important;padding-bottom:0!important;}
