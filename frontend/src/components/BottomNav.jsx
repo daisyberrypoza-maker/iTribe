@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { playChime } from '../lib/notify.js';
 import Icon from './Icon.jsx';
 
-// Reference-matched iTribe bar: Explore pin, Chat bubble, camera, friends, and play.
+// Bottom bar, in this order: Search (Explore), Chat (Instagram direct icon), Upload (+), Stories, iTribe. Swipe between these pages follows the same order (see lib/tabSwipe.js).
 // No text labels. The active icon is filled. Profile opens from the Stories header avatar.
 export default function BottomNav() {
   const { pathname } = useLocation();
@@ -32,18 +32,18 @@ export default function BottomNav() {
 
   // iTribe, Following and LIVE are one section and share the iTribe tab state.
   const itribeSection = ['/', '/following', '/live'].includes(pathname);
-  // The iTribe app tab bar stays black across every tab and screen.
-  const className = 'bottomnav bottomnav-dark';
+  const darkTabbar = ['/', '/following', '/live'].includes(pathname);
+  const className = darkTabbar ? 'bottomnav bottomnav-dark' : 'bottomnav';
   return (
     <nav className={className} aria-label="Main navigation">
-      <NavLink to="/search" replace aria-label="Explore"><Icon name="map-pin" size={30} strokeWidth={2} /></NavLink>
+      <NavLink to="/search" replace aria-label="Search"><Icon name="search" /></NavLink>
       <NavLink to="/chat" replace aria-label={unread ? `Chat, ${unread} unread` : 'Chat'}>
-        <Icon name="message-circle" size={30} strokeWidth={2} />
+        <Icon name="send" />
         {unread > 0 && <span className="tab-badge">{unread > 99 ? '99+' : unread}</span>}
       </NavLink>
-      <NavLink to="/upload" replace aria-label="Create post"><Icon name="camera" size={30} strokeWidth={2} /></NavLink>
-      <NavLink to="/stories" replace aria-label="Stories"><Icon name="users" size={30} strokeWidth={2} /></NavLink>
-      <NavLink to="/" end replace aria-label="iTribe" className={itribeSection ? "active" : undefined}><Icon name="play" size={30} strokeWidth={2} /></NavLink>
+      <NavLink to="/upload" replace aria-label="Create post"><Icon name="plus" size={28} /></NavLink>
+      <NavLink to="/stories" replace aria-label="Stories"><Icon name="users" /></NavLink>
+      <NavLink to="/" end replace aria-label="iTribe" className={itribeSection ? "active" : undefined}><Icon name="play" /></NavLink>
     </nav>
   );
 }
