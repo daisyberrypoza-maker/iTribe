@@ -14,7 +14,7 @@ const SNAP_YELLOW = '#FFFC00'; // active tab underline, as on the web
 const TABS = [['discover', 'Discover'], ['following', 'Following']];
 const isStale = (feed) => !feed?.updatedAt || Date.now() - feed.updatedAt > STALE_AFTER_MS;
 
-// iTribe: full-screen vertical posts. Discover and Following are two saved lists.
+// Rimlight: full-screen vertical posts. Discover and Following are two saved lists.
 export default function Rimlight() {
   const navigation = useNavigation();
   const focused = useIsFocused();
@@ -81,7 +81,6 @@ export default function Rimlight() {
           <View style={styles.uploadPercent}><Text style={styles.uploadPercentText}>{pending.progress || 0}%</Text></View>
         </View>
       )}
-      <View style={styles.brandHeader} pointerEvents="none"><Text style={styles.brandTitle}>Tribe</Text></View>
       <View style={styles.tabs} pointerEvents="box-none">
         {TABS.map(([key, label]) => (
           <Pressable key={key} onPress={() => setTab(key)} accessibilityLabel={label} style={styles.tab}>
@@ -133,9 +132,7 @@ const styles = StyleSheet.create({
   progressFill: { height: '100%', width: '0%', backgroundColor: 'rgba(255,255,255,0.9)' },
   progressComplete: { width: '100%' },
   progressCurrent: { width: '55%' },
-  brandHeader: { position: 'absolute', top: 42, left: 0, right: 0, zIndex: 5, alignItems: 'center' },
-  brandTitle: { color: '#fff', fontSize: 20, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
-  tabs: { position: 'absolute', top: 78, left: 0, right: 0, zIndex: 5, flexDirection: 'row', justifyContent: 'center', gap: 16 },
+  tabs: { position: 'absolute', top: 48, left: 0, right: 0, zIndex: 5, flexDirection: 'row', justifyContent: 'center', gap: 16 },
   tab: { alignItems: 'center', paddingVertical: 4 },
   tabText: { color: 'rgba(255,255,255,0.65)', fontSize: 16, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   tabOn: { color: '#fff' },
