@@ -57,7 +57,7 @@ router.post('/', async (req, res, next) => {
     const title = clean(req.body.title, 140);
     const synopsis = clean(req.body.synopsis, 5000);
     if (title.length < 2) throw httpError(400, 'Series title must contain at least 2 characters');
-    if (!req.user.termsAcceptedAt) throw httpError(428, 'Accept the Terms of Service before publishing');
+    const owner = await User.findByPk(req.user.id, { attributes: ['id', 'termsAcceptedAt'] });\n    if (!owner?.termsAcceptedAt) throw httpError(428, 'Accept the Terms of Service before publishing');
     const series = await CreatorSeries.create({
       ownerId: req.user.id, title, synopsis,
       coverUrl: clean(req.body.coverUrl, 512) || null,
