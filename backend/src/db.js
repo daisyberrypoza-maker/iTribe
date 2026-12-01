@@ -63,6 +63,9 @@ const Post = sequelize.define('Post', {
   viewCount: { type: DataTypes.BIGINT, defaultValue: 0 },
   // Curated 0–5 creator/content score; null means not yet rated. Keep aligned with migration 047-post-rating.sql.
   rating: { type: DataTypes.DECIMAL(3, 2), allowNull: true, validate: { min: 0, max: 5 } },
+  // Series episodes: a video belongs to at most one series; episodeNumber orders it inside that series (migration 048)
+  seriesId: { type: DataTypes.UUID, allowNull: true },
+  episodeNumber: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
   likeCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   repostCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   visibility: { type: DataTypes.ENUM('public', 'private'), allowNull: false, defaultValue: 'public' },
@@ -520,8 +523,19 @@ const PushSubscription = sequelize.define('PushSubscription', {
   auth: { type: DataTypes.STRING(255), allowNull: false },
 }, { tableName: 'push_subscriptions', indexes: [{ fields: ['userId'] }] });
 
+// Series: a creator's episodic production. Episodes are video posts with a seriesId and episodeNumber (migrations/048)
+const Series = sequelize.define('Series', {
+  id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+  creatorId: { type: DataTypes.UUID, allowNull: false },
+  title: { type: DataTypes.STRING(120), allowNull: false },
+  description: { type: DataTypes.STRING(1000), allowNull: true },
+  coverUrl: { type: DataTypes.STRING(512), allowNull: true },
+  status: { type: DataTypes.ENUM('active', 'removed'), allowNull: false, defaultValue: 'active' },
+}, { tableName: 'series', indexes: [{ fields: ['creatorId', 'status'] }] });
+
 module.exports = {
   Order,
+  Series,
   AudioTrack,
   DirectMessage, PushSubscription, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, SavedPost, ProfileView, QuickAddDismissal,
   MediaCleanupJob,
