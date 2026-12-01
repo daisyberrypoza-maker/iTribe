@@ -75,7 +75,7 @@ export default function CreatorStudio() {
   if (!data) return <main className="page"><p className="muted center"></p></main>;
   const currency = data.wallet.currency || 'NGN';
   return <main className="page creator-page">
-    <header className="creator-hero"><div><span className="chip">CLIPVERSE CREATOR</span><h1>Creator Studio</h1><p>Publish, grow your audience and track your earnings in one place.</p></div><Link className="studio-share" to="/upload">＋ Create</Link></header>
+    <header className="creator-hero"><div><span className="chip">ITRIBE CREATOR</span><h1>Creator Studio</h1><p>Publish, grow your audience and track your earnings in one place.</p></div><Link className="studio-share" to="/upload">＋ Create</Link></header>
     {!isHome && <Link className="studio-share" to="/creator">← Creator Studio overview</Link>}
     {isHome && <nav className="studio-shortcuts" aria-label="Creator Studio sections">
       <Link to="/creator/earnings"><strong>Earnings</strong><span>Wallet, posts and gifts</span></Link>
@@ -102,8 +102,8 @@ export default function CreatorStudio() {
       {matches.length > 0 && <div className="history-list">{matches.map((m) => <div className="history-row" key={m.id}><div><strong>Match · {m.status}</strong><small>{m.hostId === data.creator.id ? 'You invited a creator' : 'You were invited'}</small></div>{m.status === 'pending' && m.opponentId === data.creator.id && <div className="row-actions"><button className="small" onClick={() => respond(m.id, true)}>Accept</button><button className="small ghost" onClick={() => respond(m.id, false)}>Decline</button></div>}{m.status === 'active' && <Link className="studio-share" to={`/creator/live/${m.id}`}>Open LIVE room</Link>}</div>)}</div>}
       <p className="muted">Accepted matches can open the creator-to-creator video room. Public audience broadcasting, TURN relay, verified gift scoring and moderation still require production integrations.</p>
     </section>}
-    {screen === 'grow' && <section className="panel"><h2>Grow your audience</h2><p className="muted">Share your ClipVerse profile with your community.</p><div className="row"><button className="ghost" onClick={() => { const url = `${window.location.origin}/u/${data.creator.username}`; navigator.clipboard?.writeText(url).then(() => toast('Profile link copied')).catch(() => toast(url)); }}>Copy profile link</button><button onClick={() => { const url = `${window.location.origin}/u/${data.creator.username}`; const text = `Follow me on ClipVerse: ${url}`; if (navigator.share) navigator.share({ text, url }).catch(() => {}); else navigator.clipboard?.writeText(url).then(() => toast('Profile link copied')).catch(() => toast(url)); }}>Share profile</button></div></section>}
-    {isHome && <p className="studio-footnote">Creator rewards are subject to eligibility, fraud checks, payment-provider verification and the published ClipVerse monetization terms. Views alone do not guarantee payment.</p>}
+    {screen === 'grow' && <section className="panel"><h2>Grow your audience</h2><p className="muted">Share your iTribe profile with your community.</p><div className="row"><button className="ghost" onClick={() => { const url = `${window.location.origin}/u/${data.creator.username}`; navigator.clipboard?.writeText(url).then(() => toast('Profile link copied')).catch(() => toast(url)); }}>Copy profile link</button><button onClick={() => { const url = `${window.location.origin}/u/${data.creator.username}`; const text = `Follow me on iTribe: ${url}`; if (navigator.share) navigator.share({ text, url }).catch(() => {}); else navigator.clipboard?.writeText(url).then(() => toast('Profile link copied')).catch(() => toast(url)); }}>Share profile</button></div></section>}
+    {isHome && <p className="studio-footnote">Creator rewards are subject to eligibility, fraud checks, payment-provider verification and the published iTribe monetization terms. Views alone do not guarantee payment.</p>}
   </main>;
 }
 
