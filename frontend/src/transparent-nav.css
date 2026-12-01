@@ -47,3 +47,51 @@ button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
 }
 .bottomnav:not(.bottomnav-dark) a { color: #858585 !important; }
 .bottomnav:not(.bottomnav-dark) a.active { color: #111 !important; }
+
+
+/* iTribe video tab bar: match the supplied black five-icon reference. */
+.bottomnav.bottomnav-dark {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 100 !important;
+  display: flex !important;
+  height: 88px !important;
+  min-height: 88px !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  padding: 10px 18px calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  background: #000 !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(255,255,255,.16) !important;
+  box-shadow: none !important;
+}
+.bottomnav.bottomnav-dark a,
+.bottomnav.bottomnav-dark a.active {
+  position: relative !important;
+  display: flex !important;
+  flex: 1 1 20% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}
+.bottomnav.bottomnav-dark a svg {
+  width: 30px !important;
+  height: 30px !important;
+  color: #fff !important;
+  stroke: #fff !important;
+  fill: none !important;
+}
+.bottomnav.bottomnav-dark a.active:last-child svg {
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+.bottomnav.bottomnav-dark .tab-badge {
+  top: 9px !important;
+  right: calc(50% - 22px) !important;
+}
