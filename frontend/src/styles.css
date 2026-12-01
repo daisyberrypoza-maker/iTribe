@@ -7524,6 +7524,7 @@ textarea:focus, textarea:focus-visible, select:focus, select:focus-visible {
 
 
 /* Display-only Story tone presets. The uploaded source asset is never modified. */
+.sv-root .sv-grade-btn { position: absolute; top: 14px; right: 14px; z-index: 5; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: rgba(255,255,255,.9); color: #000; font-size: 13px; font-weight: 600; cursor: pointer; }
 .sv-root .sv-stage.sv-grade-discover > .sv-image { filter: contrast(1.08) saturate(1.15) brightness(1.02); }
 .sv-root .sv-stage.sv-grade-warm > .sv-image { filter: sepia(.18) saturate(1.25) contrast(1.05) brightness(1.04); }
 .sv-root .sv-stage.sv-grade-noir > .sv-image { filter: grayscale(1) contrast(1.25) brightness(.95); }
