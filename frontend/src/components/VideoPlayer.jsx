@@ -64,7 +64,7 @@ export default function VideoPlayer({ src, poster, className = '' }) {
       <button type="button" className="vp-tap" aria-label={paused ? 'Play video' : 'Pause video'} onClick={toggle} />
       {flash && <span key={flash.key} className="vp-flash" aria-hidden="true"><Icon name={flash.icon} size={34} /></span>}
       <button type="button" className="vp-sound" aria-label={muted ? 'Turn sound on' : 'Mute'} onClick={() => setMuted((m) => !m)}>
-        <Icon name={muted ? 'volume-x' : 'volume-2'} size={20} />
+        <Icon name={muted ? 'volume-x' : 'volume-2'} size={16} />
       </button>
       <div
         className="vp-progress"
