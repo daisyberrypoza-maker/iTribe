@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import Avatar from './Avatar.jsx';
+import { api } from '../api.js';
+import './ReelsReference.css';
 import { useAppStore } from '../store.js';
 import { goBack } from '../lib/goBack.js';
 
@@ -9,6 +11,15 @@ export default function TopBar({ immersive, title }) {
   const location = useLocation();
   const navigate = useNavigate();
   const me = useAppStore((st) => st.user);
+  const [friendAvatars, setFriendAvatars] = useState([]);
+  useEffect(() => {
+    if (!me?.username) { setFriendAvatars([]); return undefined; }
+    let alive = true;
+    api(`/v1/users/${encodeURIComponent(me.username)}/following`)
+      .then((data) => { if (alive) setFriendAvatars((data.items || []).slice(0, 3)); })
+      .catch(() => { if (alive) setFriendAvatars([]); });
+    return () => { alive = false; };
+  }, [me?.username]);
   const nested = location.pathname.startsWith('/p/') || location.pathname.startsWith('/creator/live/') || location.pathname === '/creator' || location.pathname === '/upload' || location.pathname === '/friends' || (location.pathname.startsWith('/u/') && location.pathname !== '/u/me');
 
   // iTribe header: hidden while the page is scrolling, shown again once scrolling stops.
@@ -42,12 +53,19 @@ export default function TopBar({ immersive, title }) {
   }
 
   if (reelsHeader) {
-    return <header className={`topbar overlay reels-top${scrolling ? ' is-hidden' : ''}`}>
-      <button className="snap-circle" onClick={() => navigate('/u/me')} aria-label="Your profile"><Avatar user={me} size={34} /></button>
-      <nav className="reels-tabs" aria-label="iTribe sections"><NavLink to="/" end replace>iTribe</NavLink><NavLink to="/following" replace>Following</NavLink><NavLink to="/live" replace>LIVE</NavLink></nav>
-      <div className="snap-right">
-        <button className="snap-circle" onClick={() => navigate('/algorithm')} aria-label="Your algorithm"><Icon name="sliders" size={20} /></button>
-        <button className="snap-square" onClick={() => navigate('/upload')} aria-label="Add post"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h11a2 2 0 0 1 2 2v7" /><rect x="3" y="7" width="14" height="14" rx="2.5" /><path d="M10 11v6M7 14h6" /></svg></button>
+    return <header className={`topbar overlay reels-top tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
+      <div className="tribe-reels-brand">Tribe</div>
+      <nav className="reels-tabs tribe-reels-tabs" aria-label="Feed sections">
+        <NavLink to="/following" replace className={({ isActive }) => isActive ? 'tribe-feed-tab active' : 'tribe-feed-tab'}>
+          <span>Friends</span><span className="tribe-avatar-stack" aria-hidden="true">{friendAvatars.map((person) => <Avatar key={person.id || person.username} user={person} size={19} />)}</span>
+        </NavLink>
+        <NavLink to="/" end replace className={({ isActive }) => isActive ? 'tribe-feed-tab active' : 'tribe-feed-tab'}>
+          <span>iTribe</span><span className="tribe-avatar-stack" aria-hidden="true">{friendAvatars.map((person) => <Avatar key={person.id || person.username} user={person} size={19} />)}</span>
+        </NavLink>
+      </nav>
+      <div className="snap-right tribe-reels-actions">
+        <button className="snap-circle" onClick={() => navigate('/search')} aria-label="Search"><Icon name="search" size={22} /></button>
+        <button className="snap-square" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={26} /></button>
       </div>
     </header>;
   }
