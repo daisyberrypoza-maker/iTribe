@@ -41,6 +41,32 @@ test.before(async () => {
   await sequelize.authenticate();
   // This suite runs only against the dedicated ephemeral CI MySQL database.
   await sequelize.sync({ force: true });
+
+  // Exercise the real SQL migration against a schema where the new objects are absent.
+  const mysql = require('mysql2/promise');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const migration = fs.readFileSync(path.join(__dirname, '../migrations/048-series-episodes.sql'), 'utf8');
+  const migrationDb = await mysql.createConnection({
+    ...config.db,
+    multipleStatements: true,
+  });
+  try {
+    await migrationDb.query('DROP TABLE IF EXISTS series');
+    await migrationDb.query('ALTER TABLE posts DROP INDEX IF EXISTS posts_series_episode');
+    await migrationDb.query('ALTER TABLE posts DROP COLUMN IF EXISTS seriesId');
+    await migrationDb.query('ALTER TABLE posts DROP COLUMN IF EXISTS episodeNumber');
+    await migrationDb.query(migration);
+    const [seriesTables] = await migrationDb.query("SHOW TABLES LIKE 'series'");
+    const [postColumns] = await migrationDb.query("SHOW COLUMNS FROM posts WHERE Field IN ('seriesId', 'episodeNumber')");
+    const [seriesIndexes] = await migrationDb.query("SHOW INDEX FROM posts WHERE Key_name='posts_series_episode'");
+    assert.equal(seriesTables.length, 1, 'migration creates series table');
+    assert.equal(postColumns.length, 2, 'migration adds both episode columns');
+    assert.ok(seriesIndexes.length > 0, 'migration adds unique series/episode index');
+  } finally {
+    await migrationDb.end();
+  }
+
   const makeUser = (username) => User.create({
     username, email: username + '@example.test', passwordHash: 'not-used-in-this-test',
     displayName: username, country: 'NG', termsAcceptedAt: new Date(),
