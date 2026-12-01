@@ -8210,3 +8210,17 @@ html,body,#root{width:100%!important;height:100%!important;min-height:100%!impor
   padding-bottom:var(--nav-height)!important;
   margin-bottom:0!important;
 }
+
+
+/* Rimlight right action rail: tighter rhythm, +3px icon size, disc aligned with caption baseline. */
+.app > .feed > .post > .rail {
+  gap: 8px !important;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.app > .feed > .post > .rail .rail-btn svg {
+  width: 27px !important;
+  height: 27px !important;
+}
+.app > .feed > .post > .rail .snap-disc {
+  margin-top: 0 !important;
+}
