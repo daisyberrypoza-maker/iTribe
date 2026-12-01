@@ -81,6 +81,8 @@ router.get('/:id', async (req, res, next) => {
       order: [[{ model: CreatorSeriesSeason, as: 'seasons' }, 'seasonNumber', 'ASC'], [{ model: CreatorSeriesSeason, as: 'seasons' }, { model: CreatorSeriesEpisode, as: 'episodes' }, 'displayOrder', 'ASC']],
     });
     if (!series || (series.status !== 'published' || series.visibility === 'private') && series.ownerId !== req.user.id) throw httpError(404, 'Series not found');
+    const blocked = await UserBlock.findOne({ where: { [Op.or]: [{ blockerId: req.user.id, blockedUserId: series.ownerId }, { blockerId: series.ownerId, blockedUserId: req.user.id }] } });
+    if (blocked && series.ownerId !== req.user.id) throw httpError(404, 'Series not found');
     const isFollowing = Boolean(await SeriesFollow.findOne({ where: { seriesId: series.id, userId: req.user.id } }));
     res.json({ series, isFollowing });
   } catch (error) { next(error); }
@@ -187,7 +189,7 @@ router.post('/progress', async (req, res, next) => {
     if (!postId || !durationSeconds || positionSeconds > durationSeconds) throw httpError(400, 'Invalid playback progress');
     const episode = await CreatorSeriesEpisode.findOne({ where: { postId, status: 'published' }, include: [{ model: CreatorSeriesSeason, as: 'season', include: [{ model: CreatorSeries, as: 'series', where: { status: 'published', visibility: 'public' } }] }] });
     if (!episode) throw httpError(404, 'Episode not found');
-    const completed = positionSeconds >= Math.min(durationSeconds * 0.9, Math.max(durationSeconds - 15, 0));
+    const completed = positionSeconds >= Math.max(durationSeconds * 0.9, Math.max(durationSeconds - 15, 0));
     await EpisodeWatchProgress.upsert({ userId: req.user.id, postId, positionSeconds, durationSeconds, completed, lastWatchedAt: new Date() });
     res.json({ saved: true, completed });
   } catch (error) { next(error); }
