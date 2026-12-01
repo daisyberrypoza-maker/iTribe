@@ -20,7 +20,7 @@ router.get('/', async (req, res, next) => {
     const blocked = await UserBlock.findAll({ where: { [Op.or]: [{ blockerId: req.user.id }, { blockedUserId: req.user.id }] }, attributes: ['blockerId', 'blockedUserId'] });
     const blockedIds = blocked.map((b) => b.blockerId === req.user.id ? b.blockedUserId : b.blockerId);
     const items = await CreatorSeries.findAll({
-      where: { status: 'published', visibility: 'public', ownerId: { [Op.notIn]: [req.user.id, ...blockedIds] } },
+      where: { status: 'published', visibility: 'public', ownerId: { [Op.notIn]: blockedIds } },
       include: [{ model: User, as: 'creator', attributes: ['id', 'username', 'displayName', 'avatarUrl'] }],
       order: [['updatedAt', 'DESC']], limit: 50,
     });
@@ -47,7 +47,7 @@ router.get('/mine', async (req, res, next) => {
 
 router.get('/mine/videos', async (req, res, next) => {
   try {
-    const items = await Post.findAll({ where: { authorId: req.user.id, kind: 'video', isStory: false, status: 'live' }, attributes: ['id', 'caption', 'mediaUrl', 'thumbUrl', 'viewCount', 'createdAt'], order: [['createdAt', 'DESC']], limit: 100 });
+    const items = await Post.findAll({ where: { authorId: req.user.id, kind: 'video', isStory: false, status: 'live', visibility: 'public' }, attributes: ['id', 'caption', 'mediaUrl', 'thumbUrl', 'viewCount', 'createdAt'], order: [['createdAt', 'DESC']], limit: 100 });
     res.json({ items });
   } catch (error) { next(error); }
 });
@@ -158,6 +158,22 @@ router.post('/:id/follow', async (req, res, next) => {
 router.delete('/:id/follow', async (req, res, next) => {
   try { await SeriesFollow.destroy({ where: { seriesId: req.params.id, userId: req.user.id } }); res.json({ following: false }); }
   catch (error) { next(error); }
+});
+
+
+router.get('/episodes/:episodeId/next', async (req, res, next) => {
+  try {
+    const current = await CreatorSeriesEpisode.findByPk(req.params.episodeId, { include: [{ model: CreatorSeriesSeason, as: 'season', include: [{ model: CreatorSeries, as: 'series' }] }] });
+    if (!current || current.status !== 'published' || current.season.series.status !== 'published' || current.season.series.visibility !== 'public') throw httpError(404, 'Episode not found');
+    const visiblePost = await Post.findOne({ where: { id: current.postId, status: 'live', isStory: false, kind: 'video', visibility: 'public' } });
+    if (!visiblePost) throw httpError(404, 'Episode not found');
+    let next = await CreatorSeriesEpisode.findOne({ where: { seasonId: current.seasonId, status: 'published', displayOrder: { [Op.gt]: current.displayOrder } }, include: [{ model: Post, as: 'post', where: { status: 'live', isStory: false, kind: 'video', visibility: 'public' } }], order: [['displayOrder', 'ASC']] });
+    if (!next) {
+      const nextSeason = await CreatorSeriesSeason.findOne({ where: { seriesId: current.season.seriesId, seasonNumber: { [Op.gt]: current.season.seasonNumber }, status: 'published' }, order: [['seasonNumber', 'ASC']] });
+      if (nextSeason) next = await CreatorSeriesEpisode.findOne({ where: { seasonId: nextSeason.id, status: 'published' }, include: [{ model: Post, as: 'post', where: { status: 'live', isStory: false, kind: 'video', visibility: 'public' } }], order: [['displayOrder', 'ASC']] });
+    }
+    res.json({ nextEpisode: next });
+  } catch (error) { next(error); }
 });
 
 router.post('/progress', async (req, res, next) => {
