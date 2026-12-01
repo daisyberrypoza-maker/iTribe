@@ -35,6 +35,21 @@ nav.bottomnav.bn-tabs.bn-light a { color: #4a4a4a !important; }
 nav.bottomnav.bn-tabs.bn-light a.active { color: #000 !important; }
 nav.bottomnav.bn-tabs a.active svg { fill: currentColor; }
 
-/* Post (+) button: white and larger on the black bar */
-nav.bottomnav.bn-tabs.bn-dark a.bn-post { color: #fff !important; }
-nav.bottomnav.bn-tabs.bn-dark a.bn-post svg { width: 34px !important; height: 34px !important; color: #fff !important; stroke: #fff !important; }
+/* Post (+): always white, with a dark circular backing for contrast on light bars. */
+nav.bottomnav.bn-tabs a.bn-post { color: #fff !important; }
+nav.bottomnav.bn-tabs a.bn-post::before {
+  content: "";
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #000;
+}
+nav.bottomnav.bn-tabs a.bn-post svg {
+  position: relative;
+  z-index: 1;
+  width: 34px !important;
+  height: 34px !important;
+  color: #fff !important;
+  stroke: #fff !important;
+}
