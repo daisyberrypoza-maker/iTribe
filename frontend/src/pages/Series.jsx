@@ -74,7 +74,7 @@ export default function Series() {
       }
     } catch (e) { setError(e.message || 'Series could not be loaded.'); }
   }
-  useEffect(() => { setDetail(null); setError(''); load(); }, [seriesId]);
+  useEffect(() => { setDetail(null); setError(''); load(); }, [seriesId, searchParams]);
 
   async function toggleFollow() {
     setBusy(true);
