@@ -27,10 +27,10 @@ nav.bottomnav.bn-tabs a {
   background: transparent;
   border: 0;
 }
-nav.bottomnav.bn-tabs.bn-dark { background: #000; border-top-color: #262626; }
-nav.bottomnav.bn-tabs.bn-dark a { color: #8e8e8e; }
-nav.bottomnav.bn-tabs.bn-dark a.active { color: #fff; }
-nav.bottomnav.bn-tabs.bn-light { background: #fff; border-top-color: #dbdbdb; }
-nav.bottomnav.bn-tabs.bn-light a { color: #4a4a4a; }
-nav.bottomnav.bn-tabs.bn-light a.active { color: #000; }
+nav.bottomnav.bn-tabs.bn-dark { background: #000 !important; border-top-color: #262626 !important; }
+nav.bottomnav.bn-tabs.bn-dark a { color: #8e8e8e !important; }
+nav.bottomnav.bn-tabs.bn-dark a.active { color: #fff !important; }
+nav.bottomnav.bn-tabs.bn-light { background: #fff !important; border-top-color: #dbdbdb !important; }
+nav.bottomnav.bn-tabs.bn-light a { color: #4a4a4a !important; }
+nav.bottomnav.bn-tabs.bn-light a.active { color: #000 !important; }
 nav.bottomnav.bn-tabs a.active svg { fill: currentColor; }
