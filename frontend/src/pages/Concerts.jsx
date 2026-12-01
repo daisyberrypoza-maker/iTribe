@@ -9,7 +9,7 @@ export default function Concerts(){
  const [events,setEvents]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[updated,setUpdated]=useState(null),[partial,setPartial]=useState(false);
  const [favorites,setFavorites]=useState(()=>{try{return JSON.parse(localStorage.getItem('itribe.concertFavorites.v1')||'[]');}catch{return[];}});
  useEffect(()=>{try{localStorage.setItem('itribe.concertFavorites.v1',JSON.stringify(favorites));}catch{}},[favorites]);
- useEffect(()=>{let active=true;setLoading(true);setError('');
+ useEffect(()=>{if(period==='saved'){setEvents([]);setError('');setUpdated(null);setPartial(false);setLoading(false);return undefined;}let active=true;setLoading(true);setError('');
   api('/v1/events/concerts?city='+encodeURIComponent(city)+'&genre='+encodeURIComponent(genre)+'&period='+period)
    .then(data=>{if(active){setEvents(data.events||[]);setUpdated(data.updatedAt||null);setPartial(Boolean(data.partial));}})
    .catch(e=>{if(active){setEvents([]);setError(e.message||'Events could not be loaded.');}})
