@@ -4,7 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const config = require('./config');
-const { ProfileView, QuickAddDismissal, sequelize, seedGifts, Post, StoryView, StoryLike, Order, DirectMessage, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, UserMute, SavedPost, PushSubscription, AudioTrack, CommentLike, Follow, Friendship } = require('./db');
+const { CreatorSeries, CreatorSeriesSeason, CreatorSeriesEpisode, SeriesFollow, EpisodeWatchProgress, ProfileView, QuickAddDismissal, sequelize, seedGifts, Post, StoryView, StoryLike, Order, DirectMessage, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, UserMute, SavedPost, PushSubscription, AudioTrack, CommentLike, Follow, Friendship } = require('./db');
 const { Op, DataTypes } = require('sequelize');
 const cloudinary = require('./services/cloudinary');
 const { shouldBootstrapEmptyDatabase } = require('./services/bootstrap');
@@ -115,6 +115,7 @@ app.use('/v1/uploads', require('./routes/uploads'));
 app.use('/v1/search', require('./routes/search'));
 app.use('/v1/audio', require('./routes/audio'));
 app.use('/v1/events', require('./routes/events'));
+app.use('/v1/series', require('./routes/series'));
 app.use('/v1', require('./routes/gifts'));
 app.use('/v1/creator', require('./routes/creator'));
 app.use('/v1/business', require('./routes/business'));
@@ -171,7 +172,7 @@ async function start() {
   }
   // Ensure the follows table exists before the friendship backfill reads it.
   // sync() without alter/force creates only a missing table and preserves existing rows.
-  await Follow.sync();
+  // Additive series tables: create missing tables only; never alter or drop existing production data.\n  await CreatorSeries.sync();\n  await CreatorSeriesSeason.sync();\n  await CreatorSeriesEpisode.sync();\n  await SeriesFollow.sync();\n  await EpisodeWatchProgress.sync();\n  await Follow.sync();
   await Friendship.sync();
   await sequelize.query(`INSERT IGNORE INTO friendships (userAId, userBId, status, createdAt, updatedAt)
     SELECT f.followerId, f.followeeId, 'accepted', NOW(), NOW()
