@@ -12,7 +12,10 @@ function EpisodePlayer({ initialEpisode, resumeSeconds = 0 }) {
   const lastProgressSlot = useRef(-1);
 
   useEffect(() => { setEpisode(initialEpisode); lastProgressSlot.current = -1; }, [initialEpisode.id]);
-  function restorePosition() {\n    if (resumeSeconds > 0 && videoRef.current) { videoRef.current.currentTime = resumeSeconds; }\n  }\n  async function progress(video) {
+  function restorePosition() {
+    if (resumeSeconds > 0 && videoRef.current) { videoRef.current.currentTime = resumeSeconds; }
+  }
+  async function progress(video) {
     if (!video.duration || !Number.isFinite(video.duration)) return;
     try {
       await api('/v1/series/progress', { method: 'POST', body: {
@@ -49,7 +52,10 @@ function EpisodePlayer({ initialEpisode, resumeSeconds = 0 }) {
 }
 
 export default function Series() {
-  const { seriesId } = useParams();\n  const [searchParams] = useSearchParams();\n  const resumePostId = searchParams.get('resumePostId');\n  const resumeAt = Math.max(0, Number(searchParams.get('at')) || 0);
+  const { seriesId } = useParams();
+  const [searchParams] = useSearchParams();
+  const resumePostId = searchParams.get('resumePostId');
+  const resumeAt = Math.max(0, Number(searchParams.get('at')) || 0);
   const [items, setItems] = useState([]);
   const [detail, setDetail] = useState(null);
   const [following, setFollowing] = useState(false);
