@@ -39,7 +39,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/mine', async (req, res, next) => {
   try {
-    const items = await CreatorSeries.findAll({ where: { ownerId: req.user.id }, include: [{ model: CreatorSeriesSeason, as: 'seasons', include: [{ model: CreatorSeriesEpisode, as: 'episodes', include: [{ model: Post, as: 'post', attributes: ['id', 'mediaUrl', 'thumbUrl', 'viewCount', 'durationSeconds'] }] }] }], order: [['updatedAt', 'DESC']] });
+    const items = await CreatorSeries.findAll({ where: { ownerId: req.user.id }, include: [{ model: CreatorSeriesSeason, as: 'seasons', include: [{ model: CreatorSeriesEpisode, as: 'episodes', include: [{ model: Post, as: 'post', attributes: ['id', 'mediaUrl', 'thumbUrl', 'viewCount'] }] }] }], order: [['updatedAt', 'DESC']] });
     res.json({ items });
   } catch (error) { next(error); }
 });
@@ -99,7 +99,7 @@ router.post('/seasons/:seasonId/episodes', async (req, res, next) => {
   try {
     const season = await CreatorSeriesSeason.findByPk(req.params.seasonId, { include: [{ model: CreatorSeries, as: 'series' }] });
     if (!season || season.series.ownerId !== req.user.id) throw httpError(404, 'Season not found');
-    const post = await Post.findOne({ where: { id: req.body.postId, authorId: req.user.id, kind: 'video', isStory: false, status: 'live' } });
+    const post = await Post.findOne({ where: { id: req.body.postId, authorId: req.user.id, kind: 'video', isStory: false, status: 'live', visibility: 'public' } });
     if (!post) throw httpError(400, 'Choose one of your published video posts');
     const episodeNumber = Number(req.body.episodeNumber);
     if (!Number.isSafeInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 10000) throw httpError(400, 'Enter a valid episode number');
