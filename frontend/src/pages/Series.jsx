@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { mediaUrl } from '../lib/config.js';
 import './Series.css';
 
-function EpisodePlayer({ initialEpisode }) {
+function EpisodePlayer({ initialEpisode, resumeSeconds = 0 }) {
   const [episode, setEpisode] = useState(initialEpisode);
   const [nextLoading, setNextLoading] = useState(false);
   const [endMessage, setEndMessage] = useState('');
@@ -12,7 +12,7 @@ function EpisodePlayer({ initialEpisode }) {
   const lastProgressSlot = useRef(-1);
 
   useEffect(() => { setEpisode(initialEpisode); lastProgressSlot.current = -1; }, [initialEpisode.id]);
-  async function progress(video) {
+  function restorePosition() {\n    if (resumeSeconds > 0 && videoRef.current) { videoRef.current.currentTime = resumeSeconds; }\n  }\n  async function progress(video) {
     if (!video.duration || !Number.isFinite(video.duration)) return;
     try {
       await api('/v1/series/progress', { method: 'POST', body: {
@@ -49,7 +49,7 @@ function EpisodePlayer({ initialEpisode }) {
 }
 
 export default function Series() {
-  const { seriesId } = useParams();
+  const { seriesId } = useParams();\n  const [searchParams] = useSearchParams();\n  const resumePostId = searchParams.get('resumePostId');\n  const resumeAt = Math.max(0, Number(searchParams.get('at')) || 0);
   const [items, setItems] = useState([]);
   const [detail, setDetail] = useState(null);
   const [following, setFollowing] = useState(false);
@@ -91,13 +91,13 @@ export default function Series() {
     </header>
     {(detail.seasons || []).map((season) => <section className="series-season" key={season.id}>
       <h2>{season.title || 'Season ' + season.seasonNumber}</h2>
-      {(season.episodes || []).map((episode) => <EpisodePlayer key={episode.id} initialEpisode={episode} />)}
+      {(season.episodes || []).map((episode) => <EpisodePlayer key={episode.id} initialEpisode={episode} resumeSeconds={episode.postId === resumePostId ? resumeAt : 0} />)}
     </section>)}
   </main>;
 
   return <main className="series-page">
     <header className="series-list-heading"><span className="series-kicker">WATCH ON ITRIBE</span><h1>Movie Series</h1><p>Follow creator-led stories and continue where you stopped.</p></header>
-    {continueItems.length > 0 && <section className="series-season"><h2>Continue Watching</h2><div className="series-grid">{continueItems.map(({ progress, episode }) => <Link to={'/series/' + episode.season.seriesId} key={progress.postId} className="series-card">
+    {continueItems.length > 0 && <section className="series-season"><h2>Continue Watching</h2><div className="series-grid">{continueItems.map(({ progress, episode }) => <Link to={'/series/' + episode.season.seriesId + '?resumePostId=' + encodeURIComponent(progress.postId) + '&at=' + progress.positionSeconds} key={progress.postId} className="series-card">
       {episode.thumbnailUrl && <img src={mediaUrl(episode.thumbnailUrl)} alt="" />}<strong>{episode.title}</strong><small>Resume at {Math.floor(progress.positionSeconds / 60)}:{String(progress.positionSeconds % 60).padStart(2,'0')}</small>
     </Link>)}</div></section>}
     <section className="series-grid">{items.map((item) => <Link to={'/series/' + item.id} key={item.id} className="series-card">
