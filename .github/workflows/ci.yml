@@ -108,6 +108,58 @@ jobs:
         run: node --test --test-force-exit backend/test/business.integration.test.js
 
 
+  series-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test-password
+          MYSQL_DATABASE: itribe_series_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ptest-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+      - name: Run Series and Episodes MySQL integration test
+        env:
+          NODE_ENV: test
+          JWT_SECRET: itribe-series-ci-only-jwt-secret-000000000000000000
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: itribe_series_test
+          DB_USER: root
+          DB_PASS: test-password
+          DB_SYNC: "false"
+          AUTO_CREATE_DATABASE: "false"
+          SERVE_FRONTEND: "false"
+          RUN_SERIES_INTEGRATION: "true"
+        run: node --test --test-force-exit backend/test/series.integration.test.js
+
+
   android-capacitor-build:
     if: ${{ false }} # Android app builds are paused by request; web/backend/iOS checks continue.
     runs-on: ubuntu-latest
