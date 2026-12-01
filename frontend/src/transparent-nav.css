@@ -111,3 +111,118 @@ button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
   text-shadow: 0 1px 5px rgba(0,0,0,.55);
   pointer-events: none;
 }
+
+
+/* Pixel-targeted Tribe viewer chrome from the approved mobile reference. */
+.tribe-topbar {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+  left: 16px !important;
+  right: 16px !important;
+  height: 52px !important;
+  z-index: 35 !important;
+  display: grid !important;
+  grid-template-columns: 52px 52px minmax(0,1fr) 52px 52px !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  color: #fff !important;
+}
+.tribe-topbar button {
+  position: relative !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  background: rgba(0,0,0,.24) !important;
+  box-shadow: none !important;
+}
+.tribe-topbar .tribe-top-avatar { background: transparent !important; overflow: hidden !important; }
+.tribe-top-avatar img { width: 46px !important; height: 46px !important; border-radius: 50% !important; object-fit: cover !important; }
+.tribe-top-title {
+  justify-self: center !important;
+  color: #fff !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.25) !important;
+}
+.tribe-top-badge {
+  position: absolute !important;
+  top: -5px !important;
+  right: -3px !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: #ff3158 !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+.bottomnav.bottomnav-dark {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 100 !important;
+  height: calc(124px + env(safe-area-inset-bottom, 40px)) !important;
+  min-height: calc(124px + env(safe-area-inset-bottom, 40px)) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  padding: 0 22px calc(env(safe-area-inset-bottom, 40px) + 2px) !important;
+  background: #0e0e0e !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow: none !important;
+}
+.bottomnav.bottomnav-dark a,
+.bottomnav.bottomnav-dark a.active {
+  flex: 1 1 20% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.bottomnav.bottomnav-dark a svg {
+  width: 30px !important;
+  height: 30px !important;
+  color: #fff !important;
+  stroke: #fff !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+}
+.bottomnav.bottomnav-dark a:last-child svg {
+  fill: #fff !important;
+  stroke: #fff !important;
+}
+.bottomnav.bottomnav-dark .tab-badge {
+  position: absolute !important;
+  top: calc(50% - 25px) !important;
+  right: calc(50% - 22px) !important;
+}
+.post .post-seek {
+  bottom: calc(124px + env(safe-area-inset-bottom, 40px)) !important;
+  height: 8px !important;
+}
+.post .post-seek::-webkit-slider-runnable-track { height: 3px !important; }
+.post .post-seek::-webkit-slider-thumb { width: 0 !important; height: 0 !important; margin-top: -1px !important; }
+.tribe-feed-title { display: none !important; }
+@media (max-width: 420px) {
+  .tribe-topbar { left: 12px !important; right: 12px !important; grid-template-columns: 48px 48px minmax(0,1fr) 48px 48px !important; column-gap: 6px !important; }
+}
