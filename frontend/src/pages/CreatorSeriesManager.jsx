@@ -41,7 +41,7 @@ export default function CreatorSeriesManager() {
       setEpisodeForms((current) => ({ ...current, [season.id]: {} })); await load(); toast('Episode added as draft');
     } catch (e) { logError(e); } finally { setBusy(false); }
   }
-  async function publish(item) {
+  async function archive(item) {\n    setBusy(true);\n    try { await api('/v1/series/' + item.id, { method: 'PATCH', body: { status: 'archived' } }); await load(); toast('Series archived'); }\n    catch (e) { logError(e); } finally { setBusy(false); }\n  }\n  async function publish(item) {
     setBusy(true);
     try { await api('/v1/series/' + item.id + '/publish', { method: 'POST', body: { visibility: item.visibility || 'public' } }); await load(); toast('Series published'); }
     catch (e) { logError(e); } finally { setBusy(false); }
@@ -62,7 +62,7 @@ export default function CreatorSeriesManager() {
       <button disabled={busy || title.trim().length < 2}>Create series</button>
     </form></section>
     {series.map((item)=><section className="panel" key={item.id}>
-      <div className="section-heading"><div><h2>{item.title}</h2><p className="muted">{item.status} · {item.visibility}</p></div><button disabled={busy || item.status==='published'} onClick={()=>publish(item)}>Publish series</button></div>
+      <div className="section-heading"><div><h2>{item.title}</h2><p className="muted">{item.status} · {item.visibility}</p></div><div className="row-actions"><button disabled={busy || item.status==='published'} onClick={()=>publish(item)}>Publish series</button>{item.status!=='archived'&&<button className="ghost" disabled={busy} onClick={()=>archive(item)}>Archive</button>}</div></div>
       <form className="row" onSubmit={(e)=>addSeason(e,item)}><label>New season number <input type="number" min="1" max="100" value={seasonNumbers[item.id] || '1'} onChange={(e)=>setSeasonNumbers((v)=>({...v,[item.id]:e.target.value}))}/></label><button disabled={busy}>Add season</button></form>
       {(item.seasons || []).map((season)=><div key={season.id} className="panel">
         <h3>{season.title || 'Season '+season.seasonNumber}</h3>
