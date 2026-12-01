@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, Text, TextInput, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Alert, Modal, Image } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Alert, Modal, Image, FlatList } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Video from 'react-native-video';
 import { ArrowLeft, MoreHorizontal, Users, Send, Plus } from 'lucide-react-native';
 import { api } from '../api';
+import Avatar from '../components/Avatar';
 import { useAppStore } from '../store';
 import { colors } from '../theme';
 import { mediaUrl } from '../config';
@@ -54,6 +55,28 @@ export default function GroupConversation() {
   const [renameText, setRenameText] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addQuery, setAddQuery] = useState('');
+  const [addRecents, setAddRecents] = useState([]);
+  const [addPeople, setAddPeople] = useState([]);
+  const [addSelected, setAddSelected] = useState([]);
+  const [adding, setAdding] = useState(false);
+  // Candidates for "Add people": people I follow or follow me, or search results, minus current members
+  useEffect(() => {
+    if (!addOpen) return undefined;
+    const memberIds = new Set((group?.members || []).map((m) => String(m.id)));
+    const keep = (rows) => rows.filter((p) => String(p.id) !== String(me?.id) && !memberIds.has(String(p.id)));
+    const q = addQuery.trim();
+    if (!q) { setAddPeople(keep(addRecents)); return undefined; }
+    let alive = true;
+    const timer = setTimeout(() => {
+      api(`/v1/search?q=${encodeURIComponent(q)}&type=people`)
+        .then((data) => { if (alive) setAddPeople(keep(data.people || [])); })
+        .catch(() => { if (alive) setAddPeople([]); });
+    }, 250);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [addOpen, addQuery, addRecents, group, me?.id]);
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -178,6 +201,56 @@ export default function GroupConversation() {
   }
 
   function showOptions() { setMenuOpen(true); }
+
+  const isCreator = String(group?.createdById) === String(me?.id);
+  const personName = (person) => person?.displayName || person?.username || 'Member';
+
+  // Any member can add people (same rule as the server); members already in the group are hidden
+  async function openAdd() {
+    setAddQuery('');
+    setAddSelected([]);
+    setAddOpen(true);
+    if (!me?.username) return;
+    const results = await Promise.allSettled([
+      api(`/v1/users/${encodeURIComponent(me.username)}/following`),
+      api(`/v1/users/${encodeURIComponent(me.username)}/followers`),
+    ]);
+    const byId = new Map();
+    results.forEach((r) => { if (r.status === 'fulfilled') (r.value.items || []).forEach((p) => byId.set(String(p.id), p)); });
+    setAddRecents([...byId.values()]);
+  }
+
+  function toggleAddSelected(person) {
+    setAddSelected((current) => current.some((row) => row.id === person.id) ? current.filter((row) => row.id !== person.id) : [...current, person]);
+  }
+
+  async function addMembers() {
+    if (!addSelected.length || adding) return;
+    setAdding(true);
+    try {
+      const data = await api(`/v1/messages/groups/${group.id}/members`, { method: 'POST', body: { memberIds: addSelected.map((person) => person.id) } });
+      const added = data.added || [];
+      setGroup((current) => ({ ...current, members: [...(current?.members || []), ...added] }));
+      setAddOpen(false);
+    } catch (e) {
+      Alert.alert('Could not add people', e?.message || 'Try again.');
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  // Only the creator can remove someone else (the server enforces this too)
+  function removeMember(person) {
+    Alert.alert('Remove from group?', `${personName(person)} will stop receiving messages from this group.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: async () => {
+        try {
+          await api(`/v1/messages/groups/${group.id}/members/${person.id}`, { method: 'DELETE' });
+          setGroup((current) => ({ ...current, members: (current?.members || []).filter((m) => String(m.id) !== String(person.id)) }));
+        } catch (e) { Alert.alert('Could not remove member', e?.message || 'Try again.'); }
+      } },
+    ]);
+  }
   // Any member can change the group photo (same rule as the web group info sheet and the server)
   async function changeGroupPhoto() {
     setMenuOpen(false);
@@ -222,6 +295,8 @@ export default function GroupConversation() {
   function runGroupAction(action) {
     setMenuOpen(false);
     if (action === 'rename') return openRename();
+    if (action === 'members') return setMembersOpen(true);
+    if (action === 'add') return openAdd();
     if (action === 'photo') return changeGroupPhoto();
     if (action === 'mute') return toggleMute();
     if (action === 'leave') return leaveGroup();
@@ -312,6 +387,8 @@ export default function GroupConversation() {
           <View style={styles.menuCard}>
             <Text style={styles.menuTitle}>Group options</Text>
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('rename')}><Text style={styles.menuText}>Rename group</Text></Pressable>
+            <Pressable style={styles.menuOption} onPress={() => runGroupAction('members')}><Text style={styles.menuText}>Members</Text></Pressable>
+            <Pressable style={styles.menuOption} onPress={() => runGroupAction('add')}><Text style={styles.menuText}>Add people</Text></Pressable>
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('photo')} accessibilityRole="button"><Text style={styles.menuText}>{photoBusy ? 'Uploading photo…' : 'Change group photo'}</Text></Pressable>
             <Pressable style={styles.menuOption} onPress={() => runGroupAction('mute')}><Text style={styles.menuText}>{muted ? 'Unmute messages' : 'Mute messages'}</Text></Pressable>
             {String(group?.createdById) === String(me?.id) && <Pressable style={styles.menuOption} onPress={() => runGroupAction('delete')}><Text style={styles.menuDanger}>Delete group for everyone</Text></Pressable>}
@@ -380,6 +457,58 @@ export default function GroupConversation() {
         <TextInput style={styles.input} value={body} onChangeText={setBody} placeholder="Message the group" placeholderTextColor={colors.muted} maxLength={2000} multiline />
         <Pressable onPress={sendText} disabled={!body.trim() || sending} style={[styles.send, (!body.trim() || sending) && styles.disabled]} accessibilityLabel="Send message"><Send size={20} color="#fff" /></Pressable>
       </View>
+      <Modal visible={membersOpen} transparent animationType="fade" onRequestClose={() => setMembersOpen(false)}>
+        <View style={styles.menuBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setMembersOpen(false)} />
+          <View style={[styles.menuCard, styles.memberCard]}>
+            <Text style={styles.menuTitle}>{members.length} members</Text>
+            <FlatList
+              data={members}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={({ item }) => (
+                <View style={styles.memberRow}>
+                  <Avatar user={item} size={40} />
+                  <Text style={styles.memberName} numberOfLines={1}>{personName(item)}{String(item.id) === String(group?.createdById) ? ' · Creator' : ''}</Text>
+                  {isCreator && String(item.id) !== String(me?.id) && (
+                    <Pressable onPress={() => removeMember(item)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${personName(item)}`}>
+                      <Text style={styles.menuDanger}>Remove</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
+            />
+            <Pressable style={styles.menuCancel} onPress={() => setMembersOpen(false)}><Text style={styles.menuText}>Close</Text></Pressable>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={addOpen} transparent={false} animationType="slide" onRequestClose={() => setAddOpen(false)}>
+        <View style={[styles.addPage, { paddingTop: insets.top + 6 }]}>
+          <View style={styles.addHeader}>
+            <Pressable onPress={() => setAddOpen(false)} hitSlop={10} accessibilityLabel="Cancel adding people"><Text style={styles.menuText}>Cancel</Text></Pressable>
+            <Text style={styles.addTitle}>Add people</Text>
+            <Pressable onPress={addMembers} disabled={!addSelected.length || adding} hitSlop={10} accessibilityRole="button" accessibilityLabel="Add selected people">
+              <Text style={[styles.addDone, (!addSelected.length || adding) && styles.addDoneOff]}>{adding ? 'Adding…' : `Add${addSelected.length ? ` (${addSelected.length})` : ''}`}</Text>
+            </Pressable>
+          </View>
+          <TextInput value={addQuery} onChangeText={setAddQuery} placeholder="Search people" placeholderTextColor="#8e8e93" autoCapitalize="none" style={styles.addSearch} />
+          <FlatList
+            data={addPeople}
+            keyExtractor={(item) => String(item.id)}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={<Text style={styles.addEmpty}>{addQuery.trim() ? 'No matching people' : 'Follow people to add them here'}</Text>}
+            renderItem={({ item }) => {
+              const on = addSelected.some((row) => row.id === item.id);
+              return (
+                <Pressable style={styles.memberRow} onPress={() => toggleAddSelected(item)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+                  <Avatar user={item} size={40} />
+                  <Text style={styles.memberName} numberOfLines={1}>{personName(item)}</Text>
+                  <Text style={[styles.addMark, on && styles.addMarkOn]}>{on ? '✓' : ''}</Text>
+                </Pressable>
+              );
+            }}
+          />
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -393,6 +522,18 @@ const styles = StyleSheet.create({
   menuText: { fontSize: 15, color: '#111', fontWeight: '500' },
   menuDanger: { fontSize: 15, color: '#d93025', fontWeight: '500' },
   renameInput: { minHeight: 44, borderWidth: StyleSheet.hairlineWidth, borderColor: '#ccc', borderRadius: 10, paddingHorizontal: 12, fontSize: 15, color: '#111', marginVertical: 8 },
+  memberCard: { maxHeight: '70%' },
+  memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#eee' },
+  memberName: { flex: 1, fontSize: 15, color: '#111', fontWeight: '500' },
+  addPage: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 16 },
+  addHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  addTitle: { fontSize: 16, fontWeight: '600', color: '#111' },
+  addDone: { fontSize: 15, fontWeight: '600', color: '#0095f6' },
+  addDoneOff: { color: '#b2dffc' },
+  addSearch: { minHeight: 42, borderWidth: StyleSheet.hairlineWidth, borderColor: '#ccc', borderRadius: 10, paddingHorizontal: 12, fontSize: 15, color: '#111', marginVertical: 10 },
+  addEmpty: { textAlign: 'center', color: '#8e8e93', marginTop: 24 },
+  addMark: { width: 24, textAlign: 'center', fontSize: 16, fontWeight: '700', color: 'transparent' },
+  addMarkOn: { color: '#0095f6' },
   menuCancel: { minHeight: 44, justifyContent: 'center', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#eee', marginTop: 4 },
   header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e8e8e8' },
   groupIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#f1f1f1', alignItems: 'center', justifyContent: 'center' },
