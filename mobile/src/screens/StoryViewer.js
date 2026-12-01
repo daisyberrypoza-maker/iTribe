@@ -560,15 +560,14 @@ export default function StoryViewer() {
                     <Text style={styles.reactText}>{emoji}</Text>
                   </Pressable>
                 ))}
+                <Pressable style={styles.react} onPress={() => setReactionsOpen((open) => !open)} accessibilityLabel="Open stickers and reactions">
+                  <Icon name="image" size={20} color="#fff" />
+                </Pressable>
               </View>
             )}
-            {!isOwner && (
-              <Pressable style={styles.iconPlain} onPress={() => setReactionsOpen((open) => !open)} accessibilityLabel="Open stickers and reactions">
-                <Icon name="image" size={24} color="#fff" />
-              </Pressable>
-            )}
-            <Pressable style={styles.iconPlain} onPress={reply.trim() ? submitReply : openOptions} accessibilityLabel={reply.trim() ? 'Send reply' : 'More options'}>
-              <Icon name="send" size={24} color="#fff" />
+            {/* Reference: send is its own round grey button beside the reply field */}
+            <Pressable style={styles.sendBtn} onPress={reply.trim() ? submitReply : openOptions} accessibilityLabel={reply.trim() ? 'Send reply' : 'More options'}>
+              <Icon name={reply.trim() ? 'send' : 'more-vertical'} size={22} color="#fff" />
             </Pressable>
           </View>
         </View>
@@ -680,7 +679,8 @@ const styles = StyleSheet.create({
   soundText: { color: '#fff', fontSize: 13, fontWeight: '600' },
   replyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cam: { width: 46, height: 46, borderRadius: 23, overflow: 'hidden' },
-  reply: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', paddingLeft: 14, paddingRight: 4, gap: 4 },
+  reply: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)', paddingLeft: 14, paddingRight: 4, gap: 4 },
+  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, color: '#fff', fontSize: 15, paddingVertical: 8 },
   views: { borderWidth: 0, backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
   viewsText: { color: '#fff', fontSize: 14, fontWeight: '600' },
