@@ -596,7 +596,7 @@ export default function Upload() {
     const displayName = me?.displayName || myName;
     return <main className="up-page up-details">
       <button type="button" className="up-drag" onClick={() => setDetailsOpen(false)} aria-label="Back to editor"><span /></button>
-      <h1 className="up-details-title">New Spotlight Post</h1>
+      <h1 className="up-details-title">New Tribe Post</h1>
       <div className="up-details-body">
         <div className="up-preview-card">
           <div className="up-preview-media">
