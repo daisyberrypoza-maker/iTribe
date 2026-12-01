@@ -8,17 +8,39 @@ const CITY_MAP = Object.freeze({
 });
 const responseCache = new Map();
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 64;
+const MAX_PROVIDER_RESPONSE_BYTES = 2 * 1024 * 1024;
 const GENRES = Object.freeze({
   Afrobeats: 'Afrobeats', 'Hip-Hop': 'Hip-Hop', 'R&B': 'R&B', Pop: 'Pop',
   Rock: 'Rock', Jazz: 'Jazz', Gospel: 'Gospel', Electronic: 'Electronic', 'World Music': 'World',
 });
 
+function cacheResponse(key, payload) {
+  const now = Date.now();
+  for (const [entryKey, entry] of responseCache) {
+    if (entry.expiresAt <= now) responseCache.delete(entryKey);
+  }
+  if (responseCache.has(key)) responseCache.delete(key);
+  while (responseCache.size >= CACHE_MAX_ENTRIES) {
+    responseCache.delete(responseCache.keys().next().value);
+  }
+  responseCache.set(key, { payload, expiresAt: now + CACHE_TTL_MS });
+}
+
 function getJson(url) {
   return new Promise((resolve, reject) => {
     const request = https.get(url, (response) => {
       let body = '';
+      let bytes = 0;
       response.setEncoding('utf8');
-      response.on('data', (chunk) => { body += chunk; });
+      response.on('data', (chunk) => {
+        bytes += Buffer.byteLength(chunk, 'utf8');
+        if (bytes > MAX_PROVIDER_RESPONSE_BYTES) {
+          request.destroy(new Error('Events provider response exceeded the size limit'));
+          return;
+        }
+        body += chunk;
+      });
       response.on('end', () => {
         if (response.statusCode < 200 || response.statusCode >= 300) {
           reject(new Error('Events provider returned ' + response.statusCode));
@@ -52,7 +74,12 @@ router.get('/concerts', requireAuth, async (req, res) => {
 
   const cacheKey = [requestedCity, genre, period].join(':');
   const cached = responseCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) return res.json(cached.payload);
+  if (cached && cached.expiresAt > Date.now()) {
+    responseCache.delete(cacheKey);
+    responseCache.set(cacheKey, cached);
+    return res.json(cached.payload);
+  }
+  if (cached) responseCache.delete(cacheKey);
 
   const now = new Date();
   const weekAhead = new Date(now.getTime() + 7 * 86400000);
@@ -93,7 +120,7 @@ router.get('/concerts', requireAuth, async (req, res) => {
     });
 
     const payload = { events, updatedAt: now.toISOString(), provider: 'Ticketmaster Discovery API' };
-    responseCache.set(cacheKey, { payload, expiresAt: Date.now() + CACHE_TTL_MS });
+    cacheResponse(cacheKey, payload);
     return res.json(payload);
   } catch (error) {
     return res.status(502).json({ error: 'Concert listings are temporarily unavailable.' });
