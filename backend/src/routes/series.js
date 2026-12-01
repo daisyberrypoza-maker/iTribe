@@ -132,6 +132,7 @@ router.patch('/episodes/:episodeId', async (req, res, next) => {
       if (req.body.status === 'published') update.releaseAt = null;
     }
     await episode.update(update);
+    if (update.status === 'published') await episode.season.update({ status: 'published' });
     res.json({ episode });
   } catch (error) { next(error); }
 });
