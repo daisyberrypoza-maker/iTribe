@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { clearMediaCache, evictMedia, missingItems } from './lib/prefetch.js';
+import { useMusicStore } from './lib/musicStore.js';
+import { pauseMusic } from './lib/musicPlayer.js';
 
 const STORY_CACHE_LIMIT = 20;
 const STORY_CACHE_KEY = 'clipverse-stories';
@@ -59,6 +61,8 @@ export const useAppStore = create(
 
       setSession: (token, user) => set({ token, user }),
       logout: () => {
+        pauseMusic();
+        useMusicStore.getState().resetMusic();
         clearMediaCache();
         if (typeof localStorage !== 'undefined') {
           try { localStorage.removeItem('rim.savedSounds'); } catch {}
