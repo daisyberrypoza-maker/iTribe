@@ -8136,3 +8136,63 @@ html, body, #root {
 .app > .feed > .post > .info > .post-seek::-moz-range-track { height: 3px !important; background: rgba(255,255,255,.42) !important; }
 .app > .feed > .post > .info > .post-seek::-moz-range-progress { height: 3px !important; background: #fff !important; }
 .app > .feed > .post > .info > .post-seek::-moz-range-thumb { width: 10px !important; height: 10px !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; }
+
+
+/* Rimlight video seek: a separate full caption-width track directly below the caption.
+   It is outside .info and outside .rail, so neither creates bottom padding nor clips it. */
+.app > .feed > .post > .info {
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: none !important;
+  overflow: visible !important;
+  display: block !important;
+  padding: 0 !important;
+}
+.app > .feed > .post > .post-seek {
+  position: absolute !important;
+  display: block !important;
+  left: 16px !important;
+  right: 88px !important;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  width: calc(100% - 104px) !important;
+  min-width: 0 !important;
+  height: 3px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: linear-gradient(to right, #fff var(--p,0%), rgba(255,255,255,.42) var(--p,0%)) !important;
+  z-index: 8 !important;
+  touch-action: pan-y !important;
+}
+.app > .feed > .post > .post-seek::-webkit-slider-runnable-track {
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+.app > .feed > .post > .post-seek::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  width: 9px !important;
+  height: 9px !important;
+  margin-top: -3px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+}
+.app > .feed > .post > .post-seek::-moz-range-track {
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.42) !important;
+}
+.app > .feed > .post > .post-seek::-moz-range-progress {
+  height: 3px !important;
+  background: #fff !important;
+}
+.app > .feed > .post > .post-seek::-moz-range-thumb {
+  width: 9px !important;
+  height: 9px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+}
