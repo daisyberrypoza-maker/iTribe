@@ -21,14 +21,14 @@ const COVER_H = 200;
 const COMPACT_FROM = 40;   // scroll distance where the white header starts to fade in (web)
 const COMPACT_TO = 150;    // and where it is fully shown
 const TAG_RE = /#[\p{L}\p{N}_]+/gu;
-const TABS = [['posts', 'Spotlight'], ['stories', 'Stories'], ['reposts', 'Reposts']];
+const TABS = [['posts', 'Tribe'], ['stories', 'Stories'], ['reposts', 'Reposts']];
 
 function hoursLeft(story) {
   return Math.max(1, Math.round((new Date(story.expiresAt) - Date.now()) / 3.6e6));
 }
 
 // Profile, matched to the web page: green cover with round buttons, the picture and name over it,
-// then the buttons, bio, place and website, the Followers / Following / Posts counts and the Spotlight, Stories and Reposts tabs.
+// then the buttons, bio, place and website, the Followers / Following / Posts counts and the Tribe, Stories and Reposts tabs.
 // On your own profile the buttons are Edit and Share. On other profiles they are Add and Message.
 export default function Profile() {
   const navigation = useNavigation();
@@ -46,7 +46,7 @@ export default function Profile() {
   const feed = useAppStore((s) => s.feeds[key]);
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState('posts');
-  // Swipe between Spotlight, Stories and Reposts: the content follows the finger, slides off, and the new tab slides in
+  // Swipe between Tribe, Stories and Reposts: the content follows the finger, slides off, and the new tab slides in
   const TAB_IDS = TABS.map(([id]) => id);
   const SWIPE_MS = 260;
   const tabIdRef = useRef(tab);
