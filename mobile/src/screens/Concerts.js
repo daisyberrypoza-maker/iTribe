@@ -13,9 +13,9 @@ function dateLabel(value){if(!value)return 'Date TBA';const d=new Date(value);re
 export default function Concerts({navigation}){
  const insets=useSafeAreaInsets();const [area,setArea]=useState('Abuja'),[genre,setGenre]=useState('All genres'),[period,setPeriod]=useState('upcoming');
  const [events,setEvents]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState('');
- const [saved,setSaved]=useState([]);
- useEffect(()=>{AsyncStorage.getItem(SAVED_KEY).then(value=>{if(value)setSaved(JSON.parse(value));}).catch(logError);},[]);
- useEffect(()=>{AsyncStorage.setItem(SAVED_KEY,JSON.stringify(saved)).catch(logError);},[saved]);
+ const [saved,setSaved]=useState([]),[savedLoaded,setSavedLoaded]=useState(false);
+ useEffect(()=>{AsyncStorage.getItem(SAVED_KEY).then(value=>{if(value){const parsed=JSON.parse(value);setSaved(Array.isArray(parsed)?parsed:[]);}setSavedLoaded(true);}).catch(error=>{logError(error);setSavedLoaded(true);});},[]);
+ useEffect(()=>{if(savedLoaded)AsyncStorage.setItem(SAVED_KEY,JSON.stringify(saved)).catch(logError);},[saved,savedLoaded]);
  useEffect(()=>{if(period==='saved'){setEvents([]);setError('');setLoading(false);return undefined;}let active=true;setLoading(true);setError('');api('/v1/events/concerts?city='+encodeURIComponent(area)+'&genre='+encodeURIComponent(genre)+'&period='+period).then(r=>{if(active)setEvents(r.events||[]);}).catch(e=>{if(active){setEvents([]);setError(e.message||'Concert listings unavailable');logError(e);}}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[area,genre,period]);
  const openTicket=async url=>{try{await Linking.openURL(url);}catch(e){logError(e);}};
  const toggleSaved=item=>setSaved(current=>current.some(x=>String(x.id)===String(item.id))?current.filter(x=>String(x.id)!==String(item.id)):[item,...current]);
