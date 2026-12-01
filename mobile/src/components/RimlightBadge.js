@@ -15,7 +15,7 @@ export default function RimlightBadge({ rating }) {
   const score = rimlightScore(rating);
   if (score == null) return null;
   return (
-    <View style={styles.badge} accessibilityLabel={`Rimlight rated ${score.toFixed(1)}`}>
+    <View style={styles.badge} accessibilityLabel={`iTribe rated ${score.toFixed(1)}`}>
       <Text style={styles.text}>✦ {score.toFixed(1)}</Text>
     </View>
   );

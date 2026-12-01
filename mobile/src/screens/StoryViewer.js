@@ -466,6 +466,11 @@ export default function StoryViewer() {
           </View>
         )}
         {!!current?.liked && !flash && <View style={[styles.likedMark, { bottom: insets.bottom + 128 }]} pointerEvents="none"><Icon name="heart" size={16} color="#fff" filled /></View>}
+        {isVideo && !isOwner && <View style={[styles.rail, { bottom: insets.bottom + 120 }]} pointerEvents="box-none">
+          <Pressable style={styles.railBtn} onPress={() => toggleLike()} accessibilityLabel={current?.liked ? 'Unlike story' : 'Like story'}><Icon name="heart" size={30} color={current?.liked ? colors.heart : '#fff'} filled={Boolean(current?.liked)} /><Text style={styles.railCount}>{current?.likeCount || 0}</Text></Pressable>
+          <Pressable style={styles.railBtn} onPress={openOptions} accessibilityLabel="Repost options"><Icon name="repeat-2" size={28} color="#fff" /></Pressable>
+          <Pressable style={styles.railBtn} onPress={shareStory} accessibilityLabel="Share story"><Icon name="send" size={28} color="#fff" /></Pressable>
+        </View>}
       </View>
 
       <View style={[styles.header, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
@@ -560,16 +565,10 @@ export default function StoryViewer() {
                     <Text style={styles.reactText}>{emoji}</Text>
                   </Pressable>
                 ))}
+                <Pressable style={styles.react} onPress={() => setReactionsOpen((open) => !open)} accessibilityLabel="Open stickers and reactions"><Icon name="image" size={20} color="#fff" /></Pressable>
               </View>
             )}
-            {!isOwner && (
-              <Pressable style={styles.iconPlain} onPress={() => setReactionsOpen((open) => !open)} accessibilityLabel="Open stickers and reactions">
-                <Icon name="image" size={24} color="#fff" />
-              </Pressable>
-            )}
-            <Pressable style={styles.iconPlain} onPress={reply.trim() ? submitReply : openOptions} accessibilityLabel={reply.trim() ? 'Send reply' : 'More options'}>
-              <Icon name="send" size={24} color="#fff" />
-            </Pressable>
+            <Pressable style={styles.sendBtn} onPress={reply.trim() ? submitReply : openOptions} accessibilityLabel={reply.trim() ? 'Send reply' : 'More options'}><Icon name={reply.trim() ? 'send' : 'more-vertical'} size={22} color="#fff" /></Pressable>
           </View>
         </View>
       )}
@@ -661,6 +660,9 @@ const styles = StyleSheet.create({
   caption: { position: 'absolute', left: 16, right: 16, color: '#fff', fontSize: 16, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
   flash: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   likedMark: { position: 'absolute', left: 18 },
+  rail: { position: 'absolute', right: 10, alignItems: 'center', gap: 16 },
+  railBtn: { alignItems: 'center', gap: 2 },
+  railCount: { color: '#fff', fontSize: 13, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 10 },
   bars: { flexDirection: 'row', gap: 4, marginBottom: 10 },
   bar: { flex: 1, height: 2.5, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
@@ -680,7 +682,8 @@ const styles = StyleSheet.create({
   soundText: { color: '#fff', fontSize: 13, fontWeight: '600' },
   replyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cam: { width: 46, height: 46, borderRadius: 23, overflow: 'hidden' },
-  reply: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', paddingLeft: 14, paddingRight: 4, gap: 4 },
+  reply: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)', paddingLeft: 14, paddingRight: 4, gap: 4 },
+  sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, color: '#fff', fontSize: 15, paddingVertical: 8 },
   views: { borderWidth: 0, backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
   viewsText: { color: '#fff', fontSize: 14, fontWeight: '600' },
