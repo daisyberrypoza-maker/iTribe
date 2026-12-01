@@ -53,3 +53,21 @@ nav.bottomnav.bn-tabs a.bn-post svg {
   color: #fff !important;
   stroke: #fff !important;
 }
+
+
+/* Non-negotiable Post (+) contrast: keep the glyph white regardless of tab state/theme overrides. */
+nav.bottomnav.bn-tabs a.bn-post,
+nav.bottomnav.bn-tabs a.bn-post:link,
+nav.bottomnav.bn-tabs a.bn-post:visited,
+nav.bottomnav.bn-tabs a.bn-post:hover,
+nav.bottomnav.bn-tabs a.bn-post:active {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+nav.bottomnav.bn-tabs a.bn-post::before { background: #000 !important; }
+nav.bottomnav.bn-tabs a.bn-post svg,
+nav.bottomnav.bn-tabs a.bn-post svg * {
+  color: #fff !important;
+  stroke: #fff !important;
+  fill: none !important;
+}
