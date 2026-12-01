@@ -51,13 +51,13 @@ test('trending and search return paged playable tracks and send app_name', async
     assert.equal(trending.nextOffset, 4);
     assert.equal(trending.hasMore, false);
     assert.ok(calls[0].startsWith(audius.API_NODES[0] + '/tracks/trending?'));
-    assert.ok(calls[0].includes('app_name=RimSocial'));
+    assert.ok(calls[0].includes('app_name=iTribe'));
     assert.ok(calls[0].includes('limit=50'));
     const found = await audius.search('overkill', 5);
     assert.equal(found.items.length, 3);
     assert.ok(calls[1].includes('/tracks/search?'));
     assert.ok(calls[1].includes('query=overkill'));
-    assert.ok(calls[1].includes('app_name=RimSocial'));
+    assert.ok(calls[1].includes('app_name=iTribe'));
   } finally {
     global.fetch = realFetch;
   }
@@ -116,7 +116,7 @@ test('streamLinks returns redirected CDN URLs from healthy discovery nodes', asy
     ]);
     assert.equal(calls.length, audius.API_NODES.length);
     assert.ok(calls.every(({ options }) => options.headers.Range === 'bytes=0-0'));
-    assert.ok(calls.every(({ url }) => url.includes('/tracks/V66vyPP/stream?app_name=RimSocial')));
+    assert.ok(calls.every(({ url }) => url.includes('/tracks/V66vyPP/stream?app_name=iTribe')));
   } finally {
     global.fetch = realFetch;
   }
