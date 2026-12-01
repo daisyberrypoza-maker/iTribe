@@ -13,13 +13,18 @@
   z-index: 30;
 }
 .tribe-reels-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: #fff;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
   font-weight: 800;
-  letter-spacing: -.45px;
+  letter-spacing: -.5px;
   flex: 0 0 auto;
+  white-space: nowrap;
 }
+.tribe-reels-brand svg { opacity: .95; margin-top: 2px; }
 .tribe-reels-tabs {
   display: flex;
   align-items: center;
@@ -55,7 +60,7 @@
   place-items: center;
   padding: 0;
   color: #fff !important;
-  background: rgba(0,0,0,.2) !important;
+  background: transparent !important;
   border: 0;
   box-shadow: none;
 }
@@ -82,9 +87,42 @@
 }
 .post-seek::-webkit-slider-thumb { width: 0; height: 0; appearance: none; -webkit-appearance: none; }
 .post-seek::-moz-range-thumb { width: 0; height: 0; border: 0; }
+
+/* Instagram Reels bottom navigation: fixed black bar, five evenly spaced icons,
+   with Android safe-area space included so it never overlaps the system gesture area. */
+.bottomnav.bottomnav-dark {
+  position: fixed !important;
+  z-index: 45 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 8px env(safe-area-inset-bottom, 0px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  background: #000 !important;
+  border-top: 1px solid rgba(255,255,255,.14) !important;
+  box-shadow: none !important;
+}
+.bottomnav.bottomnav-dark > a {
+  flex: 1 1 20% !important;
+  height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  background: transparent !important;
+}
+.bottomnav.bottomnav-dark > a svg { color: #fff !important; stroke: currentColor !important; }
+.bottomnav.bottomnav-dark > a.active { color: #fff !important; }
 @media (max-width: 380px) {
   .tribe-reels-top { gap: 8px; padding-left: 10px; padding-right: 10px; }
-  .tribe-reels-brand { font-size: 17px; }
+  .tribe-reels-brand { font-size: 18px; }
   .tribe-reels-tabs { gap: 10px; }
   .tribe-reels-tabs .tribe-feed-tab { font-size: 13px; }
   .tribe-reels-actions { gap: 3px; }
