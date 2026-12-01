@@ -53,9 +53,7 @@ test.before(async () => {
   });
   try {
     await migrationDb.query('DROP TABLE IF EXISTS series');
-    await migrationDb.query('ALTER TABLE posts DROP INDEX IF EXISTS posts_series_episode');
-    await migrationDb.query('ALTER TABLE posts DROP COLUMN IF EXISTS seriesId');
-    await migrationDb.query('ALTER TABLE posts DROP COLUMN IF EXISTS episodeNumber');
+    await migrationDb.query('ALTER TABLE posts DROP COLUMN seriesId, DROP COLUMN episodeNumber');
     await migrationDb.query(migration);
     const [seriesTables] = await migrationDb.query("SHOW TABLES LIKE 'series'");
     const [postColumns] = await migrationDb.query("SHOW COLUMNS FROM posts WHERE Field IN ('seriesId', 'episodeNumber')");
