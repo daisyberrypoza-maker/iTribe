@@ -3,17 +3,36 @@ const path = require('path');
 const https = require('https');
 const crypto = require('crypto');
 
-function credentials() {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if (!cloudName || !apiKey || !apiSecret) {
-    const error = new Error('Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.');
-    error.status = 503;
-    error.expose = true;
-    throw error;
+const REQUIRED = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
+const PLACEHOLDER = /^(your[_-]?.*|changeme|change[_-]?me|replace.*|placeholder|xxx+|todo|none|null|undefined|<.*>)$/i;
+// Names only, never values, so the result is safe to log or return.
+function configStatus(env = process.env) {
+  const missing = [];
+  const placeholders = [];
+  for (const name of REQUIRED) {
+    const value = String(env[name] || '').trim();
+    if (!value) missing.push(name);
+    else if (PLACEHOLDER.test(value)) placeholders.push(name);
   }
-  return { cloudName, apiKey, apiSecret };
+  return { configured: !missing.length && !placeholders.length, missing, placeholders };
+}
+function configError(status) {
+  const parts = [];
+  if (status.missing.length) parts.push(`missing: ${status.missing.join(', ')}`);
+  if (status.placeholders.length) parts.push(`placeholder values: ${status.placeholders.join(', ')}`);
+  const error = new Error(`Cloudinary is not configured (${parts.join('; ')}). Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.`);
+  error.status = 503;
+  error.expose = true;
+  return error;
+}
+function credentials() {
+  const status = configStatus();
+  if (!status.configured) throw configError(status);
+  return {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME.trim(),
+    apiKey: process.env.CLOUDINARY_API_KEY.trim(),
+    apiSecret: process.env.CLOUDINARY_API_SECRET.trim(),
+  };
 }
 function signature(params, secret) {
   const canonical = Object.keys(params).sort().map((key) => `${key}=${params[key]}`).join('&');
@@ -57,7 +76,7 @@ function multipart(fields, file) {
   return { body: Buffer.concat(chunks), contentType: `multipart/form-data; boundary=${boundary}` };
 }
 function isConfigured() {
-  return Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+  return configStatus().configured;
 }
 // Until Cloudinary credentials exist, keep the file in the local upload folder and serve it from /uploads.
 // Once the CLOUDINARY_* variables are set, new uploads go to Cloudinary automatically.
@@ -74,7 +93,11 @@ async function storeLocally(file) {
 }
 async function uploadFile(file, folder = 'rimsocial', options = {}) {
   if (!file) throw new Error('Missing uploaded file');
-  if (!isConfigured()) return storeLocally(file);
+  if (!isConfigured()) {
+    // Local disk is a development fallback only. Production disks are ephemeral, so refuse instead of losing media.
+    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_LOCAL_UPLOADS !== 'true') throw configError(configStatus());
+    return storeLocally(file);
+  }
   try {
     const { cloudName, apiKey, apiSecret } = credentials();
     // Audio is stored as a Cloudinary 'video' resource, which is how Cloudinary handles sound files
@@ -114,4 +137,4 @@ function publicIdFromUrl(url) {
     return publicId || null;
   } catch { return null; }
 }
-module.exports = { uploadFile, deleteAsset, publicIdFromUrl, isConfigured };
+module.exports = { uploadFile, deleteAsset, publicIdFromUrl, isConfigured, configStatus };
