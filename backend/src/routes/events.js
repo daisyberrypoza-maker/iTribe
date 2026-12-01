@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const https = require('https');
+const { requireAuth } = require('../middleware/auth');
 
 const CITY_MAP = Object.freeze({
   Abuja: 'Abuja', Lagos: 'Lagos', 'Port Harcourt': 'Port Harcourt',
@@ -31,7 +32,7 @@ function getJson(url) {
   });
 }
 
-router.get('/concerts', async (req, res) => {
+router.get('/concerts', requireAuth, async (req, res) => {
   const key = process.env.TICKETMASTER_API_KEY;
   if (!key) return res.status(503).json({ error: 'Concert listings provider is not configured yet.' });
 
@@ -45,7 +46,7 @@ router.get('/concerts', async (req, res) => {
     return res.status(400).json({ error: 'Unsupported music genre.' });
   }
   const period = String(req.query.period || 'upcoming');
-  if (!['upcoming', 'new', 'saved'].includes(period)) {
+  if (!['upcoming', 'new'].includes(period)) {
     return res.status(400).json({ error: 'Unsupported event period.' });
   }
 
