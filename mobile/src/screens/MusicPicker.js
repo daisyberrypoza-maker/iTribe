@@ -38,12 +38,13 @@ export default function MusicPicker({ navigation, route }) {
   const listRef = useRef(null);
   const tab = music?.tab || 'featured';
   const query = music?.query || '';
-  const listKey = `${tab}::${query.trim().toLowerCase()}`;
+  // Version the Saved cache so existing persisted bookmark-only lists are refreshed.
+  const listKey = `${tab}::${query.trim().toLowerCase()}${tab === 'saved' ? '::originals-v1' : ''}`;
   const cache = music?.lists?.[listKey] || { items: [], nextOffset: 0, hasMore: true, loaded: false, source: 'local' };
   const items = cache.items || [];
   const activeTrack = music?.activeTrack;
   const savedItems = music?.savedItems || [];
-  const visibleItems = tab === 'saved' ? savedItems : items;
+  const visibleItems = tab === 'saved' && !cache.loaded ? savedItems : items;
 
   useEffect(() => {
     if (listRef.current && music?.scrollOffset > 0) {
