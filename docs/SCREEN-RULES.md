@@ -50,7 +50,7 @@ These rules describe how each screen must behave. They apply to the React.js web
 - Caption and options sheet: caption (500 characters for posts, 200 for stories), topic, who can see it (public or only me), share to story, allow remixing, AI label, paid partnership with sponsor details.
 - Gallery grid of the phone's own photos needs a native media plugin. Until it is added, the picker is used.
 
-## Rimlight (fourth tab)
+## iTribe (fourth tab)
 - Full-screen vertical video feed. Dark bottom bar.
 
 ## Profile (fifth tab, and any other person's profile)
