@@ -44,6 +44,14 @@ router.get('/mine', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+
+router.get('/mine/videos', async (req, res, next) => {
+  try {
+    const items = await Post.findAll({ where: { authorId: req.user.id, kind: 'video', isStory: false, status: 'live' }, attributes: ['id', 'caption', 'mediaUrl', 'thumbUrl', 'viewCount', 'createdAt'], order: [['createdAt', 'DESC']], limit: 100 });
+    res.json({ items });
+  } catch (error) { next(error); }
+});
+
 router.post('/', async (req, res, next) => {
   try {
     const title = clean(req.body.title, 140);
@@ -166,7 +174,7 @@ router.post('/progress', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-router.get('/continue-watching', async (req, res, next) => {
+router.get('/watch/continue', async (req, res, next) => {
   try {
     const progress = await EpisodeWatchProgress.findAll({ where: { userId: req.user.id, completed: false }, order: [['lastWatchedAt', 'DESC']], limit: 30 });
     const ids = progress.map((p) => p.postId);
