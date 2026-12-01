@@ -72,7 +72,7 @@ export default function Login() {
     form.displayName.trim() !== '' && form.displayName.trim().length <= 64,
     usernameStatus.state === 'ok',
     form.password.length >= 8,
-    /^[A-Z]{2}$/.test(form.country),
+    /^[A-Z]{2}$/.test(form.country) && termsAccepted,
   ][step];
 
   function switchMode(next) {
@@ -87,7 +87,7 @@ export default function Login() {
 
   async function finishSession(data) {
     setSession(data.token, data.user);
-    await loadAccount();
+    await loadAccount().catch(() => {});
     // Every sign-in opens the default screen, Stories
     navigate('/stories', { replace: true });
   }
@@ -101,7 +101,7 @@ export default function Login() {
         : { username: form.username.trim(), password: form.password };
       const data = await api(`/v1/auth/${mode}`, { method: 'POST', body: payload });
       await finishSession(data);
-    } catch (err) { setError(err.message || 'We could not sign you in. Please try again.'); }
+    } catch (err) { setError(err.status === 409 ? 'That email or username is already in use. Sign in instead or choose another one.' : err.status === 400 ? (err.message || 'Please check your details and accept the terms to continue.') : (err.message || 'We could not complete your request. Please try again.')); }
     finally { setBusy(false); }
   }
 
@@ -197,6 +197,9 @@ export default function Login() {
           </>
         ) : (
           <>
+            <div className="ig-auth-brandline"><img className="ig-auth-mark" src="/icons/itribe.svg" alt="" /><span>iTribe</span></div>
+            <div className="ig-auth-progress" aria-label={`Step ${step + 1} of ${STEPS.length}`}><span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+            <p className="ig-auth-step-count">STEP {step + 1} OF {STEPS.length}</p>
             <h1 className="ig-auth-step-title">{current.title}</h1>
             <p className="ig-auth-step-hint">{current.hint}</p>
             <form className="ig-auth-form" onSubmit={handleSubmit}>
@@ -226,8 +229,9 @@ export default function Login() {
                   {COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
                 </select>
               )}
+              {step === STEPS.length - 1 && <label className="ig-auth-terms"><input type="checkbox" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} required /><span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a> and acknowledge the Privacy Policy.</span></label>}
               <button className="ig-auth-primary" type="submit" disabled={busy || !stepValid}>
-                {busy ? 'Please wait…' : step === STEPS.length - 1 ? 'Sign up' : 'Next'}
+                {busy ? 'Creating account…' : step === STEPS.length - 1 ? 'Create account' : 'Continue'}
               </button>
             </form>
             {step === 0 && (
@@ -236,7 +240,6 @@ export default function Login() {
                 {googleBlock}
               </>
             )}
-            {step === STEPS.length - 1 && <label className="ig-auth-note" style={{display:'flex',gap:10,alignItems:'flex-start'}}><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)} style={{width:18,height:18,margin:'2px 0 0'}}/><span>I agree to the <a href="/terms" target="_blank" rel="noreferrer">Terms of Service / EULA</a> and acknowledge the Privacy Policy.</span></label>}
             <button className="ig-auth-link ig-auth-link-blue" type="button" onClick={() => switchMode('login')}>I already have an account</button>
           </>
         )}
@@ -245,12 +248,7 @@ export default function Login() {
         {error && <p className="ig-auth-error" role="alert">{error}</p>}
       </section>
 
-      <footer className="ig-auth-footer">
-        <span className="ig-auth-meta-logo" aria-label="Meta">
-          <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M5.2 0C2.4 0 .6 2.8.6 7s1.8 7 4.6 7c1.9 0 3.2-1.5 5.2-4.8.9-1.5 1.7-2.7 2.7-3.3C12.2 2.6 10.5 0 8.2 0c-1 0-1.6.5-2.3 1.4C4.8 2.6 4 4.4 3.5 6c.5-1.9 1.4-3.9 2.5-5C6.5.4 7.2 0 8.2 0M14.8 14c2.8 0 4.6-2.8 4.6-7S17.6 0 14.8 0c-1.9 0-3.2 1.5-5.2 4.8-.9 1.5-1.7 2.7-2.7 3.3.9 1.2 2.6 3.9 4.9 3.9 1 0 1.6-.5 2.3-1.4 1-1.3 1.8-3 2.4-4.6-.5 1.9-1.4 3.9-2.5 5-.8.9-1.5 1.4-2.5 1.4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-          <span>Meta</span>
-        </span>
-      </footer>
+      <footer className="ig-auth-footer"><span className="ig-auth-meta-logo"><img src="/icons/itribe.svg" alt="" /> <span>iTribe</span></span></footer>
     </main>
   );
 }
