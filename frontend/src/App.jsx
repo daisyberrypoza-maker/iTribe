@@ -139,13 +139,7 @@ export default function App() {
     document.documentElement.classList.toggle('bleed-top', bleed);
   }, [location.pathname]);
 
-  // A fresh open of the app (not a return from minimized) starts on the default screen, Stories
-  useEffect(() => {
-    if (token && location.pathname === '/') {
-      navigate('/stories', { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // A fresh open of the app starts on Home (the default screen); no redirect is needed.
 
   useEffect(() => {
     if (token && location.pathname !== '/login') setLastPath(location.pathname);

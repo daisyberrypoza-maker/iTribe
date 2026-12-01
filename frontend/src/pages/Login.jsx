@@ -88,8 +88,8 @@ export default function Login() {
   async function finishSession(data) {
     setSession(data.token, data.user);
     await loadAccount().catch(() => {});
-    // Every sign-in opens the default screen, Stories
-    navigate('/stories', { replace: true });
+    // Every sign-in opens the default screen, Home
+    navigate('/', { replace: true });
   }
 
   async function submit() {
