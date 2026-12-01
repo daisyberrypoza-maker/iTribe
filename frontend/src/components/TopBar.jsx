@@ -73,7 +73,7 @@ export default function TopBar({ immersive, title }) {
       <button type="button" className="tribe-reels-plus" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={20} strokeWidth={2.2} /></button>
       <nav className="tribe-reels-tabs" aria-label="Feed sections">
         <NavLink to="/" end replace className={({ isActive }) => `tribe-reels-title${isActive ? ' active' : ''}`}>
-          <span>Reels</span><Icon name="chevron-down" size={10} strokeWidth={2.6} />
+          <span>Tribe</span><Icon name="chevron-down" size={10} strokeWidth={2.6} />
         </NavLink>
         <NavLink to="/following" replace className={({ isActive }) => `tribe-reels-friends${isActive ? ' active' : ''}`}>
           <span>Friends</span>
