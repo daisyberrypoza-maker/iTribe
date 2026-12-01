@@ -28,6 +28,7 @@ import AdsSponsors from '../screens/AdsSponsors';
 import LiveBroadcasts from '../screens/LiveBroadcasts';
 import LiveMatchRoom from '../screens/LiveMatchRoom';
 import MusicPicker from '../screens/MusicPicker';
+import Concerts from '../screens/Concerts';
 import Terms from '../screens/Terms';
 import SendTo from '../screens/SendTo';
 
@@ -49,6 +50,7 @@ export default function RootNavigator({ signedIn }) {
       <Stack.Screen name="Main" component={MainTabs} />
       <Stack.Screen name="SendTo" component={SendTo} options={{ presentation: 'modal' }} />
       <Stack.Screen name="MusicPicker" component={MusicPicker} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: true }} />
+      <Stack.Screen name="Concerts" component={Concerts} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="Terms" component={Terms} />
       <Stack.Screen name="Upload" component={Upload} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="StoryComposer" component={StoryComposer} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
