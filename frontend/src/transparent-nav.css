@@ -226,3 +226,55 @@ button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
 @media (max-width: 420px) {
   .tribe-topbar { left: 12px !important; right: 12px !important; grid-template-columns: 48px 48px minmax(0,1fr) 48px 48px !important; column-gap: 6px !important; }
 }
+
+
+/* Reference placement for the right-side actions and creator/music controls. */
+.post .rail {
+  right: 12px !important;
+  bottom: 178px !important;
+  gap: 17px !important;
+  align-items: center !important;
+}
+.post .snap-avatar { position: relative !important; width: 48px !important; height: 66px !important; margin-bottom: 3px !important; }
+.post .snap-avatar .rail-avatar { width: 48px !important; height: 48px !important; border: 2px solid #fff !important; border-radius: 50% !important; overflow: hidden !important; }
+.post .snap-avatar .rail-avatar img { width: 44px !important; height: 44px !important; object-fit: cover !important; }
+.post .snap-follow-plus {
+  position: absolute !important;
+  left: 13px !important;
+  bottom: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #ffea00 !important;
+  color: #111 !important;
+  font-size: 25px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.post .rail-btn { gap: 3px !important; font-size: 13px !important; font-weight: 600 !important; }
+.post .rail-btn svg { width: 34px !important; height: 34px !important; stroke: #fff !important; color: #fff !important; }
+.post .rail-btn.liked svg { fill: #fff !important; stroke: #fff !important; }
+.post .rail-btn[aria-label="Open comments"] svg { fill: #fff !important; stroke: #fff !important; }
+.post .rail-btn.repost-btn svg { width: 36px !important; height: 36px !important; }
+.post .rail-btn[aria-label="Share post"] svg { width: 38px !important; height: 38px !important; fill: #fff !important; stroke: #fff !important; }
+.post .rail-btn[aria-label="More post controls"] svg { width: 30px !important; height: 30px !important; }
+.post .snap-disc {
+  width: 52px !important;
+  height: 52px !important;
+  margin-top: 0 !important;
+  border: 2px solid rgba(255,255,255,.2) !important;
+  border-radius: 14px !important;
+  background: rgba(0,0,0,.72) !important;
+  color: #fff !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.post .info { bottom: 188px !important; left: 16px !important; right: 82px !important; }
+.post .info .snap-title { font-size: 18px !important; line-height: 1.25 !important; margin-bottom: 24px !important; }
+.post .info .snap-sound { font-size: 14px !important; line-height: 1.35 !important; }
+.post .info p { font-size: 14px !important; }
