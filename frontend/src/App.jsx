@@ -30,6 +30,8 @@ const StoryComposer = lazy(() => import('./pages/StoryComposer.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const ProfileFeed = lazy(() => import('./pages/ProfileFeed.jsx'));
 const CreatorStudio = lazy(() => import('./pages/CreatorStudio.jsx'));
+const Series = lazy(() => import('./pages/Series.jsx'));
+const CreatorSeriesManager = lazy(() => import('./pages/CreatorSeriesManager.jsx'));
 const PostDetail = lazy(() => import('./pages/PostDetail.jsx'));
 const LiveMatchRoom = lazy(() => import('./pages/LiveMatchRoom.jsx'));
 const Activity = lazy(() => import('./pages/Activity.jsx'));
@@ -51,7 +53,7 @@ const PAGE_TITLES = {
   '/': 'Home', '/stories': 'Stories', '/following': 'Following', '/explore': 'Explore',
   '/live': 'Live', '/search': 'Search', '/upload': 'Create', '/chat': 'Messages',
   '/activity': 'Activity', '/login': 'Log in', '/recommended': 'Recommended', '/algorithm': 'Your algorithm',
-  '/creator': 'Creator studio', '/friends': 'Friends', '/my-friends': 'Friends', '/u/me/edit': 'Edit profile',
+  '/creator': 'Creator studio', '/series': 'Movie Series', '/creator/series': 'Movie Series', '/friends': 'Friends', '/my-friends': 'Friends', '/u/me/edit': 'Edit profile',
 };
 function pageTitleFor(pathname) {
   if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
@@ -224,6 +226,8 @@ export default function App() {
         <Route path="/recommended" element={<RequireAuth><Recommended /></RequireAuth>} />
         <Route path="/live" element={<RequireAuth><LiveBroadcasts /></RequireAuth>} />
         <Route path="/concerts" element={<RequireAuth><Concerts /></RequireAuth>} />
+        <Route path="/series" element={<RequireAuth><Series /></RequireAuth>} />
+        <Route path="/series/:seriesId" element={<RequireAuth><Series /></RequireAuth>} />
         <Route path="/live/create" element={<RequireAuth><LiveCreate /></RequireAuth>} />
         <Route path="/algorithm" element={<RequireAuth><Algorithm /></RequireAuth>} />
         <Route path="/chat" element={<RequireAuth><Messages /></RequireAuth>} />
@@ -237,6 +241,7 @@ export default function App() {
         <Route path="/post/text" element={<RequireAuth><StoryComposer /></RequireAuth>} />
         <Route path="/p/:postId" element={<RequireAuth><PostDetail /></RequireAuth>} />
         <Route path="/creator" element={<RequireAuth><CreatorStudio /></RequireAuth>} />
+        <Route path="/creator/series" element={<RequireAuth><CreatorSeriesManager /></RequireAuth>} />
         <Route path="/creator/earnings" element={<RequireAuth><CreatorStudio /></RequireAuth>} />
         <Route path="/creator/cashout" element={<RequireAuth><CreatorStudio /></RequireAuth>} />
         <Route path="/creator/matches" element={<RequireAuth><CreatorStudio /></RequireAuth>} />
@@ -263,6 +268,7 @@ function titleFor(path) {
   if (path.startsWith('/stories')) return 'Stories';
   if (path.startsWith('/live')) return 'LIVE';
   if (path.startsWith('/concerts')) return 'Concerts & Live Music';
+  if (path.startsWith('/series')) return 'Movie Series';
   if (path.startsWith('/upload')) return 'New post';
   if (path.startsWith('/creator')) return 'Creator Studio';
   if (path.startsWith('/ads-sponsors')) return 'Ads & Sponsors';
