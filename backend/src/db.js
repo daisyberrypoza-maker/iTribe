@@ -63,6 +63,9 @@ const Post = sequelize.define('Post', {
   viewCount: { type: DataTypes.BIGINT, defaultValue: 0 },
   // Curated 0–5 creator/content score; null means not yet rated. Keep aligned with migration 047-post-rating.sql.
   rating: { type: DataTypes.DECIMAL(3, 2), allowNull: true, validate: { min: 0, max: 5 } },
+  // Optional series episode metadata (migration 048); existing posts remain standalone.
+  seriesId: { type: DataTypes.UUID, allowNull: true },
+  episodeNumber: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
   likeCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   repostCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   visibility: { type: DataTypes.ENUM('public', 'private'), allowNull: false, defaultValue: 'public' },
@@ -511,6 +514,16 @@ const Order = sequelize.define('Order', {
   cancelledAt: DataTypes.DATE,
 }, { tableName: 'orders', indexes: [{ fields: ['sellerId', 'createdAt'] }, { fields: ['buyerId', 'createdAt'] }] });
 
+// A creator-owned episodic series. Videos remain ordinary posts and are linked by nullable seriesId.
+const Series = sequelize.define('Series', {
+  id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+  creatorId: { type: DataTypes.UUID, allowNull: false },
+  title: { type: DataTypes.STRING(120), allowNull: false },
+  description: { type: DataTypes.STRING(1000), allowNull: true },
+  coverUrl: { type: DataTypes.STRING(512), allowNull: true },
+  status: { type: DataTypes.ENUM('active', 'removed'), allowNull: false, defaultValue: 'active' },
+}, { tableName: 'series', indexes: [{ fields: ['creatorId', 'status'] }] });
+
 // Web push subscriptions: one row per browser or device endpoint
 const PushSubscription = sequelize.define('PushSubscription', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
@@ -522,6 +535,7 @@ const PushSubscription = sequelize.define('PushSubscription', {
 
 module.exports = {
   Order,
+  Series,
   AudioTrack,
   DirectMessage, PushSubscription, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, SavedPost, ProfileView, QuickAddDismissal,
   MediaCleanupJob,
