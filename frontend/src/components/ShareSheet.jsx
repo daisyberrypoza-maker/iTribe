@@ -148,7 +148,7 @@ export default function ShareSheet({ url, caption, onClose, onCopy, onMore, onAd
       }
       const postId = url?.match(/\/p\/([^/?#]+)/)?.[1] || null;
       if (destinations.length) {
-        if (!postId) throw new Error('This Rimlight post cannot be published from Send To');
+        if (!postId) throw new Error('This iTribe post cannot be published from Send To');
         const payloads = destinations.map((key) => key === 'story-friends'
           ? { destination: 'story', visibility: 'friends_only', expiresInHours: 24 }
           : key === 'story-public'
