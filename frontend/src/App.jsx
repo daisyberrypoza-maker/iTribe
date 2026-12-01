@@ -40,6 +40,7 @@ const LiveCreate = lazy(() => import('./pages/LiveCreate.jsx'));
 const AdsSponsors = lazy(() => import('./pages/AdsSponsors.jsx'));
 const ExploreWatch = lazy(() => import('./pages/ExploreWatch.jsx'));
 const Search = lazy(() => import('./pages/Search.jsx'));
+const Concerts = lazy(() => import('./pages/Concerts.jsx'));
 const EditProfile = lazy(() => import('./pages/EditProfile.jsx'));
 import { useTabSwipe } from './lib/tabSwipe.js';
 import { setPageStatusColor } from './lib/statusBar.js';
@@ -222,6 +223,7 @@ export default function App() {
         <Route path="/stories" element={<RequireAuth><Stories /></RequireAuth>} />
         <Route path="/recommended" element={<RequireAuth><Recommended /></RequireAuth>} />
         <Route path="/live" element={<RequireAuth><LiveBroadcasts /></RequireAuth>} />
+        <Route path="/concerts" element={<RequireAuth><Concerts /></RequireAuth>} />
         <Route path="/live/create" element={<RequireAuth><LiveCreate /></RequireAuth>} />
         <Route path="/algorithm" element={<RequireAuth><Algorithm /></RequireAuth>} />
         <Route path="/chat" element={<RequireAuth><Messages /></RequireAuth>} />
@@ -260,6 +262,7 @@ function titleFor(path) {
   if (path.startsWith('/activity')) return 'Activity';
   if (path.startsWith('/stories')) return 'Stories';
   if (path.startsWith('/live')) return 'LIVE';
+  if (path.startsWith('/concerts')) return 'Concerts & Live Music';
   if (path.startsWith('/upload')) return 'New post';
   if (path.startsWith('/creator')) return 'Creator Studio';
   if (path.startsWith('/ads-sponsors')) return 'Ads & Sponsors';
