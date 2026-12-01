@@ -8056,3 +8056,83 @@ button:not(.story-bubble):not(.tap):not(.mention-inline):not(.share-target),
 /* ===== Full-bleed app: fill the device vertically and horizontally, no outer margin or padding ===== */
 html, body, #root { margin:0 !important; padding:0 !important; width:100% !important; height:100% !important; }
 .app { margin:0 !important; padding:0 !important; width:100% !important; max-width:100% !important; height:100dvh !important; min-height:100dvh !important; border:0 !important; }
+
+
+/* Final full-screen shell override: use the complete device viewport, not a centred phone-width canvas. */
+html, body, #root {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.app {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.app > .feed,
+.app > .page {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Rimlight caption and seek bar share one visible, scroll-safe bottom block.
+   The seek bar remains immediately after the caption and sticks into view for long captions. */
+.app > .feed > .post > .info {
+  left: 16px !important;
+  right: 88px !important;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: min(46vh, 360px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: none !important;
+  padding-bottom: 2px !important;
+}
+.app > .feed > .post > .info::-webkit-scrollbar { display: none !important; }
+.app > .feed > .post > .info > .post-seek {
+  position: sticky !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: 0 !important;
+  display: block !important;
+  flex: 0 0 18px !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  height: 18px !important;
+  margin: 8px 0 0 !important;
+  padding: 0 !important;
+  z-index: 45 !important;
+  background: transparent !important;
+  touch-action: pan-y !important;
+}
+.app > .feed > .post > .info > .post-seek::-webkit-slider-runnable-track {
+  height: 3px !important;
+  background: linear-gradient(to right, #fff var(--p,0%), rgba(255,255,255,.42) var(--p,0%)) !important;
+}
+.app > .feed > .post > .info > .post-seek::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  width: 10px !important;
+  height: 10px !important;
+  margin-top: -3.5px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+}
+.app > .feed > .post > .info > .post-seek::-moz-range-track { height: 3px !important; background: rgba(255,255,255,.42) !important; }
+.app > .feed > .post > .info > .post-seek::-moz-range-progress { height: 3px !important; background: #fff !important; }
+.app > .feed > .post > .info > .post-seek::-moz-range-thumb { width: 10px !important; height: 10px !important; border: 0 !important; border-radius: 50% !important; background: #fff !important; }
