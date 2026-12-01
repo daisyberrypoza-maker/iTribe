@@ -34,3 +34,7 @@ nav.bottomnav.bn-tabs.bn-light { background: #fff !important; border-top-color: 
 nav.bottomnav.bn-tabs.bn-light a { color: #4a4a4a !important; }
 nav.bottomnav.bn-tabs.bn-light a.active { color: #000 !important; }
 nav.bottomnav.bn-tabs a.active svg { fill: currentColor; }
+
+/* Post (+) button: white and larger on the black bar */
+nav.bottomnav.bn-tabs.bn-dark a.bn-post { color: #fff !important; }
+nav.bottomnav.bn-tabs.bn-dark a.bn-post svg { width: 34px !important; height: 34px !important; color: #fff !important; stroke: #fff !important; }
