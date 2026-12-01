@@ -57,7 +57,9 @@ function multipart(fields, file) {
   return { body: Buffer.concat(chunks), contentType: `multipart/form-data; boundary=${boundary}` };
 }
 function isConfigured() {
-  return Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+  const values = [process.env.CLOUDINARY_CLOUD_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_API_SECRET];
+  // Railway placeholder values are intentionally treated as missing credentials.
+  return values.every((value) => value && !/^REPLACE_WITH_/i.test(String(value).trim()) && !/^your[_-]/i.test(String(value).trim()));
 }
 // Until Cloudinary credentials exist, keep the file in the local upload folder and serve it from /uploads.
 // Once the CLOUDINARY_* variables are set, new uploads go to Cloudinary automatically.
