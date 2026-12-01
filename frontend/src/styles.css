@@ -258,7 +258,7 @@ summary { cursor: pointer; padding: 6px 0; }
 @media (max-width:380px) { .auth-screen { padding:16px 12px calc(18px + env(safe-area-inset-bottom, 0px)); } .auth-card { padding:22px 18px 18px; border-radius:22px; } .auth-intro { margin:21px 0 16px; } }
 
 
-/* RimSocial visual system: Snapchat-inspired yellow/black without changing app structure. */
+/* iTribe visual system: Snapchat-inspired yellow/black without changing app structure. */
 :root {
   --bg: #080808;
   --surface: #141414;
@@ -999,7 +999,7 @@ input:focus { border-color:#4c5cff; }
 }
 
 
-/* RimSocial auth refresh: edge-to-edge mobile layout + Snapchat yellow */
+/* iTribe auth refresh: edge-to-edge mobile layout + Snapchat yellow */
 :root { --brand-a:#111111; --brand-b:#111111; --brand:#111111; }
 button:not(.ghost):not(.rail-btn):not(.story-bubble):not(.tap):not(.ptabs button):not(.mention-inline):not(.share-target):not([class*="sn-"]):not([class*="cv-"]):not([class*="mp-"]) { background-color:#111111; color:#080808; }
 .auth-screen {
@@ -1364,7 +1364,7 @@ button.icon-button .icon-vector {
 .auth-screen .auth-step-meta > span[aria-hidden="true"] { flex:1; }
 
 
-/* ---------- RimSocial mobile design system polish ---------- */
+/* ---------- iTribe mobile design system polish ---------- */
 :root {
   --brand-solid: #ff4d7d;
   --page-gutter: clamp(12px, 3.5vw, 22px);
@@ -1526,7 +1526,7 @@ button, .icon-button, .topbar-back, .bottomnav a { -webkit-tap-highlight-color: 
 .ads-sponsors-hero { background:radial-gradient(ellipse at top right, color-mix(in srgb, var(--brand-a) 10%, transparent), transparent 62%), var(--surface); }
 
 
-/* Stories destination and viewer — aligned with RimSocial's blue-and-white identity */
+/* Stories destination and viewer — aligned with iTribe's blue-and-white identity */
 .bottomnav { background:#fff; border-top:1px solid #e5e7eb; box-shadow:0 -4px 18px rgba(20,30,60,.05); }
 .bottomnav a { color:#6b7280; }
 .bottomnav a.active { color:#4b5cff; }
@@ -1586,7 +1586,7 @@ button, .icon-button, .topbar-back, .bottomnav a { -webkit-tap-highlight-color: 
 }
 
 
-/* RimSocial frontend consistency pass — keep the original blue/white identity.
+/* iTribe frontend consistency pass — keep the original blue/white identity.
    These overrides intentionally normalize older Snapchat-yellow/dark experiments
    without changing the existing page structure or product features. */
 :root {
@@ -1696,7 +1696,7 @@ input:focus, textarea:focus, select:focus { border-color:#4c5cff; }
 }
 
 /* =====================================================================
-   RimSocial visual theme — TikTok-style dark chrome + Snapchat yellow.
+   iTribe visual theme — TikTok-style dark chrome + Snapchat yellow.
    This block is the single source of truth for brand colour and the
    bottom bar; it supersedes the older overrides above it.
    ===================================================================== */
@@ -2585,7 +2585,7 @@ html, body, #root { background: #ffffff; color: #111111; }
 @media (prefers-reduced-motion: reduce) { .sc-options-sheet { animation:none; } }
 
 
-/* RimSocial profile light-surface correction — keep profile surfaces light in every theme. */
+/* iTribe profile light-surface correction — keep profile surfaces light in every theme. */
 .sc-profile .sc-hero {
   position:relative !important;
   isolation:isolate;
@@ -2925,7 +2925,7 @@ html, body, #root { background: #ffffff; color: #111111; }
 .ig-explore .rim-search-hint { margin:28px 16px !important; text-align:center !important; color:#888 !important; font-size:14px !important; font-weight:400 !important; }
 
 
-/* Final mobile polish: keep RimSocial's light, uncluttered visual language */
+/* Final mobile polish: keep iTribe's light, uncluttered visual language */
 .sc-stories { background:#fff !important; color:#17191f !important; padding-top:12px !important; }
 .sc-top { background:#fff !important; }
 .sc-avatar, .sc-avatar.own, .sc-card-fallback {
@@ -5656,7 +5656,7 @@ html, body, #root { width:100% !important; height:100% !important; }
 @keyframes ptr-spin { to { transform:rotate(360deg); } }
 
 
-/* RimSocial Chat inbox — Snapchat reference pass (frontend only) */
+/* iTribe Chat inbox — Snapchat reference pass (frontend only) */
 .dm-page {
   background:#fff !important;
   color:#111 !important;
@@ -6487,7 +6487,7 @@ html, body, #root, .app { background:#fff !important; color:#17191f; }
 }
 
 
-/* RimSocial authentication: clean Instagram-inspired layout, retaining RimSocial identity. */
+/* iTribe authentication: clean Instagram-inspired layout, retaining iTribe identity. */
 .auth-screen {
   width:100% !important;
   max-width:100% !important;
@@ -7235,7 +7235,7 @@ textarea:focus, textarea:focus-visible, select:focus, select:focus-visible {
 /* Tile to post page: the media morphs over the same 320ms ease as the story viewer */
 ::view-transition-group(post-media) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
 
-/* Design tokens from the architecture blueprint. Values match the current RimSocial look; primary buttons stay Instagram blue (#0095f6). */
+/* Design tokens from the architecture blueprint. Values match the current iTribe look; primary buttons stay Instagram blue (#0095f6). */
 :root {
   --color-action: #0095f6;
   --color-action-text: #ffffff;
@@ -7704,7 +7704,7 @@ textarea:focus, textarea:focus-visible, select:focus, select:focus-visible {
 /* Android app: the bottom bar is transparent so the device navigation bar shows through, with no footer background or border. */
 .native-app .bottomnav { background: transparent !important; border-top: 0 !important; }
 
-/* Camera: white icons over the live picture, no black circles (RimSocial rule) */
+/* Camera: white icons over the live picture, no black circles (iTribe rule) */
 .cam-close, .cam-side button, .cam-side-btn { background: transparent; backdrop-filter: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
 .cam-side-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .cam-side-label { color: #fff; font-size: 13px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.6); }

@@ -13,7 +13,7 @@ const httpError = require('../utils/httpError');
 router.use(requireAuth);
 
 const PUBLIC_USER = ['id', 'username', 'displayName', 'avatarUrl'];
-// A RimSocial post link: any URL with /p/<post id> (web app uses #/p/<id>)
+// An iTribe post link: any URL with /p/<post id> (web app uses #/p/<id>)
 const POST_LINK = /\/p\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EDIT_WINDOW_MS = 15 * 60 * 1000;            // edit your own message for 15 minutes
@@ -56,7 +56,7 @@ router.post('/message/:id/report', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-// If the text links to a live RimSocial post, remember it so the chat can show a preview card
+// If the text links to a live iTribe post, remember it so the chat can show a preview card
 async function linkedPostId(text) {
   const match = String(text || '').match(POST_LINK);
   if (!match) return null;
@@ -86,7 +86,7 @@ async function createMessage({ me, other, body = '', mediaUrl = null, mediaKind 
   liveChat.publish([other], { type: 'changed', kind: 'direct', with: String(me) }).catch(() => {});
   // Push a generic alert unless the recipient muted this chat (no message text is sent)
   const muted = await ChatPreference.findOne({ where: { userId: other, peerId: me, muted: true }, attributes: ['id'], raw: true }).catch(() => null);
-  if (!muted) notifyUsers([other], { title: 'RimSocial', body: 'New message', tag: `dm-${me}`, url: '/chat' }).catch(() => {});
+  if (!muted) notifyUsers([other], { title: 'iTribe', body: 'New message', tag: `dm-${me}`, url: '/chat' }).catch(() => {});
   return message;
 }
 
@@ -335,7 +335,7 @@ async function notifyGroupMembers(groupId, senderId) {
     if (!ids.length) return;
     const muted = await ChatPreference.findAll({ where: { groupId, userId: ids, muted: true }, attributes: ['userId'], raw: true });
     const mutedIds = new Set(muted.map((row) => String(row.userId)));
-    await notifyUsers(ids.filter((id) => !mutedIds.has(id)), { title: 'RimSocial', body: 'New group message', tag: `group-${groupId}`, url: '/chat' });
+    await notifyUsers(ids.filter((id) => !mutedIds.has(id)), { title: 'iTribe', body: 'New group message', tag: `group-${groupId}`, url: '/chat' });
   } catch { /* push is best effort */ }
 }
 

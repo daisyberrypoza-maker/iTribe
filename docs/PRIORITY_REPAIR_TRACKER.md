@@ -1,4 +1,4 @@
-# RimSocial Priority Repair Tracker
+# iTribe Priority Repair Tracker
 
 Last reviewed: 2026-11-16
 Repository: `daisyberrypoza-maker/rimsocial`
@@ -106,4 +106,4 @@ Branch: `fix/reel-composer-remix-priority`
 
 ## Release rule
 
-Do not call RimSocial production-ready while any unchecked release blocker above remains. Keep unfinished payment/live/media features visibly disabled or labelled as not integrated rather than simulating success. Preserve existing user data; all database changes must be additive and reviewed.
+Do not call iTribe production-ready while any unchecked release blocker above remains. Keep unfinished payment/live/media features visibly disabled or labelled as not integrated rather than simulating success. Preserve existing user data; all database changes must be additive and reviewed.

@@ -18,7 +18,7 @@ async function ensureTermsAccepted() {
   if (result.user?.termsAcceptedAt) return;
   const accepted = await new Promise((resolve) => Alert.alert(
     'Terms of Service',
-    'Before publishing your first post or story, you must review and accept the RimSocial Terms of Service.',
+    'Before publishing your first post or story, you must review and accept the iTribe Terms of Service.',
     [{ text: 'Not now', style: 'cancel', onPress: () => resolve(false) }, { text: 'Accept', onPress: () => resolve(true) }],
     { cancelable: false, onDismiss: () => resolve(false) },
   ));

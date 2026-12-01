@@ -98,7 +98,7 @@ export default function StoryComposer() {
       if (!current.user?.termsAcceptedAt) {
         const accepted = await new Promise((resolve) => Alert.alert(
           'Terms of Service',
-          'Review and accept the RimSocial Terms of Service before publishing your first story.',
+          'Review and accept the iTribe Terms of Service before publishing your first story.',
           [{ text: 'Not now', style: 'cancel', onPress: () => resolve(false) }, { text: 'Accept', onPress: () => resolve(true) }],
           { cancelable: false, onDismiss: () => resolve(false) },
         ));
