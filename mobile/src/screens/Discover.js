@@ -287,6 +287,7 @@ const styles = StyleSheet.create({
   hash: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: '#e5e5e5', alignItems: 'center', justifyContent: 'center' },
   hashText: { fontSize: 22, color: colors.text },
   empty: { textAlign: 'center', color: colors.muted, padding: 40 },
+  footer: { paddingVertical: 16 },
   playingName: { color: BLUE },
   hidden: { width: 1, height: 1 },
 });
