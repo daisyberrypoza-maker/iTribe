@@ -578,6 +578,7 @@ CreatorSeriesEpisode.belongsTo(Post, { as: 'post', foreignKey: 'postId' });
 CreatorSeries.belongsTo(User, { as: 'creator', foreignKey: 'ownerId' });
 
 module.exports = {
+  CreatorSeries, CreatorSeriesSeason, CreatorSeriesEpisode, SeriesFollow, EpisodeWatchProgress,
   Order,
   AudioTrack,
   DirectMessage, PushSubscription, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, SavedPost, ProfileView, QuickAddDismissal,
