@@ -4,11 +4,12 @@ const https = require('https');
 const crypto = require('crypto');
 
 function credentials() {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if (!cloudName || !apiKey || !apiSecret) {
-    const error = new Error('Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.');
+  const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || '').trim();
+  const apiKey = (process.env.CLOUDINARY_API_KEY || '').trim();
+  const apiSecret = (process.env.CLOUDINARY_API_SECRET || '').trim();
+  const missing = missingVariables();
+  if (missing.length) {
+    const error = new Error(`Cloudinary is not configured. Missing: ${missing.join(', ')}.`);
     error.status = 503;
     error.expose = true;
     throw error;
@@ -56,8 +57,17 @@ function multipart(fields, file) {
   chunks.push(Buffer.from(`--${boundary}--\r\n`));
   return { body: Buffer.concat(chunks), contentType: `multipart/form-data; boundary=${boundary}` };
 }
+const REQUIRED = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
+// Names only, never values. Blank values count as missing.
+function missingVariables() {
+  return REQUIRED.filter((name) => !String(process.env[name] || '').trim());
+}
 function isConfigured() {
-  return Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+  return missingVariables().length === 0;
+}
+// Local disk fallback is for development only; production must never silently store media on ephemeral disk.
+function localFallbackAllowed() {
+  return process.env.NODE_ENV !== 'production';
 }
 // Until Cloudinary credentials exist, keep the file in the local upload folder and serve it from /uploads.
 // Once the CLOUDINARY_* variables are set, new uploads go to Cloudinary automatically.
@@ -74,7 +84,11 @@ async function storeLocally(file) {
 }
 async function uploadFile(file, folder = 'rimsocial', options = {}) {
   if (!file) throw new Error('Missing uploaded file');
-  if (!isConfigured()) return storeLocally(file);
+  if (!isConfigured()) {
+    if (localFallbackAllowed()) return storeLocally(file);
+    if (file.path) await fs.promises.unlink(file.path).catch(() => {});
+    credentials(); // throws a 503 naming the missing variables
+  }
   try {
     const { cloudName, apiKey, apiSecret } = credentials();
     // Audio is stored as a Cloudinary 'video' resource, which is how Cloudinary handles sound files
@@ -114,4 +128,4 @@ function publicIdFromUrl(url) {
     return publicId || null;
   } catch { return null; }
 }
-module.exports = { uploadFile, deleteAsset, publicIdFromUrl, isConfigured };
+module.exports = { uploadFile, deleteAsset, publicIdFromUrl, isConfigured, missingVariables };
