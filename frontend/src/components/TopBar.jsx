@@ -55,20 +55,23 @@ export default function TopBar({ immersive, title }) {
   }
 
   if (reelsHeader) {
-    return <header className={`topbar overlay reels-top tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
-      <div className="tribe-reels-brand"><span>Tribe</span><Icon name="chevron-down" size={15} /></div>
-      <nav className="reels-tabs tribe-reels-tabs" aria-label="Feed sections">
-        <NavLink to="/following" replace className={({ isActive }) => isActive ? 'tribe-feed-tab active' : 'tribe-feed-tab'}>
-          <span>Friends</span><span className="tribe-avatar-stack" aria-hidden="true">{friendAvatars.map((person) => <Avatar key={person.id || person.username} user={person} size={19} />)}</span>
+    const avatars = friendAvatars.slice(0, 3);
+    const placeholders = Math.max(0, 3 - avatars.length);
+    return <header className={`topbar overlay tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
+      <button type="button" className="tribe-reels-plus" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={20} strokeWidth={2.2} /></button>
+      <nav className="tribe-reels-tabs" aria-label="Feed sections">
+        <NavLink to="/" end replace className={({ isActive }) => `tribe-reels-title${isActive ? ' active' : ''}`}>
+          <span>Reels</span><Icon name="chevron-down" size={10} strokeWidth={2.6} />
         </NavLink>
-        <NavLink to="/" end replace className={({ isActive }) => isActive ? 'tribe-feed-tab active' : 'tribe-feed-tab'}>
-          <span>iTribe</span><span className="tribe-avatar-stack" aria-hidden="true">{friendAvatars.map((person) => <Avatar key={person.id || person.username} user={person} size={19} />)}</span>
+        <NavLink to="/following" replace className={({ isActive }) => `tribe-reels-friends${isActive ? ' active' : ''}`}>
+          <span>Friends</span>
+          <span className="tribe-avatar-stack" aria-hidden="true">
+            {avatars.map((person) => <Avatar key={person.id || person.username} user={person} size={26} />)}
+            {Array.from({ length: placeholders }, (_, i) => <span key={`ph-${i}`} className="tribe-avatar-ph" />)}
+          </span>
         </NavLink>
       </nav>
-      <div className="snap-right tribe-reels-actions">
-        <button className="snap-circle" onClick={() => navigate('/search')} aria-label="Search"><Icon name="search" size={22} /></button>
-        <button className="snap-square" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={26} /></button>
-      </div>
+      <button type="button" className="tribe-reels-filter" onClick={() => navigate('/algorithm')} aria-label="Your algorithm"><Icon name="sliders" size={22} strokeWidth={2} /></button>
     </header>;
   }
   return <header className={`topbar ${immersive ? 'overlay' : ''}`}>
