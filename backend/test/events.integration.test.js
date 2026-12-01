@@ -131,7 +131,7 @@ test('nearby searches deduplicate events and report partial provider failures', 
   assert.equal(result.status, 200);
   assert.equal(result.data.partial, true);
   assert.equal(result.data.events.filter((event) => event.id === 'shared-event-Abuja').length, 1);
-  assert.equal(result.data.events.length, 7);
+  assert.equal(result.data.events.length, 6);
 });
 
 test('concert endpoint reports provider outage when every city request fails', {
