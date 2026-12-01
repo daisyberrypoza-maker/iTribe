@@ -1,5 +1,6 @@
 const { Op, Post, PostComment, SavedPost, User, Follow, UserBlock, UserMute, sequelize } = require('../db');
 const redis = require('../redis');
+const { applyLedger, recordExposures } = require('./exposure-store');
 const { rerankExploreFeed } = require('./explore-rerank');
 const config = require('../config');
 const { encodeCursor, decodeCursor, parseRankCursor } = require('../lib/cursor');
@@ -233,13 +234,14 @@ async function getSpotlightPage({ userId, cursor, limit, cachePrefix = 'feed:exp
       if ((index + 1) % SEED_EVERY === 0 && next < seedQueue.length) merged.push(seedQueue[next++]);
     });
     merged.push(...seedQueue.slice(next));
-    ids = merged.map((item) => item.id);
+    ids = await applyLedger(cachePrefix, userId, merged.map((item) => item.id));
     await redis.set(cacheKey, JSON.stringify(ids), 'EX', 45);
   }
 
   const pageIds = ids.slice(offset, offset + n + 1);
   const hasMore = pageIds.length > n;
   const page = await hydrate(pageIds.slice(0, n));
+  recordExposures(cachePrefix, userId, page.map((post) => post.id));
   return {
     items: page.map(toPostDTO),
     nextCursor: hasMore ? `rank:${offset + n}` : null,
