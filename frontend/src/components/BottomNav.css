@@ -1,0 +1,36 @@
+/* Bottom tab bar: Home, Chat, Post, Stories, Search.
+   Black bar on Home and Post; white bar on Chat, Stories and Search.
+   Active icon is filled; inactive icons are unfilled. */
+nav.bottomnav.bn-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border-top: 0.5px solid #dbdbdb;
+  box-sizing: border-box;
+}
+nav.bottomnav.bn-tabs a {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+}
+nav.bottomnav.bn-tabs.bn-dark { background: #000; border-top-color: #262626; }
+nav.bottomnav.bn-tabs.bn-dark a { color: #8e8e8e; }
+nav.bottomnav.bn-tabs.bn-dark a.active { color: #fff; }
+nav.bottomnav.bn-tabs.bn-light { background: #fff; border-top-color: #dbdbdb; }
+nav.bottomnav.bn-tabs.bn-light a { color: #4a4a4a; }
+nav.bottomnav.bn-tabs.bn-light a.active { color: #000; }
+nav.bottomnav.bn-tabs a.active svg { fill: currentColor; }
