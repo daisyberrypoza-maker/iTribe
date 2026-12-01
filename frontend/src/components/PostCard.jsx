@@ -480,7 +480,7 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
 
     {flash && <span key={flash.key} className="post-flash" style={{ color: flash.kind === 'heart' ? '#ff3040' : '#fff' }} aria-hidden="true"><Icon name={{ back: 'skip-back', forward: 'skip-forward', play: 'play', pause: 'pause', heart: 'heart' }[flash.kind]} size={31} /></span>}
     {isVideoMedia && paused && <div className="post-paused">
-      <button type="button" className="post-paused-sound" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSound} aria-label={soundOn ? 'Mute video' : 'Turn sound on'}><Icon name={soundOn ? 'volume-2' : 'volume-x'} size={28} /></button>
+      <button type="button" className="post-paused-sound" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSound} aria-label={soundOn ? 'Mute video' : 'Turn sound on'}><Icon name={soundOn ? 'volume-2' : 'volume-x'} size={24} /></button>
     </div>}
     <div className="shade" />
     {post.aiLabel && <div className="ai-content-label">AI-generated</div>}
