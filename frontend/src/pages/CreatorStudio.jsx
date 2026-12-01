@@ -82,6 +82,7 @@ export default function CreatorStudio() {
       <Link to="/creator/cashout"><strong>Cash out</strong><span>Bank and withdrawals</span></Link>
       <Link to="/creator/matches"><strong>Creator Match</strong><span>Invitations and live battles</span></Link>
       <Link to="/creator/grow"><strong>Grow audience</strong><span>Share your profile</span></Link>
+      <Link to="/creator/series"><strong>Movie Series</strong><span>Seasons and episodes</span></Link>
     </nav>}
     {isHome && !data.creator?.isCreator && <section className="panel"><h2>Become a creator</h2><p className="muted">Unlock creator tools. Monetization eligibility, payout verification and program rules still apply.</p><button disabled={busy} onClick={apply}>Enable creator tools</button></section>}
     {(isHome || screen === 'earnings') && <section className="studio-stats">
