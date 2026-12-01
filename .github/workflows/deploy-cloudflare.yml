@@ -1,0 +1,48 @@
+name: Deploy iTribe to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build root-path frontend for workers.dev
+        run: npm run build --workspace=clipverse-frontend
+        env:
+          GITHUB_ACTIONS: 'false'
+          VITE_GIT_COMMIT: ${{ github.sha }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://clipverse-backend-production.up.railway.app' }}
+
+      - name: Verify production bundle
+        run: |
+          test -s frontend/dist/index.html
+          test -d frontend/dist/assets
+          grep -R -q 'Tribe' frontend/dist/assets
+
+      - name: Deploy to Cloudflare Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: effc27f414152f69b3f32832eb99dfbc
+          command: deploy --config wrangler.jsonc
