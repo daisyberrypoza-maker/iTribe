@@ -8202,3 +8202,11 @@ html, body, #root {
 html,body,#root{width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;}
 .app{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;}
 .app>.feed,.app>.page{flex:1 1 auto!important;min-height:0!important;padding-bottom:0!important;}
+
+
+/* Correct the feed/nav spacing: no artificial bottom gap in the full-screen feed. */
+.app > .feed { padding-bottom:0!important; margin-bottom:0!important; }
+.app > .page, .app > .creator-page, .app > .ads-sponsors-page {
+  padding-bottom:var(--nav-height)!important;
+  margin-bottom:0!important;
+}
