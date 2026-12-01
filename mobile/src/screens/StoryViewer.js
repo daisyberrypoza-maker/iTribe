@@ -472,7 +472,7 @@ export default function StoryViewer() {
               <Icon name="heart" size={30} color={current?.liked ? colors.heart : '#fff'} filled={Boolean(current?.liked)} />
               <Text style={styles.railCount}>{current?.likeCount || 0}</Text>
             </Pressable>
-            <Pressable style={styles.railBtn} onPress={reshare} accessibilityLabel="Repost story">
+            <Pressable style={styles.railBtn} onPress={openOptions} accessibilityLabel="Repost options">
               <Icon name="repeat-2" size={28} color="#fff" />
             </Pressable>
             <Pressable style={styles.railBtn} onPress={shareStory} accessibilityLabel="Share story">
