@@ -32,8 +32,8 @@ export default function BottomNav() {
 
   // iTribe, Following and LIVE are one section and share the iTribe tab state.
   const itribeSection = ['/', '/following', '/live'].includes(pathname);
-  const darkTabbar = ['/', '/following', '/live'].includes(pathname);
-  const className = darkTabbar ? 'bottomnav bottomnav-dark' : 'bottomnav';
+  // The iTribe app tab bar stays black across every tab and screen.
+  const className = 'bottomnav bottomnav-dark';
   return (
     <nav className={className} aria-label="Main navigation">
       <NavLink to="/search" replace aria-label="Search"><Icon name="search" /></NavLink>
