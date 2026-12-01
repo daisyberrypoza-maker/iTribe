@@ -491,6 +491,7 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
     <aside className="rail">
       <div className="snap-avatar">
         <button className="rail-avatar" onClick={() => navigate(`/u/${username}`)} aria-label={`Open @${username}`}><Avatar user={post.author} size={44} /></button>
+        {!isOwnPost && !following && <button className="snap-follow-plus" onClick={followAuthor} disabled={followBusy} aria-label={`Follow @${username}`}>+</button>}
       </div>
       <button className={`rail-btn ${liked ? 'liked' : ''}`} onClick={like} disabled={likeBusy} aria-pressed={liked} aria-label={liked ? 'Unlike post' : 'Like post'}>
         <Icon name="heart" /><span>{formatCount(likes)}</span>
@@ -499,13 +500,10 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
       <button className={`rail-btn repost-btn ${reposted ? 'reposted' : ''}`} onClick={repost} disabled={repostBusy} aria-pressed={reposted} aria-label={reposted ? 'Undo repost' : 'Repost'}>
         <Icon name="repeat" />{repostCount > 0 && <span>{formatCount(repostCount)}</span>}
       </button>
-      <button className={`rail-btn save-btn ${saved ? 'saved' : ''}`} onClick={toggleSave} disabled={saveBusy} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save post'}>
-        <Icon name={saved ? 'bookmark-check' : 'bookmark'} />{saveTotal > 0 && <span>{formatCount(saveTotal)}</span>}
-      </button>
-      {!isOwnPost && !post.isSponsored && <button className="rail-btn" onClick={() => setShowGifts(true)} aria-label="Send a gift"><Icon name="gift" /></button>}
-      <button className="rail-btn" onClick={() => setShowSend(true)} aria-label="Share post"><Icon name="send" />{(post.shareCount || 0) > 0 && <span>{formatCount(post.shareCount)}</span>}</button>
+      }
+      <button className="rail-btn" onClick={() => setShowSend(true)} aria-label="Share post"><Icon name="share" />{(post.shareCount || 0) > 0 && <span>{formatCount(post.shareCount)}</span>}</button>
       <button className="rail-btn" onClick={() => setShowMenu(true)} aria-label="More post controls"><Icon name="ellipsis" size={26} /></button>
-      <div className={`snap-disc ${active ? 'is-active' : ''}`} aria-hidden="true"><Avatar user={post.author} size={32} /></div>
+      <div className={`snap-disc ${active ? 'is-active' : ''}`} aria-hidden="true"><Icon name="music" size={24} /></div>
     </aside>
     <div className="info">
       {reposted && <div className="snap-repost-pill"><Icon name="repeat" size={14} /> You reposted</div>}
