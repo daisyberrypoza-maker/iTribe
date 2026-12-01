@@ -114,6 +114,7 @@ app.use('/v1/push', require('./routes/push'));
 app.use('/v1/uploads', require('./routes/uploads'));
 app.use('/v1/search', require('./routes/search'));
 app.use('/v1/audio', require('./routes/audio'));
+app.use('/v1/events', require('./routes/events'));
 app.use('/v1', require('./routes/gifts'));
 app.use('/v1/creator', require('./routes/creator'));
 app.use('/v1/business', require('./routes/business'));
