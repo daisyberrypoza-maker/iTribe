@@ -50,7 +50,7 @@ if (!config.serveFrontend) {
     ok: true,
     name: 'iTribe API',
     service: 'itribe-api',
-    message: 'The API server is running. Use the frontend website to open the ClipVerse app.',
+    message: 'The API server is running. Use the frontend website to open the iTribe app.',
     endpoints: { health: '/health', readiness: '/ready', api: '/v1' },
   }));
 }
@@ -287,7 +287,7 @@ async function start() {
   if (!directMessageIndexes.some((index) => index.name === 'direct_messages_post_id')) {
     await qiDM.addIndex('direct_messages', ['postId'], { name: 'direct_messages_post_id' });
   }
-  // Small additive upgrade for databases created by an earlier ClipVerse build.
+  // Small additive upgrade for databases created by an earlier iTribe build.
   const qi = sequelize.getQueryInterface();
   const userColumns = await qi.describeTable('users');
   // Migration 046: terms acceptance and message reports. Additive and safe to rerun.
