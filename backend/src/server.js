@@ -4,7 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const config = require('./config');
-const { ProfileView, QuickAddDismissal, sequelize, seedGifts, Post, StoryView, StoryLike, Order, DirectMessage, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, UserMute, SavedPost, PushSubscription, AudioTrack, CommentLike, Friendship } = require('./db');
+const { ProfileView, QuickAddDismissal, sequelize, seedGifts, Post, StoryView, StoryLike, Order, DirectMessage, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, UserMute, SavedPost, PushSubscription, AudioTrack, CommentLike, Follow, Friendship } = require('./db');
 const { Op, DataTypes } = require('sequelize');
 const cloudinary = require('./services/cloudinary');
 const { shouldBootstrapEmptyDatabase } = require('./services/bootstrap');
@@ -50,13 +50,13 @@ if (!config.serveFrontend) {
   app.get('/', (req, res) => res.status(200).json({
     ok: true,
     name: 'iTribe API',
-    service: 'rimsocial-api',
+    service: 'itribe-api',
     message: 'The API server is running. Use the frontend website to open the iTribe app.',
     endpoints: { health: '/health', readiness: '/ready', api: '/v1' },
   }));
 }
 
-app.get('/health', (req, res) => res.status(200).json({ ok: true, service: 'rimsocial-api', timestamp: new Date().toISOString() }));
+app.get('/health', (req, res) => res.status(200).json({ ok: true, service: 'itribe-api', timestamp: new Date().toISOString() }));
 app.get('/ready', async (req, res) => {
   try {
     await sequelize.authenticate();
@@ -74,18 +74,18 @@ app.get('/ready', async (req, res) => {
     if (!kindType.includes("'text'") && !kindType.includes('"text"')) missing.push('posts.kind:text');
     if (missing.length) {
       return res.status(503).json({
-        ok: false, service: 'rimsocial-api', database: 'connected',
+        ok: false, service: 'itribe-api', database: 'connected',
         schema: 'incomplete', missing,
       });
     }
     // Exercise the new story enum in a zero-row query; this validates the live DB, not just the model.
     await sequelize.query("SELECT id FROM posts WHERE kind = 'text' LIMIT 0");
     return res.status(200).json({
-      ok: true, service: 'rimsocial-api', database: 'connected', schema: 'ready',
+      ok: true, service: 'itribe-api', database: 'connected', schema: 'ready',
     });
   } catch (error) {
     console.error('Readiness check failed:', error.message);
-    return res.status(503).json({ ok: false, service: 'rimsocial-api', database: 'unavailable' });
+    return res.status(503).json({ ok: false, service: 'itribe-api', database: 'unavailable' });
   }
 });
 
@@ -168,6 +168,9 @@ async function start() {
     console.log('BOOTSTRAP_EMPTY_DATABASE: database has no users table; creating current schema from models');
     await sequelize.sync();
   }
+  // Ensure the follows table exists before the friendship backfill reads it.
+  // sync() without alter/force creates only a missing table and preserves existing rows.
+  await Follow.sync();
   await Friendship.sync();
   await sequelize.query(`INSERT IGNORE INTO friendships (userAId, userBId, status, createdAt, updatedAt)
     SELECT f.followerId, f.followeeId, 'accepted', NOW(), NOW()
