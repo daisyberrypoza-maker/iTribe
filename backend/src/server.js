@@ -64,8 +64,17 @@ app.get('/ready', async (req, res) => {
     const requiredPostColumns = [
       'id', 'authorId', 'kind', 'mediaUrl', 'status', 'isStory', 'expiresAt',
       'storyText', 'storyBackground', 'voiceUrl', 'musicUrl', 'musicTitle', 'rating',
+      'seriesId', 'episodeNumber',
     ];
     const missing = requiredPostColumns.filter((column) => !postColumns[column]);
+    const tables = await sequelize.getQueryInterface().showAllTables();
+    if (!tables.includes('series')) missing.push('series table');
+    else {
+      const seriesColumns = await sequelize.getQueryInterface().describeTable('series');
+      for (const column of ['id', 'creatorId', 'title', 'status', 'createdAt', 'updatedAt']) {
+        if (!seriesColumns[column]) missing.push(`series.${column}`);
+      }
+    }
     for (const column of ['userId', 'publicKey', 'updatedAt']) {
       if (!userKeyColumns[column]) missing.push(`user_keys.${column}`);
     }
