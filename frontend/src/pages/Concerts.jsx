@@ -7,7 +7,7 @@ function dateLabel(value){if(!value)return 'Date TBA';const d=new Date(value);re
 export default function Concerts(){
  const [city,setCity]=useState('Abuja'),[genre,setGenre]=useState('All genres'),[period,setPeriod]=useState('upcoming');
  const [events,setEvents]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[updated,setUpdated]=useState(null),[partial,setPartial]=useState(false);
- const [favorites,setFavorites]=useState(()=>{try{return JSON.parse(localStorage.getItem('itribe.concertFavorites.v1')||'[]');}catch{return[];}});
+ const [favorites,setFavorites]=useState(()=>{try{const value=JSON.parse(localStorage.getItem('itribe.concertFavorites.v1')||'[]');return Array.isArray(value)?value:[];}catch{return[];}});
  useEffect(()=>{try{localStorage.setItem('itribe.concertFavorites.v1',JSON.stringify(favorites));}catch{}},[favorites]);
  useEffect(()=>{if(period==='saved'){setEvents([]);setError('');setUpdated(null);setPartial(false);setLoading(false);return undefined;}let active=true;setLoading(true);setError('');
   api('/v1/events/concerts?city='+encodeURIComponent(city)+'&genre='+encodeURIComponent(genre)+'&period='+period)
