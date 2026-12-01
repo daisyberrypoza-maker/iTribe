@@ -8035,3 +8035,20 @@ button:not(.story-bubble):not(.tap):not(.mention-inline):not(.share-target),
   height: 16px !important;
   margin: 8px 0 0 !important;
 }
+
+/* Video progress bar is solid white: played and unplayed track, and the thumb. */
+.app > .feed .post .info > .post-seek::-webkit-slider-runnable-track,
+.post .info > .post-seek::-webkit-slider-runnable-track {
+  background: #fff !important;
+  height: 3px !important;
+}
+.app > .feed .post .info > .post-seek::-webkit-slider-thumb,
+.post .info > .post-seek::-webkit-slider-thumb {
+  background: #fff !important;
+}
+.app > .feed .post .info > .post-seek::-moz-range-track,
+.post .info > .post-seek::-moz-range-track,
+.app > .feed .post .info > .post-seek::-moz-range-progress,
+.post .info > .post-seek::-moz-range-progress {
+  background: #fff !important;
+}
