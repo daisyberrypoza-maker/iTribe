@@ -116,7 +116,7 @@ Operator review API:
 ## Creator monetization and database bootstrap
 
 - Copy `backend/.env.example` to `backend/.env` and set a strong random `JWT_SECRET`, the real MySQL username/password, and a Paystack **test** secret while developing.
-- `DB_USER` is the MySQL login name (for example `clipverse_app`), not `localhost`. `DB_HOST` is the host. `DB_PASS` is the MySQL password. Do not put a file URL in either password variable.
+- `DB_USER` is the MySQL login name (for example `itribe_app`), not `localhost`. `DB_HOST` is the host. `DB_PASS` is the MySQL password. Do not put a file URL in either password variable.
 - At startup the backend creates the configured database if missing, then Sequelize creates missing tables and indexes. The MySQL account must have permission to create the database. For production, use a dedicated least-privilege account and reviewed migrations rather than `sync()` schema changes.
 - Creator Studio is available at `/creator`. It shows held and available earnings, gift/post counts, payout history, creator activation and a basic creator-match invitation flow. Withdrawal requests are blocked until a verified payout profile/recipient exists; do not bypass this guard or treat a client-side payment success as proof of payment.
 - Paystack secret keys must exist only in `backend/.env`; never use `VITE_*` for a secret. If any real key was previously shared, rotate it in the provider dashboard. Use HTTPS, rate limiting, provider-side webhook verification, reconciliation and manual payout review before launch.
