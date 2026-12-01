@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Video from 'react-native-video';
 import { useAppStore } from '../store';
 import { logError, toast } from '../lib/toast';
@@ -10,6 +10,8 @@ export default function GlobalMusicPlayer() {
   const setMusic = useAppStore((state) => state.setMusic);
   const uri = music?.playbackUrls?.[music?.playbackIndex || 0];
   const failedUriRef = useRef(null);
+
+  useEffect(() => { failedUriRef.current = null; }, [uri]);
 
   if (!uri) return null;
 
