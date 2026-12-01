@@ -1,10 +1,4 @@
-/* The bottom tab bar has no background, border or shadow: the page shows through it. */
-.bottomnav {
-  background: transparent !important;
-  border-top: 0 !important;
-  box-shadow: none !important;
-}
-
+/* Bottom navigation styling is owned by BottomNav.css. */
 
 /* App-wide iTribe theme: light screens, dark Rimlight, and route-specific tab bar. */
 :root {
@@ -33,17 +27,3 @@ button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
 /* Rimlight / iTribe is a full black viewing surface. */
 .feed, .post, .slot { background: #000; }
 .reels-top, .live-top { background: linear-gradient(rgba(0,0,0,.62), transparent) !important; }
-.bottomnav-dark {
-  background: #000 !important;
-  border-top: 1px solid rgba(255,255,255,.12) !important;
-  color: #fff !important;
-}
-.bottomnav-dark a { color: #858585 !important; }
-.bottomnav-dark a.active { color: #fff !important; }
-.bottomnav-dark a.active svg { color: #fff !important; stroke: currentColor; }
-.bottomnav:not(.bottomnav-dark) {
-  background: #fff !important;
-  border-top: 1px solid #e5e7eb !important;
-}
-.bottomnav:not(.bottomnav-dark) a { color: #858585 !important; }
-.bottomnav:not(.bottomnav-dark) a.active { color: #111 !important; }
