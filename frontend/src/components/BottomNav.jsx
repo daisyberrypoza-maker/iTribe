@@ -32,7 +32,8 @@ export default function BottomNav() {
 
   // iTribe, Following and LIVE are one section and share the iTribe tab state.
   const itribeSection = ['/', '/following', '/live'].includes(pathname);
-  const className = 'bottomnav';
+  const darkTabbar = ['/', '/following', '/live'].includes(pathname);
+  const className = darkTabbar ? 'bottomnav bottomnav-dark' : 'bottomnav';
   return (
     <nav className={className} aria-label="Main navigation">
       <NavLink to="/search" replace aria-label="Search"><Icon name="search" /></NavLink>

@@ -4,3 +4,46 @@
   border-top: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* App-wide iTribe theme: light screens, dark Rimlight, and route-specific tab bar. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --line: #e5e7eb;
+  --text: #111111;
+  --muted: #777b84;
+  --brand-a: #fffc00;
+  --brand-b: #fffc00;
+  --brand: #fffc00;
+  --danger: #e53955;
+  color-scheme: light;
+}
+html, body, #root { background: #fff; color: #111; }
+.app { background: #fff; color: #111; }
+.page, .page:not(.feed), .st-page, .sc-stories, .sn-page, .dm-convo,
+.profile-page, .activity-page, .ig-create, .up-page { background: #fff; color: #111; }
+button:not(.ghost):not(.rail-btn):not(.tap):not(.viewer-head button) {
+  background-color: var(--snap-yellow);
+  color: #111;
+}
+button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
+
+/* Rimlight / iTribe is a full black viewing surface. */
+.feed, .post, .slot { background: #000; }
+.reels-top, .live-top { background: linear-gradient(rgba(0,0,0,.62), transparent) !important; }
+.bottomnav-dark {
+  background: #000 !important;
+  border-top: 1px solid rgba(255,255,255,.12) !important;
+  color: #fff !important;
+}
+.bottomnav-dark a { color: #858585 !important; }
+.bottomnav-dark a.active { color: #fff !important; }
+.bottomnav-dark a.active svg { color: #fff !important; stroke: currentColor; }
+.bottomnav:not(.bottomnav-dark) {
+  background: #fff !important;
+  border-top: 1px solid #e5e7eb !important;
+}
+.bottomnav:not(.bottomnav-dark) a { color: #858585 !important; }
+.bottomnav:not(.bottomnav-dark) a.active { color: #111 !important; }
