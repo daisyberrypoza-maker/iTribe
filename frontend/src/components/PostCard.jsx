@@ -477,9 +477,7 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
       : post.kind === 'text' ? <div className="post-text-face" style={{ background: backgroundCss(post.storyBackground) }}>{post.storyText ? <p>{post.storyText}</p> : post.musicTitle ? <div className="post-music-cover">{post.artworkUrl ? <img src={post.artworkUrl} alt="" /> : <Icon name="music" size={52} />}<strong>{post.musicTitle}</strong>{post.artistName && <span>{post.artistName}</span>}</div> : null}</div>
       : <img src={src} alt="" loading="lazy" />}
     {isVideoMedia && <button type="button" className="post-tap-layer" aria-label="Tap the middle to play or pause. Tap the left or right side to go back or forward 10 seconds." onClick={onMediaTap} />}
-    {isVideoMedia && <input type="range" className="post-seek" min="0" max="1000" step="1" value={Math.round(progress * 1000)} aria-label="Video progress" style={{ '--p': `${progress * 100}%` }}
-      onPointerDown={() => { seekingRef.current = true; }} onPointerUp={() => { seekingRef.current = false; }} onPointerCancel={() => { seekingRef.current = false; }}
-      onChange={(e) => { const v = videoRef.current; const ratio = Number(e.target.value) / 1000; setProgress(ratio); if (v && Number.isFinite(v.duration)) v.currentTime = ratio * v.duration; }} />}
+
     {flash && flash.kind !== 'pause' && <span key={flash.key} className="post-flash" style={{ color: flash.kind === 'heart' ? '#ff3040' : '#fff' }} aria-hidden="true"><Icon name={{ back: 'skip-back', forward: 'skip-forward', play: 'play', pause: 'pause', heart: 'heart' }[flash.kind]} size={34} /></span>}
     {isVideoMedia && paused && <div className="post-paused">
       <button type="button" className="post-paused-sound" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSound} aria-label={soundOn ? 'Mute video' : 'Turn sound on'}><Icon name={soundOn ? 'volume-2' : 'volume-x'} size={32} /></button>
@@ -522,6 +520,9 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
         {post.sponsorUrl && <AppLink className="sponsor-cta" href={post.sponsorUrl}>{post.sponsorCta || 'Shop Now'} <span aria-hidden="true">›</span></AppLink>}
       </>}
     </div>
+    {isVideoMedia && <input type="range" className="post-seek" min="0" max="1000" step="1" value={Math.round(progress * 1000)} aria-label="Video progress" style={{ '--p': `${progress * 100}%` }}
+      onPointerDown={() => { seekingRef.current = true; }} onPointerUp={() => { seekingRef.current = false; }} onPointerCancel={() => { seekingRef.current = false; }}
+      onChange={(e) => { const v = videoRef.current; const ratio = Number(e.target.value) / 1000; setProgress(ratio); if (v && Number.isFinite(v.duration)) v.currentTime = ratio * v.duration; }} />}
     {showMenu && <PostOptionsSheet
       username={username}
       isOwn={isOwnPost}
