@@ -11,7 +11,7 @@ import { goBack } from '../lib/goBack.js';
 function SlidersHeartsIcon() {
   const heart = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 8h10M3 16h10" />
       <path d={heart} transform="translate(13.2 3.2) scale(0.4)" fill="none" />
       <path d={heart} transform="translate(13.2 11.2) scale(0.4)" fill="none" />
@@ -70,10 +70,10 @@ export default function TopBar({ immersive, title }) {
     const avatars = friendAvatars.slice(0, 3);
     const placeholders = Math.max(0, 3 - avatars.length);
     return <header className={`topbar overlay tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
-      <button type="button" className="tribe-reels-plus" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={20} strokeWidth={2.2} /></button>
+      <button type="button" className="tribe-reels-plus" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={20} strokeWidth={2.8} /></button>
       <nav className="tribe-reels-tabs" aria-label="Feed sections">
         <NavLink to="/" end replace className={({ isActive }) => `tribe-reels-title${isActive ? ' active' : ''}`}>
-          <span>Tribe</span><Icon name="chevron-down" size={10} strokeWidth={2.6} />
+          <span>Tribe</span><Icon name="chevron-down" size={10} strokeWidth={3} />
         </NavLink>
         <NavLink to="/following" replace className={({ isActive }) => `tribe-reels-friends${isActive ? ' active' : ''}`}>
           <span>Friends</span>

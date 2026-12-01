@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   color: #fff;
-  background: linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,0)) !important;
+  background: #000 !important;
   border: 0 !important;
   box-shadow: none !important;
   z-index: 30;
@@ -28,6 +28,7 @@
   background: transparent !important;
   border: 0;
   color: #fff !important;
+  font-weight: 800;
 }
 .tribe-reels-plus { margin-left: -12px; }
 .tribe-reels-filter { margin-left: auto; margin-right: -4px; }
@@ -45,11 +46,9 @@
   text-decoration: none;
   line-height: 1;
 }
-.tribe-reels-title { gap: 6px; color: rgba(255,255,255,.56); font-size: 18.5px; font-weight: 600; }
-.tribe-reels-title.active { color: #fff; font-weight: 800; }
+.tribe-reels-title { gap: 6px; color: #fff; font-size: 18.5px; font-weight: 800; }
 .tribe-reels-title svg { margin-top: 2px; }
-.tribe-reels-friends { gap: 7px; margin-left: 17px; color: rgba(255,255,255,.56); font-size: 19px; font-weight: 600; }
-.tribe-reels-friends.active { color: #fff; font-weight: 800; }
+.tribe-reels-friends { gap: 7px; margin-left: 17px; color: #fff; font-size: 19px; font-weight: 800; }
 .tribe-avatar-stack { display: inline-flex; align-items: center; }
 .tribe-avatar-stack > * { width: 26px; height: 26px; margin-left: -13px; border: 1.5px solid #000; border-radius: 50%; box-sizing: border-box; }
 .tribe-avatar-stack > :first-child { margin-left: 0; }
