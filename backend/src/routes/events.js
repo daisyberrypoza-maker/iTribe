@@ -56,9 +56,9 @@ router.get('/concerts', async (req, res) => {
     classificationName: 'music',
     sort: 'date,asc',
     size: '100',
-    startDateTime: now.toISOString().replace(/\\.\\d{3}Z$/, 'Z'),
+    startDateTime: now.toISOString().slice(0, 19) + 'Z',
   });
-  if (period === 'new') params.set('endDateTime', weekAhead.toISOString().replace(/\\.\\d{3}Z$/, 'Z'));
+  if (period === 'new') params.set('endDateTime', weekAhead.toISOString().slice(0, 19) + 'Z');
   if (genre !== 'All genres') params.set('keyword', GENRES[genre]);
 
   try {
