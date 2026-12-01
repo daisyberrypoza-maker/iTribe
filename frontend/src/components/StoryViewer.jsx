@@ -21,6 +21,7 @@ import { logError } from '../toast.js';
 import { confirmDialog } from '../lib/confirm.js';
 import { formatRelativeTime } from '../lib/format.js';
 import { sealFor } from '../lib/e2ee.js';
+import { STORY_GRADES, gradeFor, loadStoryGrade, nextStoryGrade, saveStoryGrade } from '../lib/storyGrade.js';
 
 const PHOTO_MS = 5000;
 const SWIPE_PX = 60;
@@ -57,6 +58,7 @@ export default function StoryViewer({ groups, startIndex, startStory = 0, startS
   const holdRef = useRef({ timer: null, held: false });
   const suppressTapRef = useRef(false);
   const [muted, setMuted] = useState(false);
+  const [viewerGrade, setViewerGrade] = useState(() => loadStoryGrade());
   const [flash, setFlash] = useState(null);
   const [resharing, setResharing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -713,7 +715,22 @@ export default function StoryViewer({ groups, startIndex, startStory = 0, startS
         {current?.musicTitle && <div className="sv-music">{current.artworkUrl && <img className="sv-music-art" src={current.artworkUrl} alt="" />}<span>♪ {current.musicTitle}{current.artistName ? ` · ${current.artistName}` : ''}</span></div>}
       </div>}
 
-      <div className={`sv-stage sv-grade-${current?.filterPreset || 'discover'}`} onClick={onStageTap}>
+      <div className={`sv-stage sv-grade-${gradeFor(current, viewerGrade)}`} onClick={onStageTap}>
+        {current && (
+          <button
+            type="button"
+            className="sv-grade-btn"
+            aria-label={`Display look: ${STORY_GRADES.find((g) => g.key === gradeFor(current, viewerGrade))?.label || 'Discover'}. Tap to change`}
+            onClick={(event) => {
+              event.stopPropagation();
+              const next = nextStoryGrade(gradeFor(current, viewerGrade));
+              saveStoryGrade(next);
+              setViewerGrade(next);
+            }}
+          >
+            {STORY_GRADES.find((g) => g.key === gradeFor(current, viewerGrade))?.label || 'Discover'}
+          </button>
+        )}
         {loadError && !current ? (
           <div className="sv-load-error" role="alert" onClick={(event) => event.stopPropagation()}>
             <p>Couldn't load this story.</p>
