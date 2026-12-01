@@ -478,10 +478,10 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
       : <img src={src} alt="" loading="lazy" />}
     {isVideoMedia && <button type="button" className="post-tap-layer" aria-label="Tap the middle to play or pause. Tap the left or right side to go back or forward 10 seconds." onClick={onMediaTap} />}
 
-    {flash && flash.kind !== 'pause' && <span key={flash.key} className="post-flash" style={{ color: flash.kind === 'heart' ? '#ff3040' : '#fff' }} aria-hidden="true"><Icon name={{ back: 'skip-back', forward: 'skip-forward', play: 'play', pause: 'pause', heart: 'heart' }[flash.kind]} size={34} /></span>}
+    {flash && <span key={flash.key} className="post-flash" style={{ color: flash.kind === 'heart' ? '#ff3040' : '#fff' }} aria-hidden="true"><Icon name={{ back: 'skip-back', forward: 'skip-forward', play: 'play', pause: 'pause', heart: 'heart' }[flash.kind]} size={31} /></span>}
     {isVideoMedia && paused && <div className="post-paused">
       <button type="button" className="post-paused-sound" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSound} aria-label={soundOn ? 'Mute video' : 'Turn sound on'}><Icon name={soundOn ? 'volume-2' : 'volume-x'} size={32} /></button>
-      <span className="post-paused-play" aria-hidden="true"><Icon name="play" size={56} /></span>
+      <span className="post-paused-play" aria-hidden="true"><Icon name="play" size={53} /></span>
     </div>}
     <div className="shade" />
     {post.aiLabel && <div className="ai-content-label">AI-generated</div>}
