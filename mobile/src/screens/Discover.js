@@ -57,6 +57,8 @@ export default function Discover() {
 
   useEffect(() => {
     if (!term) { setSearch(null); return undefined; }
+    // Clear results immediately so the previous query cannot appear under the new search.
+    setSearch(null);
     let alive = true;
     const timer = setTimeout(() => {
       api(`/v1/search?q=${encodeURIComponent(term)}&type=${tagPage ? 'hashtags' : 'all'}`)
@@ -76,6 +78,8 @@ export default function Discover() {
   // Music library: newest tracks, or the ones matching the search
   useEffect(() => {
     if (tagPage) return undefined;
+    // Clear the previous query's tracks while the next search is loading.
+    setTracks([]);
     let alive = true;
     const timer = setTimeout(() => {
       api(`/v1/audio/search?q=${encodeURIComponent(term)}`)
