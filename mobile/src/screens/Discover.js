@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, Text, TextInput, FlatList, Pressable, StyleSheet, Image } from 'react-native';
+import { View, Text, TextInput, FlatList, Pressable, StyleSheet, Image, ActivityIndicator, RefreshControl } from 'react-native';
 import Video from 'react-native-video';
 import { Music } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -46,6 +46,8 @@ export default function Discover() {
   const [busy, setBusy] = useState({});
   const [playingId, setPlayingId] = useState(null);
   const [tracks, setTracks] = useState([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const feed = useAppStore((s) => s.feeds[KEY]);
   const explore = feed?.items || [];
   const term = query.trim();
@@ -136,6 +138,22 @@ export default function Discover() {
   );
 
   const openPost = (post) => navigation.navigate('ExploreWatch', { postId: post.id });
+
+  const loadMoreExplore = async () => {
+    if (term || tagPage || loadingMore || !useAppStore.getState().feeds[KEY]?.nextCursor) return;
+    setLoadingMore(true);
+    try { await loadPage(KEY, PATH, false); }
+    catch (e) { logError(e); }
+    finally { setLoadingMore(false); }
+  };
+
+  const refreshExplore = async () => {
+    if (term || tagPage || refreshing) return;
+    setRefreshing(true);
+    try { await loadPage(KEY, PATH, true); }
+    catch (e) { logError(e); }
+    finally { setRefreshing(false); }
+  };
 
   if (activeTab === 'accounts') {
     return (
@@ -229,6 +247,10 @@ export default function Discover() {
       keyExtractor={(p) => String(p.id)}
       ListHeaderComponent={header}
       ListEmptyComponent={<Text style={styles.empty}>{term ? 'No posts found.' : 'Nothing to explore yet.'}</Text>}
+      onEndReached={loadMoreExplore}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.muted} /> : null}
+      refreshControl={!term ? <RefreshControl refreshing={refreshing} onRefresh={refreshExplore} tintColor={colors.muted} /> : undefined}
       renderItem={({ item }) => (
         <Pressable style={styles.cell} onPress={() => openPost(item)}>
           <Image source={{ uri: mediaUrl(item.thumbUrl || item.mediaUrl) }} style={styles.fill} />
