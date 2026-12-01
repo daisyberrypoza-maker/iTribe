@@ -13,7 +13,7 @@ export default function PostOptionsSheet({ username, isOwn, canRemix, reporting,
       <section className="pos-sheet" role="dialog" aria-label="Rim options" onClick={(e) => e.stopPropagation()}>
         {step === 'menu' ? (
           <ul className="pos-list">
-            {canRemix && !isOwn && <li><button type="button" className="pos-item" onClick={onRemix}>Remix Rim</button></li>}
+            {canRemix && !isOwn && <li><button type="button" className="pos-item" onClick={onRemix}>Remix iTribe</button></li>}
             {!isOwn && <li><button type="button" className="pos-item danger" onClick={onBlock}>Block @{username}</button></li>}
             {!isOwn && <li><button type="button" className="pos-item danger" onClick={() => setStep('report')}>Report Rim</button></li>}
             {!isOwn && <li><button type="button" className="pos-item" onClick={onNotInterested}>Not Interested</button></li>}
