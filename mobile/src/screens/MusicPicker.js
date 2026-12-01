@@ -7,7 +7,7 @@ import { mediaUrl } from '../config';
 import { useAppStore } from '../store';
 import { logError, toast } from '../lib/toast';
 
-const TABS = [['featured', 'For You'], ['trending', 'Trending'], ['saved', 'Saved'], ['original', 'Original']];
+const TABS = [['featured', 'For You'], ['trending', 'Trending'], ['saved', 'Saved'], ['original', 'Original Audio']];
 const PAGE_SIZE = 30;
 
 // IDs can overlap between the local library and Audius; include the provider in identity checks.
@@ -53,7 +53,22 @@ export default function MusicPicker({ navigation, route }) {
 
   async function fetchPage(activeTab, search, offset, sourceHint) {
     const q = String(search || '').trim();
-    if (activeTab === 'saved') return { items: savedItems, nextOffset: 0, hasMore: false, source: 'saved' };
+    if (activeTab === 'saved') {
+      // Saved combines bookmarked sounds with this user's own created originals.
+      // The API applies the authenticated user's ownership scope to original=1.
+      const originals = await api(`/v1/audio/search?original=1&offset=0&limit=${PAGE_SIZE}`);
+      const combined = [...savedItems, ...(originals.items || [])];
+      const unique = [];
+      const seen = new Set();
+      combined.forEach((item) => {
+        const normalized = { ...item, source: item.source || 'local' };
+        const key = trackKey(normalized);
+        if (seen.has(key)) return;
+        seen.add(key);
+        unique.push(normalized);
+      });
+      return { items: unique, nextOffset: 0, hasMore: false, source: 'saved' };
+    }
     if (activeTab === 'trending') {
       if (q) {
         const result = await api(`/v1/audio/audius/search?q=${encodeURIComponent(q)}&offset=${offset}&limit=${PAGE_SIZE}`);
