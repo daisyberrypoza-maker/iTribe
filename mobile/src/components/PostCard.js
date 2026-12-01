@@ -585,6 +585,11 @@ export default function PostCard({ post, active, focused, navigation, height, sc
             onMention={(name) => navigation.navigate('Profile', { username: name })}
           />
         )}
+        {!!post.sourcePostId && (
+          <Pressable onPress={() => navigation.navigate('PostDetail', { postId: post.sourcePostId })} accessibilityRole="link" accessibilityLabel="Open the original post">
+            <Text style={styles.remixAttribution}>Remixed from <Text style={styles.remixLink}>original post</Text></Text>
+          </Pressable>
+        )}
         {post.isSponsored && (
           <>
             <View style={styles.sponsorCopy}>
@@ -656,6 +661,8 @@ const styles = StyleSheet.create({
   sponsorCta: { height: 46, borderRadius: 10, backgroundColor: SPONSOR_BLUE, alignItems: 'center', justifyContent: 'center' },
   sponsorCtaText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   aiLabel: { position: 'absolute', left: 14, top: 100, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, backgroundColor: 'rgba(20,20,20,0.68)' },
+  remixAttribution: { marginTop: 5, color: 'rgba(255,255,255,0.78)', fontSize: 11, lineHeight: 15 },
+  remixLink: { color: '#fff', fontWeight: '600', textDecorationLine: 'underline' },
   adLabel: { position: 'absolute', left: 16, bottom: 250, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, backgroundColor: 'rgba(20,20,20,0.68)' },
   labelText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   progressTrack: { position: 'absolute', left: 0, right: 0, bottom: 8, height: 3, backgroundColor: 'rgba(0,0,0,0.2)' },
