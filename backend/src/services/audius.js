@@ -10,7 +10,7 @@ const API_NODES = [...new Set([
   ...(process.env.AUDIUS_API_BASE ? [process.env.AUDIUS_API_BASE.replace(/\/$/, '')] : []),
   ...DEFAULT_NODES,
 ])];
-const APP_NAME = process.env.AUDIUS_APP_NAME || 'RimSocial';
+const APP_NAME = process.env.AUDIUS_APP_NAME || 'iTribe';
 const TIMEOUT_MS = 8000;
 
 function toTrack(raw) {
