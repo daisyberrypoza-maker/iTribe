@@ -71,3 +71,38 @@ nav.bottomnav.bn-tabs a.bn-post svg * {
   stroke: #fff !important;
   fill: none !important;
 }
+
+
+/* Hard override for Lucide Post icon: filter guarantees a white glyph even if inherited SVG/currentColor rules win. */
+nav.bottomnav.bn-tabs > a.bn-post {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+nav.bottomnav.bn-tabs > a.bn-post::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 50% auto auto 50% !important;
+  width: 42px !important;
+  height: 42px !important;
+  transform: translate(-50%, -50%) !important;
+  border-radius: 50% !important;
+  background: #000000 !important;
+  z-index: 0 !important;
+}
+nav.bottomnav.bn-tabs > a.bn-post > svg.icon-vector {
+  display: block !important;
+  position: relative !important;
+  z-index: 2 !important;
+  width: 34px !important;
+  height: 34px !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: none !important;
+  filter: brightness(0) invert(1) !important;
+  opacity: 1 !important;
+}
+nav.bottomnav.bn-tabs > a.bn-post > svg.icon-vector * {
+  stroke: #ffffff !important;
+  fill: none !important;
+}
