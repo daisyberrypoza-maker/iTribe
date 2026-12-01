@@ -122,6 +122,9 @@ export default function Discover() {
             </Pressable>
           )}
         </View>
+        <Pressable style={styles.concertShortcut} onPress={() => navigation.navigate('Concerts')} accessibilityRole="button" accessibilityLabel="Concerts and live music">
+          <Music size={22} color={colors.text} />
+        </Pressable>
       </View>
       {showTabs && (
         <View style={styles.tabs}>
@@ -244,6 +247,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 10, gap: 8 },
   back: { paddingRight: 4 },
   field: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#efefef', borderRadius: 12, paddingHorizontal: 12, height: 40 },
+  concertShortcut: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   input: { flex: 1, fontSize: 16, color: colors.text, padding: 0 },
   tabs: { flexDirection: 'row', gap: 0, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#efefef' },
   tab: { flex: 1, alignItems: 'center', borderWidth: 0, borderRadius: 0, paddingHorizontal: 10, height: 40, justifyContent: 'center' },
