@@ -35,10 +35,10 @@ export default function BottomNav() {
   const itribeSection = ['/', '/following', '/live'].includes(pathname);
   // Black bar on Home and Post; white bar on Chat, Stories and Search.
   const darkTabbar = itribeSection || pathname === '/upload';
-  const className = `bottomnav bn-tabs ${darkTabbar ? 'bn-dark' : 'bn-light'}`;
+  const className = `bottomnav bn-tabs ${darkTabbar ? 'bn-dark bottomnav-dark' : 'bn-light'}`;
   return (
     <nav className={className} aria-label="Main navigation">
-      <NavLink to="/" end replace aria-label="Home" className={itribeSection ? 'active' : undefined}><Icon name="home" /></NavLink>
+      <NavLink to="/" end replace aria-label="Home" className={itribeSection ? 'active' : undefined}><Icon name="home" className="bn-home-icon" /></NavLink>
       <NavLink to="/chat" replace aria-label={unread ? `Chat, ${unread} unread` : 'Chat'}>
         <Icon name="message-circle" />
         {unread > 0 && <span className="tab-badge">{unread > 99 ? '99+' : unread}</span>}
