@@ -167,7 +167,7 @@ export default function Feed({ tab }) {
         <span className="feed-upload-label">{pending.status || 'Uploading'} {pending.progress || 0}%</span>
       </span>}
       <div className="feed" ref={containerRef} onScroll={onScroll} onTouchStart={(e) => { touchStartY.current = e.touches[0].clientY; touchStartT.current = Date.now(); if (containerRef.current) containerRef.current.style.scrollSnapType = 'none'; }} onTouchEnd={(e) => { pullToRefresh(e); pageAfterSwipe(e); }}>
-        {refreshing && <div className="feed-refresh-indicator"> Refreshing</div>}
+        {refreshing && <div className="feed-refresh-indicator"> Refreshing</div>}\n        <div className="tribe-feed-title" aria-label="Tribe">Tribe</div>
         {shown.map((p, i) =>
           Math.abs(i - active) <= WINDOW
             ? <PostCard key={p.id} post={p} active={i === active} />
