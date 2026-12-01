@@ -76,7 +76,7 @@ function OptionsSheet({ username, isOwn, reporting, saved, onClose, onRemix, onS
         <View style={styles.menuSheet} onStartShouldSetResponder={() => true}>
           {step === 'menu' ? (
             <>
-              <MenuRow label="Remix Rim" onPress={onRemix} />
+              <MenuRow label="Remix iTribe" onPress={onRemix} />
               {!isOwn && <MenuRow danger label={`Block @${username}`} onPress={onBlock} />}
               {!isOwn && <MenuRow danger label="Report Rim" onPress={() => setStep('report')} />}
               {!isOwn && <MenuRow label="Not Interested" onPress={onNotInterested} />}
