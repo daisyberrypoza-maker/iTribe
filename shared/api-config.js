@@ -1,4 +1,4 @@
-// Shared production endpoints for the React.js website and React Native apps.
-// The website keeps Vite's same-origin proxy during local development.
-export const DEFAULT_API_BASE = 'https://clipverse-backend-production.up.railway.app';
-export const PUBLIC_APP_URL = 'https://rimsocial.com';
+// Shared production endpoints for the iTribe website and React Native apps.
+// Keep web and native clients on the same production API and canonical share origin.
+export const DEFAULT_API_BASE = 'https://itribe-app-production.up.railway.app';
+export const PUBLIC_APP_URL = 'https://itribe-app-production.up.railway.app';

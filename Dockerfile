@@ -1,4 +1,4 @@
-# Build from the repository root so both workspaces are available.
+# Build from the repository root so both workspaces and shared config are available.
 FROM node:20-bookworm-slim
 
 ENV NODE_ENV=production
@@ -13,6 +13,7 @@ RUN npm install --include=dev
 # Copy application source only after dependency installation for better layer caching.
 COPY backend ./backend
 COPY frontend ./frontend
+COPY shared ./shared
 
 # Vite is a build-time dependency and is included above.
 RUN npm run build
