@@ -16,13 +16,16 @@ export default function TopBar({ immersive, title }) {
     if (!me?.username) { setFriendAvatars([]); return undefined; }
     let alive = true;
     api(`/v1/users/${encodeURIComponent(me.username)}/following`)
-      .then((data) => { if (alive) setFriendAvatars((data.items || []).slice(0, 3)); })
+      .then((data) => {
+        if (!alive) return;
+        const people = Array.isArray(data) ? data : (data.items || data.users || data.following || []);
+        setFriendAvatars(people.slice(0, 3));
+      })
       .catch(() => { if (alive) setFriendAvatars([]); });
     return () => { alive = false; };
   }, [me?.username]);
   const nested = location.pathname.startsWith('/p/') || location.pathname.startsWith('/creator/live/') || location.pathname === '/creator' || location.pathname === '/upload' || location.pathname === '/friends' || (location.pathname.startsWith('/u/') && location.pathname !== '/u/me');
 
-  // iTribe header: hidden while the page is scrolling, shown again once scrolling stops.
   const reelsHeader = immersive && !nested && location.pathname !== '/live';
   const [scrolling, setScrolling] = useState(false);
   useEffect(() => {
@@ -41,7 +44,6 @@ export default function TopBar({ immersive, title }) {
     };
   }, [reelsHeader]);
 
-  // LIVE header, matched to the reference: menu, Follow / LIVE tabs, search.
   if (location.pathname === '/live') {
     return <header className="topbar overlay live-top">
       <span className="live-top-spacer" aria-hidden="true" />
@@ -54,7 +56,7 @@ export default function TopBar({ immersive, title }) {
 
   if (reelsHeader) {
     return <header className={`topbar overlay reels-top tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
-      <div className="tribe-reels-brand">Tribe</div>
+      <div className="tribe-reels-brand"><span>Tribe</span><Icon name="chevron-down" size={15} /></div>
       <nav className="reels-tabs tribe-reels-tabs" aria-label="Feed sections">
         <NavLink to="/following" replace className={({ isActive }) => isActive ? 'tribe-feed-tab active' : 'tribe-feed-tab'}>
           <span>Friends</span><span className="tribe-avatar-stack" aria-hidden="true">{friendAvatars.map((person) => <Avatar key={person.id || person.username} user={person} size={19} />)}</span>
