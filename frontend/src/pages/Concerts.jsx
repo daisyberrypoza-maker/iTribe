@@ -4,10 +4,10 @@ import Icon from '../components/Icon.jsx';
 import './Concerts.css';
 
 const GENRES = ['All genres','Afrobeats','Hip-Hop','R&B','Pop','Rock','Jazz','Gospel','Electronic','World Music'];
-const CITIES = ['Abuja','Lagos','Port Harcourt','Accra','Kano','Ibadan','Enugu','Jos','Benin City','Other'];
+const CITIES = ['Abuja','Lagos','Port Harcourt','Kano','Ibadan','Enugu','Jos','Benin City'];
 const FAVORITES_KEY = 'itribe.concertFavorites.v1';
 
-function readFavorites(){ try { return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); } catch { return []; } }
+function readFavorites(){ try { const value = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } }
 function dateLabel(value){ if(!value) return 'Date TBA'; const d=new Date(value); return Number.isNaN(d.getTime())?'Date TBA':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
 
 export default function Concerts(){
@@ -27,8 +27,8 @@ export default function Concerts(){
    .finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;};
  },[city,genre,period]);
- const visible=useMemo(()=>period==='saved'?events.filter(e=>favorites.includes(String(e.id))):events,[events,period,favorites]);
- function toggle(id){const key=String(id);setFavorites(f=>f.includes(key)?f.filter(x=>x!==key):[...f,key]);}
+ const visible=useMemo(()=>period==='saved'?favorites:events,[events,period,favorites]);
+ function toggle(event){const key=String(event.id);setFavorites(current=>current.some(item=>String(item.id)===key)?current.filter(item=>String(item.id)!==key):[...current,event]);}
  return <main className="concerts-page">
   <header className="concerts-header"><button onClick={()=>history.back()} aria-label="Back"><Icon name="arrow-left"/></button><div><h1>Concerts & Live Music</h1><p>Find your next live show</p></div></header>
   <section className="concerts-controls"><label>City<select value={city} onChange={e=>setCity(e.target.value)}>{CITIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Genre<select value={genre} onChange={e=>setGenre(e.target.value)}>{GENRES.map(g=><option key={g}>{g}</option>)}</select></label></section>
@@ -37,7 +37,7 @@ export default function Concerts(){
   {!loading&&!error&&visible.length===0&&<p className="concerts-state">No concerts found for these filters yet. Check back as new events are announced.</p>}
   <section className="concerts-list">{visible.map(e=><article className="concert-card" key={e.id}>
    {e.image&&<img src={e.image} alt="" loading="lazy"/>}<div className="concert-card-body"><div className="concert-meta">{dateLabel(e.date)}{e.status&&e.status!=='confirmed'?' · '+e.status:''}</div><h2>{e.name}</h2><p>{e.artist||e.name}</p><p>{e.venue||'Venue TBA'} · {e.city||city}</p>{e.genre&&<span className="concert-genre">{e.genre}</span>}
-   <div className="concert-actions"><button onClick={()=>toggle(e.id)}>{favorites.includes(String(e.id))?'Saved':'Save'}</button>{e.ticketUrl&&<a href={e.ticketUrl} target="_blank" rel="noreferrer">Tickets</a>}{e.sourceUrl&&<a href={e.sourceUrl} target="_blank" rel="noreferrer">Source</a>}<button onClick={()=>navigator.share?.({title:e.name,url:e.sourceUrl||e.ticketUrl||location.href}).catch(()=>{})}>Share</button></div>
+   <div className="concert-actions"><button onClick={()=>toggle(e)}>{favorites.some(item=>String(item.id)===String(e.id))?'Saved':'Save'}</button>{e.ticketUrl&&<a href={e.ticketUrl} target="_blank" rel="noreferrer">Tickets</a>}{e.sourceUrl&&<a href={e.sourceUrl} target="_blank" rel="noreferrer">Source</a>}<button onClick={()=>navigator.share?.({title:e.name,url:e.sourceUrl||e.ticketUrl||location.href}).catch(()=>{})}>Share</button></div>
    </div></article>)}</section>
   {updated&&<footer className="concerts-foot">Events supplied by external listings. Last refreshed {new Date(updated).toLocaleString()}.</footer>}
  </main>;
