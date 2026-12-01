@@ -95,3 +95,19 @@ button.ghost { background: #f3f4f6; color: #111; border-color: #e5e7eb; }
   top: 9px !important;
   right: calc(50% - 22px) !important;
 }
+
+
+.tribe-feed-title {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 48px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  text-align: center;
+  color: #fff;
+  font-size: 21px;
+  line-height: 30px;
+  font-weight: 600;
+  text-shadow: 0 1px 5px rgba(0,0,0,.55);
+  pointer-events: none;
+}
