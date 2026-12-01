@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-// Rimlight rating badge for grid and story tiles. Rated 4.0 and above; unrated posts (null) show nothing.
+// iTribe rating badge for grid and story tiles. Rated 4.0 and above; unrated posts (null) show nothing.
 // Same rule as the web app (frontend/src/components/RimlightBadge.jsx).
 export const RIMLIGHT_MIN_RATING = 4;
 
