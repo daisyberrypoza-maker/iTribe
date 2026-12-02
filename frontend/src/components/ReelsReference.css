@@ -160,3 +160,56 @@
 .tribe-avatar-stack .tribe-avatar-ph {
   background:#d3d3d3!important;
 }
+
+
+/* Friends header: show up to three real posting friends with clear spacing and no overlap. */
+.tribe-avatar-stack {
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+}
+.tribe-avatar-stack > * {
+  flex:0 0 26px!important;
+  width:26px!important;
+  height:26px!important;
+  margin:0!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+
+/* Keep the video seek indicator at the bottom, below the caption, as a very thin line. */
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek {
+  top:auto!important;
+  bottom:calc(var(--nav-height,56px) + env(safe-area-inset-bottom,0px) + 2px)!important;
+  height:16px!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-webkit-slider-runnable-track {
+  height:2px!important;
+  border-radius:999px!important;
+  background:linear-gradient(to right,#fff var(--p,0%),rgba(255,255,255,.42) var(--p,0%))!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-webkit-slider-thumb {
+  -webkit-appearance:none!important;
+  width:0!important;
+  height:0!important;
+  margin:0!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-moz-range-track {
+  height:2px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.42)!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-moz-range-progress {
+  height:2px!important;
+  background:#fff!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-moz-range-thumb {
+  width:0!important;
+  height:0!important;
+  border:0!important;
+}
