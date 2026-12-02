@@ -149,3 +149,14 @@
 .app > .feed > .post .post-paused-play svg,
 .app > .feed > .post .post-paused-sound svg { width: 19px !important; height: 19px !important; }
 .app > .feed > .post .post-playback-flash { z-index: 7 !important; }
+
+
+/* Friends header avatar stack: no black outline; neutral light-grey placeholders. */
+.tribe-avatar-stack > * {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.tribe-avatar-stack .tribe-avatar-ph {
+  background:#d3d3d3!important;
+}
