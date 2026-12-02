@@ -27,11 +27,19 @@ export default function TopBar({ immersive, title }) {
   useEffect(() => {
     if (!me?.username) { setFriendAvatars([]); return undefined; }
     let alive = true;
-    api(`/v1/users/${encodeURIComponent(me.username)}/following`)
+    api('/v1/feed/following?limit=30')
       .then((data) => {
         if (!alive) return;
-        const people = Array.isArray(data) ? data : (data.items || data.users || data.following || []);
-        setFriendAvatars(people.slice(0, 3));
+        const seen = new Set();
+        const posters = [];
+        for (const post of (data.items || [])) {
+          const person = post.author;
+          if (!person?.id || !person.avatarUrl || seen.has(String(person.id))) continue;
+          seen.add(String(person.id));
+          posters.push(person);
+          if (posters.length === 3) break;
+        }
+        setFriendAvatars(posters);
       })
       .catch(() => { if (alive) setFriendAvatars([]); });
     return () => { alive = false; };
@@ -68,7 +76,6 @@ export default function TopBar({ immersive, title }) {
 
   if (reelsHeader) {
     const avatars = friendAvatars.slice(0, 3);
-    const placeholders = Math.max(0, 3 - avatars.length);
     return <header className={`topbar overlay tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
       <button type="button" className="tribe-reels-plus" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={23} strokeWidth={2.8} color="#fff" /></button>
       <nav className="tribe-reels-tabs" aria-label="Feed sections">
@@ -79,7 +86,6 @@ export default function TopBar({ immersive, title }) {
           <span>Friends</span>
           <span className="tribe-avatar-stack" aria-hidden="true">
             {avatars.map((person) => <Avatar key={person.id || person.username} user={person} size={26} />)}
-            {Array.from({ length: placeholders }, (_, i) => <span key={`ph-${i}`} className="tribe-avatar-ph" />)}
           </span>
         </NavLink>
       </nav>
