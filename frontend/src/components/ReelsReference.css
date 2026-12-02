@@ -9,9 +9,13 @@
   background-image: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  height: calc(env(safe-area-inset-top, 0px) + 0px);
-  min-height: 0;
-  padding: env(safe-area-inset-top, 0px) 14px 0;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+  padding: env(safe-area-inset-top, 0px) 14px 0 !important;
   display: flex;
   align-items: center;
   color: #fff;
@@ -122,3 +126,26 @@
 .bottomnav.bottomnav-dark > a.active { color: #fff !important; }
 @media (max-width: 380px) {
 }
+
+
+/* Feed header overlays media without hiding it; reserve a real control row below the status bar. */
+.topbar.tribe-reels-top { align-items: center !important; }
+
+/* Video controls: play/pause feedback and sound control share a consistent icon scale. */
+.app > .feed > .post .post-paused { gap: 12px !important; }
+.app > .feed > .post .post-paused-play,
+.app > .feed > .post .post-paused-sound {
+  pointer-events: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #fff !important;
+}
+.app > .feed > .post .post-paused-play svg,
+.app > .feed > .post .post-paused-sound svg { width: 19px !important; height: 19px !important; }
+.app > .feed > .post .post-playback-flash { z-index: 7 !important; }
