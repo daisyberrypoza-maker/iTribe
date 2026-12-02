@@ -118,3 +118,65 @@ nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector line {
   fill:none!important;
   stroke:#fff!important;
 }
+
+
+/* iTribe tab bar: retain the dark surface and orange active accent. */
+nav.bottomnav.bn-tabs.bn-dark {
+  background:#000!important;
+  border-top:1px solid #262626!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.active,
+nav.bottomnav.bn-tabs.bn-dark>a.active>svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector {
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  fill:none!important;
+  opacity:1!important;
+  filter:none!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector circle,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector rect,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector line,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector polyline {
+  fill:none!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post::before {
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:42px!important;
+  height:42px!important;
+  transform:translate(-50%,-50%)!important;
+  border-radius:50%!important;
+  background:#ff7600!important;
+  z-index:0!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector {
+  position:relative!important;
+  z-index:1!important;
+  width:27px!important;
+  height:27px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector line {
+  fill:none!important;
+  stroke:#fff!important;
+}
