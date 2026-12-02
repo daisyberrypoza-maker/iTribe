@@ -8269,3 +8269,60 @@ html,body,#root{width:100%!important;height:100%!important;min-height:100%!impor
   bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
   gap: 8px !important;
 }
+
+
+/* Rimlight final layout fix: transparent navbar stays over visible media; caption owns its seek bar. */
+.app > .feed > .post > .info {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: calc(100% - 140px - env(safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  display: block !important;
+}
+.app > .feed > .post > .info > .post-seek {
+  position: relative !important;
+  display: block !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  height: 18px !important;
+  margin: 7px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  z-index: 24 !important;
+  background: transparent !important;
+  touch-action: pan-x !important;
+}
+.app > .feed > .post > .info > .post-seek::-webkit-slider-runnable-track {
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(to right, #fff var(--p,0%), rgba(255,255,255,.42) var(--p,0%)) !important;
+}
+.app > .feed > .post > .info > .post-seek::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  width: 9px !important;
+  height: 9px !important;
+  margin-top: -3px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+}
+.app > .feed > .post > .info > .post-seek::-moz-range-track {
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.42) !important;
+}
+.app > .feed > .post > .info > .post-seek::-moz-range-progress {
+  height: 3px !important;
+  background: #fff !important;
+}
+.app > .feed > .post > .info > .post-seek::-moz-range-thumb {
+  width: 9px !important;
+  height: 9px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+}
