@@ -8224,3 +8224,48 @@ html,body,#root{width:100%!important;height:100%!important;min-height:100%!impor
 .app > .feed > .post > .rail .snap-disc {
   margin-top: 0 !important;
 }
+
+
+/* Rimlight viewport correction: media stays inside the device frame; overlays stay above the fixed tab bar. */
+.app > .feed > .post > img,
+.app > .feed > .post > video,
+.app > .feed > .post > .post-carousel-wrap,
+.app > .feed > .post > .post-text-face {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+.app > .feed > .post .post-carousel-slide img,
+.app > .feed > .post .post-carousel-slide video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+.app > .feed > .post > .info {
+  left: 16px !important;
+  right: 88px !important;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  max-height: 34vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 0 4px !important;
+}
+.app > .feed > .post > .post-seek {
+  position: absolute !important;
+  left: 16px !important;
+  right: 88px !important;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  width: calc(100% - 104px) !important;
+  height: 3px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 20 !important;
+}
+.app > .feed > .post > .rail {
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 8px !important;
+}
