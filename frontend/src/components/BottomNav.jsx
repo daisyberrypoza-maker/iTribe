@@ -31,7 +31,7 @@ export default function BottomNav() {
 
   const itribeSection = ['/', '/following', '/live'].includes(pathname);
   return (
-    <nav className="bottomnav bn-tabs bn-dark" aria-label="Main navigation">
+    <nav className={`bottomnav bn-tabs ${['/', '/upload'].includes(pathname) ? 'bn-dark' : 'bn-light'}`} aria-label="Main navigation">
       <NavLink to="/" end replace aria-label="Home" className={itribeSection ? 'active' : undefined}><Icon name="home" className="bn-home-icon" /></NavLink>
       <NavLink to="/chat" replace aria-label={unread ? `Chat, ${unread} unread` : 'Chat'}>
         <Icon name="message-circle" />
