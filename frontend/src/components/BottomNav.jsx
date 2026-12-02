@@ -44,7 +44,7 @@ export default function BottomNav() {
         {unread > 0 && <span className="tab-badge">{unread > 99 ? '99+' : unread}</span>}
       </NavLink>
       <NavLink to="/upload" replace aria-label="Create post" className="bn-post"><Icon name="plus" size={34} strokeWidth={2.4} style={{ color: "#fff", stroke: "#fff", fill: "none" }} /></NavLink>
-      <NavLink to="/stories" replace aria-label="Stories"><Icon name="send" /></NavLink>
+      <NavLink to="/stories" replace aria-label="Stories"><Icon name="circle-play" /></NavLink>
       <NavLink to="/search" replace aria-label="Search"><Icon name="search" /></NavLink>
     </nav>
   );
