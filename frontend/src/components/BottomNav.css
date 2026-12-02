@@ -62,3 +62,59 @@ nav.bottomnav.bn-tabs > a.bn-post .icon-vector path {
   fill:none!important;
   opacity:1!important;
 }
+
+
+/* Final tab-bar icon contract: clean outline glyphs with visible contrast.
+   The create button uses an orange disc so a black background can never hide its plus. */
+nav.bottomnav.bn-tabs.bn-light {
+  background:#fff!important;
+  border-top:1px solid #e5e7eb!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a,
+nav.bottomnav.bn-tabs.bn-light>a.active {
+  color:#20242b!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.active:not(.bn-post) {
+  color:#ff7600!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector {
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  color:currentColor!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  opacity:1!important;
+  filter:none!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector circle,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector rect,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector line,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector polyline {
+  fill:none!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post::before {
+  width:42px!important;
+  height:42px!important;
+  background:#ff7600!important;
+  z-index:0!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector {
+  width:27px!important;
+  height:27px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+  fill:none!important;
+  z-index:1!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector line {
+  fill:none!important;
+  stroke:#fff!important;
+}
