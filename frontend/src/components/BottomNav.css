@@ -237,3 +237,48 @@ nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector path,
 nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector line {
   fill:none!important;stroke:currentColor!important;
 }
+
+
+/* Every tab icon, including the centre create icon, uses the same active/inactive color rule. */
+nav.bottomnav.bn-tabs.bn-dark > a:not(.active),
+nav.bottomnav.bn-tabs.bn-dark > a:not(.active) > svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light > a:not(.active),
+nav.bottomnav.bn-tabs.bn-light > a:not(.active) > svg.icon-vector {
+  color:#777b84!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark > a.active,
+nav.bottomnav.bn-tabs.bn-dark > a.active > svg.icon-vector,
+nav.bottomnav.bn-tabs.bn-light > a.active,
+nav.bottomnav.bn-tabs.bn-light > a.active > svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post::before {
+  content:none!important;
+  display:none!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post,
+nav.bottomnav.bn-tabs > a.bn-post > svg.icon-vector {
+  -webkit-text-fill:currentColor!important;
+  color:inherit!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark > a.bn-post:not(.active),
+nav.bottomnav.bn-tabs.bn-dark > a.bn-post:not(.active) > svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light > a.bn-post:not(.active),
+nav.bottomnav.bn-tabs.bn-light > a.bn-post:not(.active) > svg.icon-vector {
+  color:#777b84!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post.active,
+nav.bottomnav.bn-tabs > a.bn-post.active > svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
