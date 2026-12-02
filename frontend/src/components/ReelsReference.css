@@ -4,7 +4,7 @@
    sliders icon 317-339 dp. */
 .topbar.tribe-reels-top {
   box-sizing: border-box;
-  height: calc(env(safe-area-inset-top, 0px) + 56px);
+  height: calc(env(safe-area-inset-top, 0px) + 0px);
   min-height: 0;
   padding: env(safe-area-inset-top, 0px) 14px 0;
   display: flex;
