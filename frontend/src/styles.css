@@ -8437,3 +8437,78 @@ html,body,#root{width:100%!important;height:100%!important;min-height:100%!impor
   border-radius: 50% !important;
   background: #fff !important;
 }
+
+
+/* Priority: Tribes media must fill the complete area behind the overlaid header,
+   from the system-status-bar edge to the bottom edge. Never letterbox feed media. */
+.app:has(.tribe-reels-top) {
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+}
+.app:has(.tribe-reels-top) > .feed {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post {
+  position:relative!important;
+  width:100%!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > img,
+.app:has(.tribe-reels-top) > .feed > .post > video,
+.app:has(.tribe-reels-top) > .feed > .post > .post-carousel-wrap,
+.app:has(.tribe-reels-top) > .feed > .post > .post-text-face {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  border-radius:0!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post .post-carousel-slide,
+.app:has(.tribe-reels-top) > .feed > .post .post-carousel-slide img,
+.app:has(.tribe-reels-top) > .feed > .post .post-carousel-slide video {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+.app:has(.tribe-reels-top) > .topbar.tribe-reels-top {
+  position:absolute!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  z-index:80!important;
+  margin:0!important;
+}
