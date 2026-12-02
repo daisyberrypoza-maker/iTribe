@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import Avatar from '../components/Avatar.jsx';
 import Icon from '../components/Icon.jsx';
 import StoryAudioControls from '../components/StoryAudioControls.jsx';
+import { StoryBack, StoryPill, StoryToolbar } from '../components/StoryChrome.jsx';
+import '../components/StoryCreate.css';
 import { goBack } from '../lib/goBack.js';
 import { STORY_BACKGROUNDS, backgroundCss } from '../lib/storyBackgrounds.js';
 import { refreshMyThumb } from '../lib/myThumb.js';
@@ -19,7 +21,11 @@ export default function StoryComposer() {
   const { pathname } = location;
   const isPost = pathname.startsWith('/post/text');
   const [text, setText] = useState('');
-  const [bgKey, setBgKey] = useState(STORY_BACKGROUNDS[0].key);
+  // Story backgrounds start random (the post composer keeps its fixed first background)
+  const [bgKey, setBgKey] = useState(() => (isPost ? STORY_BACKGROUNDS[0].key : STORY_BACKGROUNDS[Math.floor(Math.random() * STORY_BACKGROUNDS.length)].key));
+  const [musicRequest, setMusicRequest] = useState(0);
+  const [toolsCollapsed, setToolsCollapsed] = useState(false);
+  const textRef = useRef(null);
   const [track, setTrack] = useState(() => location.state?.storyTrack || null);
   const [voice, setVoice] = useState(null);
   const [posting, setPosting] = useState(false);
@@ -72,6 +78,52 @@ export default function StoryComposer() {
   }
 
   const canShare = Boolean(text.trim() || voice || track) && !posting;
+
+  if (!isPost) {
+    // Screen 1 (reference): random background frame, music card, right-hand tools, "Your Story" pill.
+    const tools = [
+      { key: 'bg', label: 'Change background', glyph: 'gear', top: 25, onClick: cycleBackground },
+      { divider: true, top: 70 },
+      { key: 'text', label: 'Add text', text: 'Aa', top: 89, onClick: () => textRef.current?.focus() },
+      { key: 'sticker', label: 'Add music', glyph: 'sticker', top: 142, onClick: () => setMusicRequest((n) => n + 1) },
+      { key: 'chevron', label: toolsCollapsed ? 'Show tools' : 'Hide tools', glyph: 'chevron', top: 240, height: 14 },
+    ];
+    return (
+      <main className="st-screen">
+        <div className="st-frame" style={{ background: backgroundCss(bgKey) }}>
+          <StoryBack onClick={() => goBack(navigate, '/upload?story=1')} />
+          <StoryToolbar items={tools} collapsed={toolsCollapsed} onToggleCollapsed={() => setToolsCollapsed((v) => !v)} />
+          <div className="st-audio-host" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+            <div style={{ pointerEvents: 'auto' }}>
+              <StoryAudioControls compact track={track} onTrack={setTrack} voice={voice} onVoice={setVoice} disabled={posting} musicRequest={musicRequest} />
+            </div>
+          </div>
+          {track && <div className="st-music" aria-label={`Music: ${track.title || track.name || ''}`}>
+            {track.artwork ? <img className="st-music-art" src={track.artwork} alt="" /> : <div className="st-music-art" />}
+            <div className="st-music-strip">
+              <p className="st-music-title">{track.title || track.name}</p>
+              <p className="st-music-artist">{track.artist || track.artistName}</p>
+              <span className="st-wave" aria-hidden="true">{[6, 14, 18, 10, 16].map((h, i) => <i key={i} style={{ height: h }} />)}</span>
+            </div>
+          </div>}
+          <div className="st-text-area">
+            <textarea
+              ref={textRef}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              maxLength={200}
+              placeholder="Type a status"
+              aria-label="Story text"
+              disabled={posting}
+            />
+          </div>
+        </div>
+        <div className="st-pill-row">
+          <StoryPill user={me} onClick={share} disabled={!canShare} busy={posting} ariaLabel={posting ? 'Posting story' : 'Share to your stories'} />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="sc-page" style={{ background: backgroundCss(bgKey) }}>

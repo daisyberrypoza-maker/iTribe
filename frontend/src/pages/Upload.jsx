@@ -14,6 +14,8 @@ import StoryAudioControls from '../components/StoryAudioControls.jsx';
 import MusicPicker from '../components/MusicPicker.jsx';
 import CameraSettings, { readCameraPref } from '../components/CameraSettings.jsx';
 import Icon from '../components/Icon.jsx';
+import { StoryBack, StoryPill, StoryToolbar } from '../components/StoryChrome.jsx';
+import '../components/StoryCreate.css';
 import { mediaUrl } from '../lib/config.js';
 import { goBack } from '../lib/goBack.js';
 import './UploadCreate.css';
@@ -255,6 +257,8 @@ export default function Upload() {
   const [view, setView] = useState('settings');
   const [tab, setTab] = useState('Camera Roll');
   const [recents, setRecents] = useState([]);
+  const [storyTab, setStoryTab] = useState('All');
+  const [storyToolsCollapsed, setStoryToolsCollapsed] = useState(false);
   const [memories, setMemories] = useState([]);
   const [file, setFile] = useState(null);
   const [rawFile, setRawFile] = useState(null);
@@ -530,6 +534,48 @@ export default function Upload() {
 
   if (view === 'settings') return <CameraSettings onDone={() => setView('gallery')} onStory={() => { setView('gallery'); navigate('/upload?story=1'); }} onReel={() => { setView('gallery'); navigate('/upload?reel=1'); }} />;
 
+  if (view === 'gallery' && asStory) {
+    // Screen 3 (reference): "Add to Story" gallery. Black page, Recents + Select multiple row, All/Photos/Videos tabs, 3-column grid.
+    const onRecents = tab === 'Camera Roll';
+    const wantVideo = storyTab === 'Videos';
+    const wantPhoto = storyTab === 'Photos';
+    const shownStoryRecents = recents.filter((item) => {
+      const isVid = String(item.file.type).startsWith('video/');
+      return storyTab === 'All' || (wantVideo ? isVid : wantPhoto ? !isVid : true);
+    });
+    const tabIndex = ['All', 'Photos', 'Videos'].indexOf(storyTab);
+    return <main className="st-gallery">
+      <header className="st-gal-head">
+        <button type="button" className="st-gal-close" onClick={() => goBack(navigate, '/')} aria-label="Close"><Icon name="x" size={24} strokeWidth={2.4} /></button>
+        <h1>Add to Story</h1>
+      </header>
+      <div className="st-gal-row">
+        <button type="button" className="st-gal-source" onClick={() => setTab(onRecents ? 'Memories' : 'Camera Roll')} aria-label="Change album">
+          {onRecents ? 'Recents' : 'Memories'} <Icon name="chevron-down" size={14} strokeWidth={2.6} />
+        </button>
+        {onRecents && <button type="button" className={selectMode ? 'st-gal-select on' : 'st-gal-select'} onClick={() => { setSelectMode((on) => !on); setSelection([]); }} aria-pressed={selectMode}><i aria-hidden="true" />Select multiple</button>}
+      </div>
+      <div className="st-gal-tabs" role="tablist">
+        {['All', 'Photos', 'Videos'].map((name) => <button key={name} type="button" role="tab" aria-selected={storyTab === name} className={storyTab === name ? 'on' : ''} onClick={() => setStoryTab(name)}>{name}</button>)}
+        <span className="st-gal-under" aria-hidden="true" style={{ width: '33.333%', transform: `translateX(${Math.max(0, tabIndex) * 100}%)` }} />
+      </div>
+      <div className="st-gal-grid">
+        {onRecents ? <>
+          <button type="button" className="st-tile st-tile-camera" onClick={() => setView('camera')} aria-label="Open camera"><Icon name="camera" size={34} /></button>
+          {shownStoryRecents.map((item) => <button type="button" key={item.url} className="st-tile" onClick={() => onTileTap(item.file)} aria-label="Select this media">
+            {String(item.file.type).startsWith('video/') ? <GalleryVideo url={item.url} /> : <img src={item.url} alt="" />}
+            {selectMode && <span className={selection.includes(item.file) ? 'up-tile-num' : 'up-tile-ring'}>{selection.includes(item.file) ? selection.indexOf(item.file) + 1 : ''}</span>}
+          </button>)}
+        </> : memories.filter((item) => storyTab === 'All' || (wantVideo ? item.kind === 'video' : item.kind !== 'video')).map((item) => <button type="button" key={item.id} className="st-tile" onClick={() => navigate(`/p/${item.id}`)} aria-label="Open this post">
+          {item.kind === 'video' ? <video src={mediaUrl(item.mediaUrl)} muted playsInline preload="metadata" /> : <img src={mediaUrl(item.mediaUrl)} alt="" />}
+        </button>)}
+      </div>
+      {selectMode && selection.length > 0 && <button type="button" className="up-select-next" onClick={openSelection}>Next ({selection.length})</button>}
+      <input id="up-file" className="hidden" type="file" accept={ACCEPT} multiple onChange={(e) => { pickMany(Array.from(e.target.files || [])); e.target.value = ''; }} />
+      <input id="up-capture" className="hidden" type="file" accept="image/*,video/*" capture="environment" onChange={(e) => { chooseFile(e.target.files?.[0] || null); e.target.value = ''; }} />
+    </main>;
+  }
+
   if (view === 'gallery') {
     const onRecents = tab === 'Camera Roll';
     const shownRecents = recents.filter((item) => !asReel || String(item.file.type).startsWith('video/'));
@@ -688,7 +734,7 @@ export default function Upload() {
   }
   const cropFrame = CROP_RATIOS[cropRatio] ?? null;
 
-  return <main className="up-page up-editor">
+  return <main className={`up-page up-editor${asStory ? ' st-editor' : ''}`}>
     <div className="up-media">
       {textLayers.map((layer, i) => (
         <button key={i} type="button" className="up-text-layer" onClick={() => setTextEdit({ index: i, layer })} style={{ left: `${layer.x * 100}%`, top: `${layer.y * 100}%`, transform: layer.align === 'left' ? 'translate(0,-50%)' : layer.align === 'right' ? 'translate(-100%,-50%)' : 'translate(-50%,-50%)', color: layer.color, fontFamily: TEXT_FONTS[layer.font]?.family, fontWeight: TEXT_FONTS[layer.font]?.weight, textAlign: layer.align, background: layer.bg === 'box' ? 'rgba(0,0,0,.55)' : 'transparent', textShadow: layer.bg === 'box' ? 'none' : '0 2px 6px rgba(0,0,0,.5)' }} aria-label={`Edit text: ${layer.text}`}>{layer.text}</button>
@@ -703,6 +749,21 @@ export default function Upload() {
       </svg>}
       {cropFrame && <div className="up-crop-frame" style={{ aspectRatio: String(cropFrame), width: `min(100vw, ${100 * cropFrame}vh)` }} aria-hidden="true" />}
     </div>
+    {asStory && <div className="st-frame-overlay">
+      <StoryBack onClick={() => setView('gallery')} />
+      <StoryToolbar collapsed={storyToolsCollapsed} onToggleCollapsed={() => setStoryToolsCollapsed((v) => !v)} items={[
+        { key: 'crop', label: 'Crop', glyph: 'gear', top: 25, onClick: railAction('crop') },
+        { divider: true, top: 70 },
+        { key: 'text', label: 'Add text', text: 'Aa', top: 77, onClick: () => setTextEdit({ index: -1, layer: null }) },
+        { key: 'sticker', label: 'Stickers', glyph: 'sticker', top: 129, onClick: railAction('sticker') },
+        { key: 'draw', label: 'Draw', glyph: 'instagram', top: 149, onClick: railAction('draw') },
+        { key: 'music', label: 'Add music', glyph: 'music', top: 182, onClick: () => setMusicOpen((open) => !open) },
+        { key: 'loop', label: 'Loop', glyph: 'effects', top: 234, onClick: railAction('loop') },
+        ...(isVideo ? [{ key: 'sound', label: soundOn ? 'Mute' : 'Turn sound on', glyph: soundOn ? 'sound' : 'mute', top: 262, onClick: () => setSoundOn((on) => !on) }] : []),
+        { key: 'chevron', label: storyToolsCollapsed ? 'Show tools' : 'Hide tools', glyph: 'chevron', top: 284, height: 14 },
+      ]} />
+      {storyTrack && <button type="button" className="st-music-chip" onClick={() => setMusicOpen((open) => !open)} aria-label="Change music"><Icon name="music" size={14} /><span>{musicLabel}</span></button>}
+    </div>}
     <header className="up-editor-top">
       <button type="button" className="up-icon" onClick={() => setView('gallery')} aria-label="Back to gallery"><Icon name="x" size={28} /></button>
       <button type="button" className="up-music" onClick={() => setMusicOpen((open) => !open)} aria-expanded={musicOpen}>
@@ -746,6 +807,7 @@ export default function Upload() {
         {durLabel && <span>{durLabel}</span>}
       </div>
     </div>}
+    {asStory && <div className="st-pill-row st-editor-pill"><StoryPill user={me} onClick={() => publish(true)} disabled={trimming} busy={trimming} ariaLabel="Share to your story" /></div>}
     <footer className="up-bottom">
       <button type="button" className="up-round" onClick={saveToDevice} aria-label="Save to your phone"><DownloadGlyph /></button>
       <button type="button" className="up-next" onClick={() => (asStory ? publish(true) : setDetailsOpen(true))} disabled={trimming}>Next <Icon name="arrow-right" size={22} /></button>
