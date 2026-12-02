@@ -8326,3 +8326,63 @@ html,body,#root{width:100%!important;height:100%!important;min-height:100%!impor
   border-radius: 50% !important;
   background: #fff !important;
 }
+
+
+/* Final Rimlight viewport correction: the feed and each post occupy the device viewport;
+   the header and bottom navigation overlay the media instead of consuming feed height. */
+.app:has(.tribe-reels-top) > .feed {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+.app:has(.tribe-reels-top) > .feed > .post {
+  position: relative !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > img,
+.app:has(.tribe-reels-top) > .feed > .post > video,
+.app:has(.tribe-reels-top) > .feed > .post > .post-carousel-wrap,
+.app:has(.tribe-reels-top) > .feed > .post > .post-text-face {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .info {
+  left: 16px !important;
+  right: 88px !important;
+  bottom: calc(var(--nav-height, 56px) + env(safe-area-inset-bottom, 0px) + 8px) !important;
+  max-height: min(36vh, 300px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 0 2px !important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .info > .post-seek {
+  position: relative !important;
+  display: block !important;
+  inset: auto !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  height: 18px !important;
+  margin: 7px 0 0 !important;
+  padding: 0 !important;
+  z-index: 45 !important;
+  touch-action: pan-x !important;
+}
