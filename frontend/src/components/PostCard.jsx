@@ -520,10 +520,11 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
         {post.sponsorUrl && <AppLink className="sponsor-cta" href={post.sponsorUrl}>{post.sponsorCta || 'Shop Now'} <span aria-hidden="true">›</span></AppLink>}
       </>}
 
-      {isVideoMedia && <input type="range" className="post-seek" min="0" max="1000" step="1" value={Math.round(progress * 1000)} aria-label="Video progress" style={{ '--p': `${progress * 100}%` }}
-        onPointerDown={() => { seekingRef.current = true; }} onPointerUp={() => { seekingRef.current = false; }} onPointerCancel={() => { seekingRef.current = false; }}
-        onChange={(e) => { const v = videoRef.current; const ratio = Number(e.target.value) / 1000; setProgress(ratio); if (v && Number.isFinite(v.duration)) v.currentTime = ratio * v.duration; }} />}
+
     </div>
+    {isVideoMedia && <input type="range" className="post-seek" min="0" max="1000" step="1" value={Math.round(progress * 1000)} aria-label="Video progress" style={{ '--p': `${progress * 100}%` }}
+      onPointerDown={() => { seekingRef.current = true; }} onPointerUp={() => { seekingRef.current = false; }} onPointerCancel={() => { seekingRef.current = false; }}
+      onChange={(e) => { const v = videoRef.current; const ratio = Number(e.target.value) / 1000; setProgress(ratio); if (v && Number.isFinite(v.duration)) v.currentTime = ratio * v.duration; }} />}
     {showMenu && <PostOptionsSheet
       username={username}
       isOwn={isOwnPost}
