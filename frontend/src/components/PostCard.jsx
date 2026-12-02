@@ -306,8 +306,8 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
     lastTapRef.current = { t: now, side };
     clearTimeout(tapTimerRef.current);
     tapTimerRef.current = setTimeout(() => {
-      if (video.paused) playVideo(video);
-      else video.pause();
+      if (video.paused) { playVideo(video); flashIcon('play'); }
+      else { video.pause(); flashIcon('pause'); }
     }, 260);
   }
 
@@ -478,9 +478,10 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
       : <img src={src} alt="" loading="lazy" />}
     {isVideoMedia && <button type="button" className="post-tap-layer" aria-label="Tap the middle to play or pause. Tap the left or right side to go back or forward 10 seconds." onClick={onMediaTap} />}
 
-    {flash && !['play', 'pause'].includes(flash.kind) && <span key={flash.key} className="post-flash" style={{ color: flash.kind === 'heart' ? '#ff3040' : '#fff' }} aria-hidden="true"><Icon name={{ back: 'skip-back', forward: 'skip-forward', heart: 'heart' }[flash.kind]} size={31} /></span>}
+    {flash && <span key={flash.key} className={`post-flash${['play', 'pause'].includes(flash.kind) ? ' post-playback-flash' : ''}`} style={{ color: flash.kind === 'heart' ? '#ff3040' : '#fff' }} aria-hidden="true"><Icon name={{ back: 'skip-back', forward: 'skip-forward', heart: 'heart', play: 'play', pause: 'pause' }[flash.kind]} size={['play', 'pause'].includes(flash.kind) ? 19 : 31} /></span>}
     {isVideoMedia && paused && <div className="post-paused">
-      <button type="button" className="post-paused-sound" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSound} aria-label={soundOn ? 'Mute video' : 'Turn sound on'}><Icon name={soundOn ? 'volume-2' : 'volume-x'} size={16} /></button>
+      <button type="button" className="post-paused-play" onPointerDown={(e) => e.stopPropagation()} onClick={() => { const video = videoRef.current; if (video) playVideo(video); }} aria-label="Play video"><Icon name="play" size={19} /></button>
+      <button type="button" className="post-paused-sound" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSound} aria-label={soundOn ? 'Mute video' : 'Turn sound on'}><Icon name={soundOn ? 'volume-2' : 'volume-x'} size={19} /></button>
     </div>}
     <div className="shade" />
     {post.aiLabel && <div className="ai-content-label">AI-generated</div>}
@@ -519,10 +520,10 @@ export default function PostCard({ post, active, advanceOnEnd = false, onEnded }
         {post.sponsorUrl && <AppLink className="sponsor-cta" href={post.sponsorUrl}>{post.sponsorCta || 'Shop Now'} <span aria-hidden="true">›</span></AppLink>}
       </>}
 
+      {isVideoMedia && <input type="range" className="post-seek" min="0" max="1000" step="1" value={Math.round(progress * 1000)} aria-label="Video progress" style={{ '--p': `${progress * 100}%` }}
+        onPointerDown={() => { seekingRef.current = true; }} onPointerUp={() => { seekingRef.current = false; }} onPointerCancel={() => { seekingRef.current = false; }}
+        onChange={(e) => { const v = videoRef.current; const ratio = Number(e.target.value) / 1000; setProgress(ratio); if (v && Number.isFinite(v.duration)) v.currentTime = ratio * v.duration; }} />}
     </div>
-    {isVideoMedia && <input type="range" className="post-seek" min="0" max="1000" step="1" value={Math.round(progress * 1000)} aria-label="Video progress" style={{ '--p': `${progress * 100}%` }}
-      onPointerDown={() => { seekingRef.current = true; }} onPointerUp={() => { seekingRef.current = false; }} onPointerCancel={() => { seekingRef.current = false; }}
-      onChange={(e) => { const v = videoRef.current; const ratio = Number(e.target.value) / 1000; setProgress(ratio); if (v && Number.isFinite(v.duration)) v.currentTime = ratio * v.duration; }} />}
     {showMenu && <PostOptionsSheet
       username={username}
       isOwn={isOwnPost}
