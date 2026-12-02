@@ -4,6 +4,11 @@
    sliders icon 317-339 dp. */
 .topbar.tribe-reels-top {
   box-sizing: border-box;
+  /* Keep the feed header fully see-through over the media. */
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   height: calc(env(safe-area-inset-top, 0px) + 0px);
   min-height: 0;
   padding: env(safe-area-inset-top, 0px) 14px 0;
@@ -31,7 +36,14 @@
   color: #fff !important;
   font-weight: 800;
 }
-.tribe-reels-plus { margin-left: -12px; color:#fff}
+.tribe-reels-plus { margin-left: -12px; color: #fff !important; }
+.tribe-reels-plus svg,
+.tribe-reels-plus svg * {
+  color: #fff !important;
+  stroke: #fff !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
 .tribe-reels-filter { margin-left: auto; margin-right: -4px; }
 .tribe-reels-tabs {
   display: flex;
