@@ -180,3 +180,60 @@ nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector line {
   fill:none!important;
   stroke:#fff!important;
 }
+
+
+/* Route-scoped tab bar: dark only on Tribes/Home and Create Post. */
+nav.bottomnav.bn-tabs.bn-light {
+  background:#fff!important;
+  border-top:1px solid #e5e7eb!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector {
+  color:#777b84!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.active,
+nav.bottomnav.bn-tabs.bn-light>a.active>svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs.bn-dark {
+  background:#000!important;
+  border-top:1px solid #262626!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.active,
+nav.bottomnav.bn-tabs.bn-dark>a.active>svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs>a>svg.icon-vector {
+  display:block!important;width:26px!important;height:26px!important;
+  fill:none!important;opacity:1!important;filter:none!important;
+}
+nav.bottomnav.bn-tabs>a>svg.icon-vector path,
+nav.bottomnav.bn-tabs>a>svg.icon-vector circle,
+nav.bottomnav.bn-tabs>a>svg.icon-vector rect,
+nav.bottomnav.bn-tabs>a>svg.icon-vector line,
+nav.bottomnav.bn-tabs>a>svg.icon-vector polyline {
+  fill:none!important;stroke:currentColor!important;
+}
+/* Create follows the same inactive/active icon colors; no permanent orange disc. */
+nav.bottomnav.bn-tabs>a.bn-post,
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post,
+nav.bottomnav.bn-tabs.bn-light>a.bn-post {
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;
+}
+nav.bottomnav.bn-tabs>a.bn-post::before {content:none!important;display:none!important;}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector {
+  color:currentColor!important;stroke:currentColor!important;
+  width:27px!important;height:27px!important;
+}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector line {
+  fill:none!important;stroke:currentColor!important;
+}
