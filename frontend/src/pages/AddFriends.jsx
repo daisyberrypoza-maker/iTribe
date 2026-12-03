@@ -6,12 +6,17 @@ import Icon from '../components/Icon.jsx';
 import InviteSheet from '../components/InviteSheet.jsx';
 import { useAppStore } from '../store.js';
 import { toast, logError } from '../toast.js';
+import { openAppShare } from '../lib/appShare.js';
 import './AddFriends.css';
 
 const GOAL = 20;
 
 function InstaGlyph() {
   return <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".8" fill="#fff" /></svg>;
+}
+
+function TikTokGlyph() {
+  return <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.6 2.5h-3.1v13.1a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.7a6 6 0 1 0 5.1 5.9V8.9a7.3 7.3 0 0 0 4.2 1.3V7.1a4.2 4.2 0 0 1-4.2-4.6z" /></svg>;
 }
 
 function GhostGlyph() {
@@ -61,6 +66,16 @@ export default function AddFriends() {
     }
   }
 
+  // Opens the chosen app's share screen with the invite link; falls back to the invite sheet.
+  async function shareTo(key) {
+    if (!me?.username) { setInviteOpen(true); return; }
+    const link = `${window.location.origin}/invite/${encodeURIComponent(me.username)}`;
+    await openAppShare(key, link, {
+      onFallback: () => setInviteOpen(true),
+      onCopied: (label) => toast(`Invite link copied. Paste it in ${label}.`),
+    });
+  }
+
   const shown = query.trim() ? results : suggested;
 
   return (
@@ -78,11 +93,17 @@ export default function AddFriends() {
       <section className="af-section">
         <h2>Find friends from other apps</h2>
         <div className="af-apps">
-          <button type="button" className="af-app" onClick={() => setInviteOpen(true)} aria-label="Invite from Instagram">
+          <button type="button" className="af-app" onClick={() => shareTo('instagram')} aria-label="Invite from Instagram">
             <span className="af-app-icon af-insta"><InstaGlyph /></span><span>Insta</span>
           </button>
-          <button type="button" className="af-app" onClick={() => setInviteOpen(true)} aria-label="Invite from Snapchat">
+          <button type="button" className="af-app" onClick={() => shareTo('snapchat')} aria-label="Invite from Snapchat">
             <span className="af-app-icon af-snap"><GhostGlyph /></span><span>Snap</span>
+          </button>
+          <button type="button" className="af-app" onClick={() => shareTo('facebook')} aria-label="Invite from Facebook">
+            <span className="af-app-icon af-fb"><span className="af-fb-f">f</span></span><span>Facebook</span>
+          </button>
+          <button type="button" className="af-app" onClick={() => shareTo('tiktok')} aria-label="Invite from TikTok">
+            <span className="af-app-icon af-tt"><TikTokGlyph /></span><span>TikTok</span>
           </button>
           <button type="button" className="af-app" onClick={() => setInviteOpen(true)} aria-label="Invite on WhatsApp">
             <span className="af-app-icon af-wa"><Icon name="message-circle" size={26} /></span><span>WhatsApp</span>
