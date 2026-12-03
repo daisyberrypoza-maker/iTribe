@@ -32,16 +32,22 @@ export default function GlobalMusicPlayer() {
 
   return (
     <Video
+      key={uri}
       source={{ uri }}
       audioOnly
       paused={!music.playing}
       playInBackground
       playWhenInactive
       ignoreSilentSwitch="ignore"
+      muted={false}
+      volume={1}
+      rate={1}
       onError={(error) => tryNext(error, uri)}
       onEnd={() => setMusic({ playing: false })}
       onAudioFocusChanged={({ hasAudioFocus }) => {
-        if (!hasAudioFocus) setMusic({ playing: false });
+        // Some platforms emit this event without a boolean focus field; only pause
+        // when the OS explicitly reports that audio focus was lost.
+        if (hasAudioFocus === false) setMusic({ playing: false });
       }}
       style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
     />
