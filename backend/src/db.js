@@ -526,7 +526,65 @@ const PushSubscription = sequelize.define('PushSubscription', {
   auth: { type: DataTypes.STRING(255), allowNull: false },
 }, { tableName: 'push_subscriptions', indexes: [{ fields: ['userId'] }] });
 
+
+
+// Episodic creator series. These tables are additive and do not alter posts, wallets or earnings.
+const CreatorSeries = sequelize.define('CreatorSeries', {
+  id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+  ownerId: { type: DataTypes.UUID, allowNull: false },
+  title: { type: DataTypes.STRING(140), allowNull: false },
+  synopsis: { type: DataTypes.TEXT, allowNull: false, defaultValue: '' },
+  coverUrl: { type: DataTypes.STRING(512), allowNull: true },
+  genre: { type: DataTypes.STRING(60), allowNull: true },
+  visibility: { type: DataTypes.ENUM('public', 'unlisted', 'private'), allowNull: false, defaultValue: 'public' },
+  status: { type: DataTypes.ENUM('draft', 'published', 'archived'), allowNull: false, defaultValue: 'draft' },
+}, { tableName: 'creator_series', indexes: [{ fields: ['ownerId', 'status'] }, { fields: ['visibility', 'status', 'createdAt'] }] });
+
+const CreatorSeriesSeason = sequelize.define('CreatorSeriesSeason', {
+  id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+  seriesId: { type: DataTypes.UUID, allowNull: false },
+  seasonNumber: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+  title: { type: DataTypes.STRING(120), allowNull: false, defaultValue: '' },
+  status: { type: DataTypes.ENUM('draft', 'published'), allowNull: false, defaultValue: 'draft' },
+}, { tableName: 'creator_series_seasons', indexes: [{ unique: true, fields: ['seriesId', 'seasonNumber'] }] });
+
+const CreatorSeriesEpisode = sequelize.define('CreatorSeriesEpisode', {
+  id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+  seasonId: { type: DataTypes.UUID, allowNull: false },
+  postId: { type: DataTypes.UUID, allowNull: false, unique: true },
+  episodeNumber: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+  title: { type: DataTypes.STRING(140), allowNull: false },
+  synopsis: { type: DataTypes.TEXT, allowNull: false, defaultValue: '' },
+  thumbnailUrl: { type: DataTypes.STRING(512), allowNull: true },
+  runtimeSeconds: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
+  displayOrder: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 1 },
+  releaseAt: { type: DataTypes.DATE, allowNull: true },
+  status: { type: DataTypes.ENUM('draft', 'scheduled', 'published', 'removed'), allowNull: false, defaultValue: 'draft' },
+}, { tableName: 'creator_series_episodes', indexes: [{ unique: true, fields: ['seasonId', 'episodeNumber'] }, { unique: true, fields: ['seasonId', 'displayOrder'] }, { fields: ['status', 'releaseAt'] }] });
+
+const SeriesFollow = sequelize.define('SeriesFollow', {
+  seriesId: { type: DataTypes.UUID, primaryKey: true },
+  userId: { type: DataTypes.UUID, primaryKey: true },
+}, { tableName: 'series_follows', indexes: [{ fields: ['userId', 'createdAt'] }] });
+
+const EpisodeWatchProgress = sequelize.define('EpisodeWatchProgress', {
+  userId: { type: DataTypes.UUID, primaryKey: true },
+  postId: { type: DataTypes.UUID, primaryKey: true },
+  positionSeconds: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+  durationSeconds: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+  completed: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  lastWatchedAt: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
+}, { tableName: 'episode_watch_progress', indexes: [{ fields: ['userId', 'lastWatchedAt'] }] });
+
+CreatorSeries.hasMany(CreatorSeriesSeason, { as: 'seasons', foreignKey: 'seriesId' });
+CreatorSeriesSeason.belongsTo(CreatorSeries, { as: 'series', foreignKey: 'seriesId' });
+CreatorSeriesSeason.hasMany(CreatorSeriesEpisode, { as: 'episodes', foreignKey: 'seasonId' });
+CreatorSeriesEpisode.belongsTo(CreatorSeriesSeason, { as: 'season', foreignKey: 'seasonId' });
+CreatorSeriesEpisode.belongsTo(Post, { as: 'post', foreignKey: 'postId' });
+CreatorSeries.belongsTo(User, { as: 'creator', foreignKey: 'ownerId' });
+
 module.exports = {
+  CreatorSeries, CreatorSeriesSeason, CreatorSeriesEpisode, SeriesFollow, EpisodeWatchProgress,
   Order,
   AudioTrack,
   DirectMessage, PushSubscription, GroupConversation, GroupMember, GroupMessage, GroupMessageView, ChatPreference, SavedPost, ProfileView, QuickAddDismissal,
