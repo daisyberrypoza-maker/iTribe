@@ -64,9 +64,17 @@ app.get('/ready', async (req, res) => {
     const userKeyColumns = await sequelize.getQueryInterface().describeTable('user_keys');
     const requiredPostColumns = [
       'id', 'authorId', 'kind', 'mediaUrl', 'status', 'isStory', 'expiresAt',
-      'storyText', 'storyBackground', 'voiceUrl', 'musicUrl', 'musicTitle', 'rating',
+      'storyText', 'storyBackground', 'voiceUrl', 'musicUrl', 'musicTitle', 'rating', 'seriesId', 'episodeNumber',
     ];
     const missing = requiredPostColumns.filter((column) => !postColumns[column]);
+    const tables = await sequelize.getQueryInterface().showAllTables();
+    if (!tables.includes('series')) missing.push('series table');
+    else {
+      const seriesColumns = await sequelize.getQueryInterface().describeTable('series');
+      for (const column of ['id', 'creatorId', 'title', 'status', 'createdAt', 'updatedAt']) {
+        if (!seriesColumns[column]) missing.push('series.' + column);
+      }
+    }
     for (const column of ['userId', 'publicKey', 'updatedAt']) {
       if (!userKeyColumns[column]) missing.push(`user_keys.${column}`);
     }
@@ -120,6 +128,7 @@ app.use('/v1/creator', require('./routes/creator'));
 app.use('/v1/business', require('./routes/business'));
 app.use('/v1/live', require('./routes/live'));
 app.use('/v1/broadcasts', require('./routes/broadcasts'));
+app.use('/v1/series', require('./routes/series'));
 app.use('/v1/admin', require('./routes/admin'));
 
 app.use('/v1', (req, res) => res.status(404).json({ error: 'Not found' }));
