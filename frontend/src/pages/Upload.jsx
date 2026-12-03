@@ -1,3 +1,4 @@
+import { STORY_AUDIENCE_LABEL, nextStoryAudience } from '../lib/storyAudience.js';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { trimVideo, POST_MAX_SECONDS, STORY_MAX_SECONDS } from '../lib/videoTrim.js';
@@ -243,8 +244,6 @@ function CameraView({ onCapture, onGallery }) {
 }
 
 // Gallery (choose), then editor (preview, tools, Post or My Story)
-const STORY_AUDIENCE_LABEL = { public: 'Everyone', friends: 'Friends', close_friends: 'Close friends' };
-
 // Emoji stickers placed as text layers (no background), baked into photos on publish.
 const STICKERS = ['😀', '😂', '😍', '🔥', '💯', '👍', '🎉', '❤️', '😎', '🙌', '✨', '🌟'];
 
@@ -757,7 +756,7 @@ export default function Upload() {
     </div>
     {asStory && <div className="st-frame-overlay">
       <StoryBack onClick={() => setView('gallery')} />
-      <button type="button" className={`st-audience-chip${storyAudience === 'close_friends' ? ' is-close' : ''}`} onClick={() => setStoryAudience((a) => (a === 'public' ? 'friends' : a === 'friends' ? 'close_friends' : 'public'))} aria-label={`Story audience: ${STORY_AUDIENCE_LABEL[storyAudience]}. Tap to change`}>{STORY_AUDIENCE_LABEL[storyAudience]}</button>
+      <button type="button" className={`st-audience-chip${storyAudience === 'close_friends' ? ' is-close' : ''}`} onClick={() => setStoryAudience(nextStoryAudience)} aria-label={`Story audience: ${STORY_AUDIENCE_LABEL[storyAudience]}. Tap to change`}>{STORY_AUDIENCE_LABEL[storyAudience]}</button>
       <StoryToolbar collapsed={storyToolsCollapsed} onToggleCollapsed={() => setStoryToolsCollapsed((v) => !v)} items={[
         { key: 'crop', label: 'Crop', glyph: 'gear', top: 25, onClick: railAction('crop') },
         { divider: true, top: 70 },

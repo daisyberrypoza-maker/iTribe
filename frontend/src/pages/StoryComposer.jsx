@@ -12,6 +12,7 @@ import { refreshMyThumb } from '../lib/myThumb.js';
 import { useAppStore } from '../store.js';
 import { toast, logError } from '../toast.js';
 import { appendStoryMusic } from '../lib/storyMusic.js';
+import { STORY_AUDIENCE_LABEL, nextStoryAudience } from '../lib/storyAudience.js';
 import './StoryComposer.css';
 
 // Text story: type on a background, add a music track and/or a voice note, then share.
@@ -24,6 +25,8 @@ export default function StoryComposer() {
   // Story backgrounds start random (the post composer keeps its fixed first background)
   const [bgKey, setBgKey] = useState(() => (isPost ? STORY_BACKGROUNDS[0].key : STORY_BACKGROUNDS[Math.floor(Math.random() * STORY_BACKGROUNDS.length)].key));
   const [musicRequest, setMusicRequest] = useState(0);
+  // Story audience: everyone, friends or close friends only
+  const [audience, setAudience] = useState('public');
   const [toolsCollapsed, setToolsCollapsed] = useState(false);
   const textRef = useRef(null);
   const [track, setTrack] = useState(() => location.state?.storyTrack || null);
@@ -63,6 +66,7 @@ export default function StoryComposer() {
       const form = new FormData();
       form.append('text', text.trim());
       form.append('background', bgKey);
+      if (audience !== 'public') form.append('audience', audience);
       appendStoryMusic(form, track);
       if (voice) form.append('voice', voice.file);
       await api('/v1/stories/composed', { method: 'POST', body: form });
@@ -92,6 +96,7 @@ export default function StoryComposer() {
       <main className="st-screen">
         <div className="st-frame" style={{ background: backgroundCss(bgKey) }}>
           <StoryBack onClick={() => goBack(navigate, '/upload?story=1')} />
+          <button type="button" className={`st-audience-chip${audience === 'close_friends' ? ' is-close' : ''}`} onClick={() => setAudience(nextStoryAudience)} aria-label={`Story audience: ${STORY_AUDIENCE_LABEL[audience]}. Tap to change`}>{STORY_AUDIENCE_LABEL[audience]}</button>
           <StoryToolbar items={tools} collapsed={toolsCollapsed} onToggleCollapsed={() => setToolsCollapsed((v) => !v)} />
           <div className="st-audio-host" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
             <div style={{ pointerEvents: 'auto' }}>

@@ -122,8 +122,10 @@
 .st-editor .st-editor-pill { position: absolute; left: 12px; right: 12px; top: 706px; margin: 0; z-index: 6; }
 
 /* Story audience chip: left side under the music chip. Tap cycles Everyone, Friends, Close friends. */
-.st-editor .st-audience-chip {
+.st-editor .st-audience-chip,
+.st-frame .st-audience-chip {
   position: absolute; left: 12px; top: 100px; z-index: 4; height: 36px; padding: 0 14px; border: 0; border-radius: 18px;
   background: rgba(0,0,0,.45); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.st-editor .st-audience-chip.is-close { background: #1db954; color: #fff; }
+.st-editor .st-audience-chip.is-close,
+.st-frame .st-audience-chip.is-close { background: #1db954; color: #fff; }
