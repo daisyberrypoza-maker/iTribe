@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
 import { toast } from '../toast.js';
+import { inviteMessage } from '../lib/invites.js';
 import './InviteSheet.css';
 
 // Invite friends: shareable link to /invite/:username, native share, WhatsApp, SMS, email,
@@ -11,7 +12,7 @@ export function inviteLinkFor(username) {
 
 export default function InviteSheet({ username, onClose }) {
   const link = inviteLinkFor(username);
-  const message = `Join me on iTribe: ${link}`;
+  const message = inviteMessage(link);
   const [busy, setBusy] = useState(false);
   const canPickContacts = typeof navigator !== 'undefined' && Boolean(navigator.contacts?.select);
 

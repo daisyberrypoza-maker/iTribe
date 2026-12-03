@@ -30,7 +30,7 @@ export function androidShareIntent(target, text) {
 export async function openAppShare(key, link, { onFallback, onCopied } = {}) {
   const target = APP_TARGETS[key];
   if (!target) { onFallback?.(); return 'fallback'; }
-  const message = `Join me on iTribe: ${link}`;
+  const message = `I want to add you to my iTribe. Tap the link to accept: ${link}`;
 
   if (isAndroid()) {
     window.location.href = androidShareIntent(target, message);

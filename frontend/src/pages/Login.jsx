@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
+import { acceptPendingInvite } from '../lib/invites.js';
 import { useAppStore } from '../store.js';
 import { loadAccount } from '../account.js';
 import './Login.css';
@@ -88,6 +89,8 @@ export default function Login() {
   async function finishSession(data) {
     setSession(data.token, data.user);
     await loadAccount().catch(() => {});
+    // Finish an invite the visitor accepted before signing in (follows the inviter)
+    await acceptPendingInvite(api).catch(() => null);
     // Every sign-in opens the default screen, Home
     navigate('/', { replace: true });
   }
