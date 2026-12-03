@@ -7,6 +7,7 @@ import { usePullRefresh } from '../lib/pullRefresh.jsx';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import InviteSheet from '../components/InviteSheet.jsx';
 import { api } from '../api.js';
 import { askForPush } from '../lib/push.js';
 import { useAppStore } from '../store.js';
@@ -87,6 +88,7 @@ export default function Profile() {
   const posts = profile ? feedPosts.filter((p) => (p.author?.id ?? profile.id) === profile.id) : [];
   const tagList = [...new Set(posts.flatMap((post) => (post.caption || '').match(/#[\p{L}\p{N}_]+/gu) || []))];
 
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [tab, setTab] = useState('posts');
   const [reposts, setReposts] = useState([]);
   const [repostsLoading, setRepostsLoading] = useState(false);
@@ -566,13 +568,8 @@ export default function Profile() {
     finally { setLoadingMore(false); }
   }
 
-  async function shareProfile() {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: profile.username, url });
-      else { await navigator.clipboard.writeText(url); toast('Profile link copied'); }
-    } catch { /* share cancelled */ }
-  }
+  // Share opens the invite sheet: invite link, native share, WhatsApp, SMS, email and contacts.
+  function shareProfile() { setInviteOpen(true); }
 
   if (!profile) return <div className="page profile-page" />;
 
@@ -581,6 +578,7 @@ export default function Profile() {
 
   return (
     <div className={`page profile-page sc-profile${profile.isMe ? ' is-me' : ' is-other'}`} onScroll={(e) => { setScrollY(e.currentTarget.scrollTop); setCompactProgress(Math.min(1, Math.max(0, (e.currentTarget.scrollTop - 40) / 110))); }}>
+      {inviteOpen && <InviteSheet username={profile.username} onClose={() => setInviteOpen(false)} />}
       <div className={`sc-compact-nav${compactProgress > 0 ? ' visible' : ''}`} aria-hidden={!compactHeader} style={{ opacity: compactProgress, pointerEvents: compactHeader ? 'auto' : 'none' }}>
         <button className="sc-compact-back" aria-label="Back" onClick={backFromProfile} tabIndex={compactHeader ? 0 : -1}><Icon name="arrow-left" size={22} /></button>
         <div className="sc-compact-name">{profile.displayName || profile.username}</div>

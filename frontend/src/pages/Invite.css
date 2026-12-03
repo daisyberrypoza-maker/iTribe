@@ -1,0 +1,6 @@
+.inv-landing { min-height: 100dvh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 16px; background: #fff; color: #111; }
+.inv-landing-card { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.inv-landing-card h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.inv-landing-card p { margin: 0 0 8px; font-size: 15px; color: #65676b; }
+.inv-landing-join { width: 100%; box-sizing: border-box; height: 44px; line-height: 44px; border-radius: 8px; background: #0095f6; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+.inv-landing-login { font-size: 14px; color: #0095f6; text-decoration: none; font-weight: 600; }
