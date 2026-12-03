@@ -899,7 +899,7 @@ router.post('/with/:userId', requireTerms, async (req, res, next) => {
     if (storyId) {
       const story = await Post.findOne({
         where: { id: storyId, isStory: true, authorId: other, status: 'live', expiresAt: { [Op.gt]: new Date() } },
-        attributes: ['id', 'authorId', 'visibility'],
+        attributes: ['id', 'authorId', 'visibility', 'closeFriendsOnly'],
       });
       if (!story || !(await require('../services/stories').canViewStory(story, me))) throw httpError(404, 'This story has expired');
       const creator = await User.findByPk(other, { attributes: ['storyReplySetting'] });

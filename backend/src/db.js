@@ -66,6 +66,8 @@ const Post = sequelize.define('Post', {
   likeCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   repostCount: { type: DataTypes.INTEGER, defaultValue: 0 },
   visibility: { type: DataTypes.ENUM('public', 'private'), allowNull: false, defaultValue: 'public' },
+  // Stories only: true means visible to the author's close friends (migration 050). Keep aligned with that file.
+  closeFriendsOnly: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   isSponsored: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   sponsorName: { type: DataTypes.STRING(100), allowNull: true },
   sponsorDescription: { type: DataTypes.STRING(200), allowNull: true },

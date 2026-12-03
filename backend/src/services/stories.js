@@ -1,4 +1,4 @@
-const { Op, Post, User, Follow, Friendship, StoryView, StoryLike, UserMute } = require('../db');
+const { Op, Post, User, Follow, Friendship, StoryView, StoryLike, UserMute, CloseFriend } = require('../db');
 const { fn, col } = require('sequelize');
 const redis = require('../redis');
 const { discoverScore, interestBoostFor, discoverFeedScore } = require('./formulas');
@@ -14,11 +14,17 @@ async function acceptedFriendIds(userId) {
   return new Set(rows.map((row) => String(row.userAId) === String(userId) ? String(row.userBId) : String(row.userAId)));
 }
 
+async function isCloseFriend(ownerId, viewerId) {
+  return Boolean(await CloseFriend.findOne({ where: { ownerId, friendId: viewerId }, attributes: ['friendId'], raw: true }));
+}
+
 async function canViewStory(story, viewerId) {
   if (!story || String(story.authorId) === String(viewerId) || story.visibility !== 'private') return true;
-  return Boolean(await Friendship.findOne({ where: { status: 'accepted', [Op.or]: [
+  const friends = Boolean(await Friendship.findOne({ where: { status: 'accepted', [Op.or]: [
     { userAId: viewerId, userBId: story.authorId }, { userAId: story.authorId, userBId: viewerId },
   ] }, attributes: ['userAId'] }));
+  if (!friends) return false;
+  return !story.closeFriendsOnly || isCloseFriend(story.authorId, viewerId);
 }
 
 async function viewedSet(viewerId, storyIds) {
@@ -45,7 +51,12 @@ function trayWrite(pipe, viewerId, storyId, score) {
 async function fanOutStory(story) {
   const followers = await Follow.findAll({ where: { followeeId: story.authorId }, attributes: ['followerId'], raw: true });
   const accepted = story.visibility === 'private' ? await acceptedFriendIds(story.authorId) : null;
-  const viewers = [story.authorId, ...followers.map((f) => f.followerId).filter((id) => !accepted || accepted.has(String(id)))];
+  let viewers = [story.authorId, ...followers.map((f) => f.followerId).filter((id) => !accepted || accepted.has(String(id)))];
+  if (story.closeFriendsOnly) {
+    const close = await CloseFriend.findAll({ where: { ownerId: story.authorId }, attributes: ['friendId'], raw: true });
+    const closeIds = new Set(close.map((row) => String(row.friendId)));
+    viewers = viewers.filter((id) => String(id) === String(story.authorId) || closeIds.has(String(id)));
+  }
   const score = new Date(story.createdAt || Date.now()).getTime();
   for (let i = 0; i < viewers.length; i += 500) {
     const pipe = redis.pipeline();
@@ -127,6 +138,13 @@ async function getStoryRail(viewerId) {
   }
   const accepted = await acceptedFriendIds(viewerId);
   stories = stories.filter((story) => story.visibility !== 'private' || String(story.authorId) === String(viewerId) || accepted.has(String(story.authorId)));
+  // Close-friends stories show only to the author's close friends
+  const closeOwners = [...new Set(stories.filter((s) => s.closeFriendsOnly && String(s.authorId) !== String(viewerId)).map((s) => String(s.authorId)))];
+  if (closeOwners.length) {
+    const rows = await CloseFriend.findAll({ where: { friendId: viewerId, ownerId: closeOwners }, attributes: ['ownerId'], raw: true });
+    const allowed = new Set(rows.map((row) => String(row.ownerId)));
+    stories = stories.filter((s) => !s.closeFriendsOnly || String(s.authorId) === String(viewerId) || allowed.has(String(s.authorId)));
+  }
   const viewed = await viewedSet(viewerId, stories.map((s) => s.id));
 
   const groups = new Map();
@@ -172,7 +190,8 @@ async function getUserStories(userId, viewerId) {
   stories.reverse();
   if (String(userId) !== String(viewerId)) {
     const accepted = await canViewStory({ authorId: userId, visibility: 'private' }, viewerId);
-    if (!accepted) stories = stories.filter((story) => story.visibility !== 'private');
+    const closeOk = await isCloseFriend(userId, viewerId);
+    stories = stories.filter((story) => (story.visibility !== 'private' || accepted) && (!story.closeFriendsOnly || closeOk));
   }
   // Resolve reshared-story attribution in one bounded lookup, not one query per story.
   const sourceIds = [...new Set(stories.map((story) => story.sourcePostId).filter(Boolean).map(String))];

@@ -43,7 +43,9 @@ async function ensureTermsAccepted() {
 
 // Uploads a post or story in the background. Progress reflects actual bytes sent, not an estimated timer.
 export function startUpload(job) {
-  const { toStory, file, storyFile, storyFiles, files, caption, topic, aiLabel, loopVideo, allowRemix, visibility, sourcePostId, sponsor, shareToStory, storyAudio } = job;
+  const { toStory, file, storyFile, storyFiles, files, caption, topic, aiLabel, loopVideo, allowRemix, visibility, sourcePostId, sponsor, shareToStory, storyAudio, audience } = job;
+  // Story audience: 'friends' or 'close_friends' (default public is sent as no field)
+  const storyAudienceField = toStory && audience && audience !== 'public' ? audience : null;
   const thumb = URL.createObjectURL(file);
   useAppStore.getState().setPendingUpload({
     kind: toStory ? 'story' : 'post',
@@ -55,6 +57,7 @@ export function startUpload(job) {
 
   (async () => {
     const fd = new FormData();
+    if (storyAudienceField) fd.append('audience', storyAudienceField);
     fd.append('caption', caption || '');
     if (!toStory) appendStoryMusic(fd, storyAudio?.music);
     fd.append('topic', topic || '');
@@ -81,6 +84,7 @@ export function startUpload(job) {
       for (let index = 0; index < storyFiles.length; index += 1) {
         const media = storyFiles[index];
         const sfd = new FormData();
+        if (storyAudienceField) sfd.append('audience', storyAudienceField);
         const base = index / storyFiles.length * 90;
         const span = 90 / storyFiles.length;
         const wasChunked = await attachMedia(sfd, media, (loaded, total) => {
