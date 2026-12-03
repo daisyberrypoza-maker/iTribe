@@ -243,6 +243,8 @@ function CameraView({ onCapture, onGallery }) {
 }
 
 // Gallery (choose), then editor (preview, tools, Post or My Story)
+const STORY_AUDIENCE_LABEL = { public: 'Everyone', friends: 'Friends', close_friends: 'Close friends' };
+
 // Emoji stickers placed as text layers (no background), baked into photos on publish.
 const STICKERS = ['😀', '😂', '😍', '🔥', '💯', '👍', '🎉', '❤️', '😎', '🙌', '✨', '🌟'];
 
@@ -275,6 +277,8 @@ export default function Upload() {
   const [storyVoice, setStoryVoice] = useState(null);
   const [preview, setPreview] = useState('');
   const [sendOpen, setSendOpen] = useState(false);
+  // Story audience: everyone, friends, or close friends only
+  const [storyAudience, setStoryAudience] = useState('public');
   const [soundOn, setSoundOn] = useState(false);
   const [filterKey, setFilterKey] = useState('original');
   const [textLayers, setTextLayers] = useState([]);
@@ -473,7 +477,7 @@ export default function Upload() {
       startUpload({
         toStory, file: toStory ? (storyFile || uploadFile) : uploadFile, storyFile, files: !toStory && carousel.length > 1 ? carousel : null,
         storyFiles: toStory && carousel.length > 1 ? await Promise.all(carousel.map((f) => (String(f.type).startsWith('video/') ? trimVideo(f, STORY_MAX_SECONDS) : f))) : null,
-        caption: draft.caption || '', topic: topic.trim(), aiLabel, allowRemix, visibility,
+        caption: draft.caption || '', topic: topic.trim(), aiLabel, allowRemix, visibility, audience: toStory ? storyAudience : 'public',
         sourcePostId: sourcePost?.id, sponsor, shareToStory, loopVideo,
         storyAudio: { music: storyTrack, voice: storyVoice?.file || null },
       });
@@ -675,7 +679,7 @@ export default function Upload() {
             <span className="up-row-avatar" aria-hidden="true">{myName.slice(0, 1).toUpperCase()}</span>
             <div className="up-row-text">
               <strong>Share to Story</strong>
-              <button type="button" className="up-row-sub" onClick={() => setVisibility(visibility === 'public' ? 'private' : 'public')}>My Story · {visibility === 'public' ? 'Public' : 'Friends only'}<Icon name="chevron-right" size={14} /></button>
+              <button type="button" className="up-row-sub" onClick={() => setVisibility(visibility === 'public' ? 'private' : 'public')}>My Story · {visibility === 'public' ? 'Public' : 'Only me'}<Icon name="chevron-right" size={14} /></button>
             </div>
             <Check on={shareToStory} label="Share to Story" onChange={(v) => { setShareToStory(v); setDraft({ ...(draft || {}), topic, aiLabel, shareToStory: v }); }} />
           </div>
@@ -753,6 +757,7 @@ export default function Upload() {
     </div>
     {asStory && <div className="st-frame-overlay">
       <StoryBack onClick={() => setView('gallery')} />
+      <button type="button" className={`st-audience-chip${storyAudience === 'close_friends' ? ' is-close' : ''}`} onClick={() => setStoryAudience((a) => (a === 'public' ? 'friends' : a === 'friends' ? 'close_friends' : 'public'))} aria-label={`Story audience: ${STORY_AUDIENCE_LABEL[storyAudience]}. Tap to change`}>{STORY_AUDIENCE_LABEL[storyAudience]}</button>
       <StoryToolbar collapsed={storyToolsCollapsed} onToggleCollapsed={() => setStoryToolsCollapsed((v) => !v)} items={[
         { key: 'crop', label: 'Crop', glyph: 'gear', top: 25, onClick: railAction('crop') },
         { divider: true, top: 70 },

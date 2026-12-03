@@ -50,6 +50,14 @@ router.get('/users/:userId', requireAuth, async (req, res, next) => {
 });
 
 // POST /v1/stories  (multipart: media, caption). Expires after storyTtlHours.
+// Story audience from the client: 'public' (default), 'friends' or 'close_friends'.
+function storyAudience(value) {
+  const audience = String(value || '');
+  if (audience === 'close_friends') return { visibility: 'private', closeFriendsOnly: true };
+  if (audience === 'friends') return { visibility: 'private', closeFriendsOnly: false };
+  return { visibility: 'public', closeFriendsOnly: false };
+}
+
 router.post('/', requireAuth, requireTerms, require('../middleware/upload').storyUpload.fields([{ name: 'media', maxCount: 1 }, { name: 'voice', maxCount: 1 }]), require('../middleware/verifyUpload').verifyUploads({ media: ['photo', 'video'], voice: ['audio', 'video'] }), async (req, res, next) => {
   const uploadedAssets = [];
   let storyPersisted = false;
@@ -73,6 +81,7 @@ router.post('/', requireAuth, requireTerms, require('../middleware/upload').stor
       uploadedAssets.push({ ...voiceAsset, mimetype: voice.mimetype });
       voiceUrl = voiceAsset.url;
     }
+    const audience = storyAudience(req.body.audience);
     const story = await Post.create({
       authorId: req.user.id,
       kind: storyKind,
@@ -80,6 +89,7 @@ router.post('/', requireAuth, requireTerms, require('../middleware/upload').stor
       thumbUrl,
       mediaPublicId: asset.publicId,
       voiceUrl,
+      ...audience,
       ...musicFields(music, req.body),
       caption: String(req.body.caption || '').slice(0, 200),
       dominantColor: /^#[0-9a-fA-F]{6}$/.test(String(req.body.dominantColor || '')) ? String(req.body.dominantColor) : null,
@@ -122,6 +132,7 @@ router.post('/composed', requireAuth, requireTerms, require('../middleware/uploa
       uploadedAsset = asset;
       voiceUrl = asset.url;
     }
+    const audience = storyAudience(req.body.audience);
     const story = await Post.create({
       authorId: req.user.id,
       kind: 'text',
@@ -129,6 +140,7 @@ router.post('/composed', requireAuth, requireTerms, require('../middleware/uploa
       storyText: text || null,
       storyBackground: background,
       voiceUrl,
+      ...audience,
       ...musicFields(music, req.body),
       isStory: true,
       expiresAt: new Date(Date.now() + config.storyTtlHours * 3600 * 1000),
@@ -182,7 +194,7 @@ router.post('/:id/repost', requireAuth, async (req, res, next) => {
 async function findLiveStory(id, viewerId) {
   const story = await Post.findOne({
     where: { id, isStory: true, status: 'live', expiresAt: { [Op.gt]: new Date() } },
-    attributes: ['id', 'authorId', 'visibility'],
+    attributes: ['id', 'authorId', 'visibility', 'closeFriendsOnly'],
   });
   if (!story || !(await stories.canViewStory(story, viewerId))) throw httpError(404, 'Story not found or expired');
   return story;
