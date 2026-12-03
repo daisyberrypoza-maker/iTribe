@@ -426,6 +426,12 @@ const UserMute = sequelize.define('UserMute', {
   mutedUserId: { type: DataTypes.UUID, allowNull: false },
 }, { tableName: 'user_mutes', indexes: [{ unique: true, fields: ['userId', 'mutedUserId'] }] });
 
+// Close friends: an owner's private list, used for story audiences (migration 049).
+const CloseFriend = sequelize.define('CloseFriend', {
+  ownerId: { type: DataTypes.UUID, primaryKey: true },
+  friendId: { type: DataTypes.UUID, primaryKey: true },
+}, { tableName: 'close_friends', timestamps: false });
+
 const ChatPreference = sequelize.define('ChatPreference', {
   id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
   userId: { type: DataTypes.UUID, allowNull: false },
@@ -527,6 +533,6 @@ module.exports = {
   MediaCleanupJob,
   BusinessFinancialRecord,
   sequelize, Op, User, Post, PostLike, PostComment, CommentLike, Repost, Follow, Friendship, StoryView, StoryLike, Wallet, EarningsWallet,
-  Gift, GiftTransaction, LedgerEntry, Payout, PayoutProfile, LiveMatch, LiveSignal, LiveBroadcast, LiveBroadcastMessage, ContentEarning, UserBlock, UserMute, PostReport, UserReport, MessageReport,
+  Gift, GiftTransaction, LedgerEntry, Payout, PayoutProfile, LiveMatch, LiveSignal, LiveBroadcast, LiveBroadcastMessage, ContentEarning, UserBlock, UserMute, CloseFriend, PostReport, UserReport, MessageReport,
   BusinessProfile, BusinessOpportunity, BusinessOffer, BusinessWorkUpdate, seedGifts,
 };
