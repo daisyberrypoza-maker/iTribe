@@ -14,6 +14,7 @@ import StoryAudioControls from '../components/StoryAudioControls.jsx';
 import MusicPicker from '../components/MusicPicker.jsx';
 import CameraSettings, { readCameraPref } from '../components/CameraSettings.jsx';
 import Icon from '../components/Icon.jsx';
+import ShareSheet from '../components/ShareSheet.jsx';
 import { StoryBack, StoryPill, StoryToolbar } from '../components/StoryChrome.jsx';
 import '../components/StoryCreate.css';
 import { mediaUrl } from '../lib/config.js';
@@ -273,6 +274,7 @@ export default function Upload() {
   useEffect(() => () => { galleryAudioRef.current?.pause(); }, []);
   const [storyVoice, setStoryVoice] = useState(null);
   const [preview, setPreview] = useState('');
+  const [sendOpen, setSendOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [filterKey, setFilterKey] = useState('original');
   const [textLayers, setTextLayers] = useState([]);
@@ -789,6 +791,7 @@ export default function Upload() {
     {stickersOpen && <div className="up-sticker-panel" role="group" aria-label="Stickers">
       {STICKERS.map((emoji) => <button key={emoji} type="button" aria-label={`Add sticker ${emoji}`} onClick={() => { setTextLayers((list) => [...list, { text: emoji, x: 0.5, y: 0.5, color: '#ffffff', font: 'sans', align: 'center', bg: 'none' }]); setStickersOpen(false); }}>{emoji}</button>)}
     </div>}
+    {sendOpen && preview && <ShareSheet imageUrl={preview} imageName={file?.name || 'itribe.jpg'} onClose={() => setSendOpen(false)} source="post" />}
     {musicOpen && <div className="up-music-panel"><StoryAudioControls track={storyTrack} onTrack={setStoryTrack} voice={storyVoice} onVoice={setStoryVoice} /></div>}
     {textEdit && <TextEditor initial={textEdit.layer} onDone={saveTextLayer} onCancel={() => setTextEdit(null)} onDelete={textEdit.index >= 0 ? deleteTextLayer : undefined} />}
     <div className="up-filters">
@@ -810,6 +813,7 @@ export default function Upload() {
     {asStory && <div className="st-pill-row st-editor-pill"><StoryPill user={me} onClick={() => publish(true)} disabled={trimming} busy={trimming} ariaLabel="Share to your story" /></div>}
     <footer className="up-bottom">
       <button type="button" className="up-round" onClick={saveToDevice} aria-label="Save to your phone"><DownloadGlyph /></button>
+      {!asStory && <button type="button" className="up-round" onClick={() => setSendOpen(true)} disabled={!preview || trimming} aria-label="Send to friends"><Icon name="send" size={22} /></button>}
       <button type="button" className="up-next" onClick={() => (asStory ? publish(true) : setDetailsOpen(true))} disabled={trimming}>Next <Icon name="arrow-right" size={22} /></button>
     </footer>
   </main>;
