@@ -38,16 +38,16 @@ const Stack = createNativeStackNavigator();
 export default function RootNavigator({ signedIn }) {
   if (!signedIn) {
     return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_bottom', gestureEnabled: true }}>
         <Stack.Screen name="Login" component={Login} />
         <Stack.Screen name="Terms" component={Terms} />
       </Stack.Navigator>
     );
   }
   return (
-    <Stack.Navigator initialRouteName="Main" screenOptions={{ headerShown: false }}>
+    <Stack.Navigator initialRouteName="Main" screenOptions={{ headerShown: false, animation: 'slide_from_bottom', gestureEnabled: true }}>
       <Stack.Screen name="Main" component={MainTabs} />
-      <Stack.Screen name="SendTo" component={SendTo} options={{ presentation: 'modal' }} />
+      <Stack.Screen name="SendTo" component={SendTo} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: true }} />
       <Stack.Screen name="MusicPicker" component={MusicPicker} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: true }} />
       <Stack.Screen name="Terms" component={Terms} />
       <Stack.Screen name="Upload" component={Upload} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
