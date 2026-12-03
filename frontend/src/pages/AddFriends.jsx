@@ -108,6 +108,9 @@ export default function AddFriends() {
           <button type="button" className="af-app" onClick={() => setInviteOpen(true)} aria-label="Invite on WhatsApp">
             <span className="af-app-icon af-wa"><Icon name="message-circle" size={26} /></span><span>WhatsApp</span>
           </button>
+          <button type="button" className="af-app" onClick={() => setInviteOpen(true)} aria-label="Invite from contacts">
+            <span className="af-app-icon af-other"><Icon name="at-sign" size={26} /></span><span>Contacts</span>
+          </button>
           <button type="button" className="af-app" onClick={() => setInviteOpen(true)} aria-label="Other ways to invite">
             <span className="af-app-icon af-other"><Icon name="share" size={26} /></span><span>Others</span>
           </button>
