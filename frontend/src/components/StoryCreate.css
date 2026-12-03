@@ -34,7 +34,7 @@
 
 /* Text story (screen 1): music card centred on the frame */
 .st-music {
-  position: absolute; left: 72px; top: 181.5px; width: 216px; border-radius: 12px; overflow: hidden;
+  position: absolute; left: 72px; top: 178.5px; width: 216px; border-radius: 12px; overflow: hidden;
   display: flex; flex-direction: column; box-shadow: none; pointer-events: none;
 }
 .st-music-art { width: 216px; height: 216px; display: block; object-fit: cover; background: #222; }
