@@ -23,6 +23,7 @@ import Toast from './components/Toast.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Invite = lazy(() => import('./pages/Invite.jsx'));
+const AddFriends = lazy(() => import('./pages/AddFriends.jsx'));
 const Terms = lazy(() => import('./pages/Terms.jsx'));
 const Feed = lazy(() => import('./pages/Feed.jsx'));
 const Explore = lazy(() => import('./pages/Explore.jsx'));
@@ -239,6 +240,7 @@ export default function App() {
         <Route path="/creator/grow" element={<RequireAuth><CreatorStudio /></RequireAuth>} />
         <Route path="/ads-sponsors" element={<RequireAuth><AdsSponsors /></RequireAuth>} />
         <Route path="/creator/live/:matchId" element={<RequireAuth><LiveMatchRoom /></RequireAuth>} />
+        <Route path="/add-friends" element={<RequireAuth><AddFriends /></RequireAuth>} />
         <Route path="/u/me/edit" element={<RequireAuth><EditProfile /></RequireAuth>} />
         <Route path="/u/:username" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/u/:username/:list" element={<RequireAuth><Profile /></RequireAuth>} />
