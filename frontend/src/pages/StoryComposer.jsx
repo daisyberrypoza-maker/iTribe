@@ -86,7 +86,7 @@ export default function StoryComposer() {
       { divider: true, top: 70 },
       { key: 'text', label: 'Add text', text: 'Aa', top: 89, onClick: () => textRef.current?.focus() },
       { key: 'sticker', label: 'Add music', glyph: 'sticker', top: 142, onClick: () => setMusicRequest((n) => n + 1) },
-      { key: 'chevron', label: toolsCollapsed ? 'Show tools' : 'Hide tools', glyph: 'chevron', top: 240, height: 14 },
+      { key: 'chevron', label: toolsCollapsed ? 'Show tools' : 'Hide tools', glyph: 'chevron', top: 245, height: 14 },
     ];
     return (
       <main className="st-screen">
