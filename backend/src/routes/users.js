@@ -232,6 +232,8 @@ router.post('/me/close-friends/:id', requireAuth, async (req, res, next) => {
     const target = await User.findByPk(req.params.id, { attributes: ['id'] });
     if (!target) throw httpError(404, 'User not found');
     await CloseFriend.findOrCreate({ where: { ownerId: req.user.id, friendId: req.params.id } });
+    // The friend's cached story rail is rebuilt so the new close-friend stories show at once
+    await redis.del(`stories:rail:${req.params.id}`).catch(() => {});
     res.json({ closeFriend: true });
   } catch (e) { next(e); }
 });
@@ -239,6 +241,8 @@ router.post('/me/close-friends/:id', requireAuth, async (req, res, next) => {
 router.delete('/me/close-friends/:id', requireAuth, async (req, res, next) => {
   try {
     await CloseFriend.destroy({ where: { ownerId: req.user.id, friendId: req.params.id } });
+    // Clear the removed friend's cached story rail so they stop seeing close-friend stories at once
+    await redis.del(`stories:rail:${req.params.id}`).catch(() => {});
     res.json({ closeFriend: false });
   } catch (e) { next(e); }
 });
