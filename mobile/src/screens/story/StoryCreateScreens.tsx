@@ -71,7 +71,7 @@ function Glyph({ name, size = 26 }: { name: 'gear' | 'sticker' | 'effects' | 'in
   const common = { fill: 'none', stroke: '#FFFFFF', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   switch (name) {
     case 'gear':
-      return <Svg width={size} height={size} viewBox="0 0 26 26"><Circle cx="13" cy="13" r="8.5" {...common} /><Circle cx="13" cy="13" r="3.6" {...common} /></Svg>;
+      return <Svg width={size} height={size} viewBox="0 0 26 26"><Path d="M23.40 13.00 L23.35 14.02 L21.73 14.74 L21.52 15.58 L22.61 16.98 L22.17 17.90 L20.40 17.94 L19.88 18.65 L20.35 20.35 L19.60 21.04 L17.94 20.40 L17.20 20.85 L16.98 22.61 L16.02 22.95 L14.74 21.73 L13.87 21.86 L13.00 23.40 L11.98 23.35 L11.26 21.73 L10.42 21.52 L9.02 22.61 L8.10 22.17 L8.06 20.40 L7.35 19.88 L5.65 20.35 L4.96 19.60 L5.60 17.94 L5.15 17.20 L3.39 16.98 L3.05 16.02 L4.27 14.74 L4.14 13.87 L2.60 13.00 L2.65 11.98 L4.27 11.26 L4.48 10.42 L3.39 9.02 L3.83 8.10 L5.60 8.06 L6.12 7.35 L5.65 5.65 L6.40 4.96 L8.06 5.60 L8.80 5.15 L9.02 3.39 L9.98 3.05 L11.26 4.27 L12.13 4.14 L13.00 2.60 L14.02 2.65 L14.74 4.27 L15.58 4.48 L16.98 3.39 L17.90 3.83 L17.94 5.60 L18.65 6.12 L20.35 5.65 L21.04 6.40 L20.40 8.06 L20.85 8.80 L22.61 9.02 L22.95 9.98 L21.73 11.26 L21.86 12.13 Z" {...common} /><Circle cx="13" cy="13" r="3.6" {...common} /></Svg>;
     case 'sticker':
       return <Svg width={size} height={size} viewBox="0 0 26 26"><Path d="M4 3h14l4 4v12a4 4 0 0 1-4 4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" {...common} /><Path d="M8.5 15.5a4.5 4.5 0 0 0 5 0" {...common} /></Svg>;
     case 'effects':
