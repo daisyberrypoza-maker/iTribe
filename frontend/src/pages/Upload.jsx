@@ -675,7 +675,7 @@ export default function Upload() {
             <span className="up-row-avatar" aria-hidden="true">{myName.slice(0, 1).toUpperCase()}</span>
             <div className="up-row-text">
               <strong>Share to Story</strong>
-              <button type="button" className="up-row-sub" onClick={() => setVisibility(visibility === 'public' ? 'private' : 'public')}>My Story · {visibility === 'public' ? 'Public' : 'Only me'}<Icon name="chevron-right" size={14} /></button>
+              <button type="button" className="up-row-sub" onClick={() => setVisibility(visibility === 'public' ? 'private' : 'public')}>My Story · {visibility === 'public' ? 'Public' : 'Friends only'}<Icon name="chevron-right" size={14} /></button>
             </div>
             <Check on={shareToStory} label="Share to Story" onChange={(v) => { setShareToStory(v); setDraft({ ...(draft || {}), topic, aiLabel, shareToStory: v }); }} />
           </div>
@@ -758,9 +758,9 @@ export default function Upload() {
         { divider: true, top: 70 },
         { key: 'text', label: 'Add text', text: 'Aa', top: 77, onClick: () => setTextEdit({ index: -1, layer: null }) },
         { key: 'sticker', label: 'Stickers', glyph: 'sticker', top: 129, onClick: railAction('sticker') },
-        { key: 'draw', label: 'Draw', glyph: 'instagram', top: 149, onClick: railAction('draw') },
+        { key: 'draw', label: 'Draw', glyph: 'pen', top: 149, onClick: railAction('draw') },
         { key: 'music', label: 'Add music', glyph: 'music', top: 182, onClick: () => setMusicOpen((open) => !open) },
-        { key: 'loop', label: 'Loop', glyph: 'effects', top: 234, onClick: railAction('loop') },
+        { key: 'loop', label: 'Loop', glyph: 'infinity', top: 234, onClick: railAction('loop') },
         ...(isVideo ? [{ key: 'sound', label: soundOn ? 'Mute' : 'Turn sound on', glyph: soundOn ? 'sound' : 'mute', top: 262, onClick: () => setSoundOn((on) => !on) }] : []),
         { key: 'chevron', label: storyToolsCollapsed ? 'Show tools' : 'Hide tools', glyph: 'chevron', top: 284, height: 14 },
       ]} />
