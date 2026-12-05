@@ -1,0 +1,215 @@
+/* Reels header. Measured from the reference screenshot (dp, 360 px wide screen):
+   row centre 72 dp below the top; plus glyph 14-34 dp; "Reels" starts 86 dp, 20 px bold;
+   "Friends" 169 dp, 17 px semibold, grey; three 26 dp avatars overlapping by 13 dp at 245 dp;
+   sliders icon 317-339 dp. */
+.topbar.tribe-reels-top {
+  box-sizing: border-box;
+  /* Keep the feed header fully see-through over the media. */
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+  padding: env(safe-area-inset-top, 0px) 14px 0 !important;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.45);
+  z-index: 30;
+  transition: transform .25s ease, opacity .25s ease;
+}
+.topbar.tribe-reels-top.is-hidden { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+.tribe-reels-plus,
+.tribe-reels-filter {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  flex: 0 0 auto;
+  background: transparent !important;
+  border: 0;
+  color: #fff !important;
+  font-weight: 800;
+}
+.tribe-reels-plus { margin-left: -12px; color: #fff !important; }
+.tribe-reels-plus svg,
+.tribe-reels-plus svg * {
+  color: #fff !important;
+  stroke: #fff !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+.tribe-reels-filter { margin-left: auto; margin-right: -4px; }
+.tribe-reels-tabs {
+  display: flex;
+  align-items: center;
+  margin-left: 40px;
+  min-width: 0;
+}
+.tribe-reels-title,
+.tribe-reels-friends {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1;
+}
+.tribe-reels-title { gap: 6px; color: #fff; font-size: 18.5px; font-weight: 800; }
+.tribe-reels-title svg { margin-top: 2px; }
+.tribe-reels-friends { gap: 7px; margin-left: 17px; color: #fff; font-size: 19px; font-weight: 800; }
+.tribe-avatar-stack { display: inline-flex; align-items: center; }
+.tribe-avatar-stack > * { width: 26px; height: 26px; margin-left: -13px; border: 1.5px solid #000; border-radius: 50%; box-sizing: border-box; }
+.tribe-avatar-stack > :first-child { margin-left: 0; }
+.tribe-avatar-ph { display: inline-block; background: #8a8a8a; }
+.rail .rail-btn,
+.rail .rail-btn span { color: #fff !important; }
+.rail .rail-btn svg { color: #fff !important; stroke: currentColor; }
+.post-seek {
+  position: absolute !important;
+  z-index: 12;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 56px) !important;
+  width: 100% !important;
+  height: 3px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  accent-color: #fff;
+  background: linear-gradient(to right, #fff 0 var(--p), rgba(255,255,255,.42) var(--p) 100%) !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.post-seek::-webkit-slider-thumb { width: 0; height: 0; appearance: none; -webkit-appearance: none; }
+.post-seek::-moz-range-thumb { width: 0; height: 0; border: 0; }
+
+/* Instagram Reels bottom navigation: fixed black bar, five evenly spaced icons,
+   with Android safe-area space included so it never overlaps the system gesture area. */
+.bottomnav.bottomnav-dark {
+  position: fixed !important;
+  z-index: 45 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 8px env(safe-area-inset-bottom, 0px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  background: #000 !important;
+  border-top: 1px solid rgba(255,255,255,.14) !important;
+  box-shadow: none !important;
+}
+.bottomnav.bottomnav-dark > a {
+  flex: 1 1 20% !important;
+  height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  background: transparent !important;
+}
+.bottomnav.bottomnav-dark > a svg { color: #fff !important; stroke: currentColor !important; }
+.bottomnav.bottomnav-dark > a.active { color: #fff !important; }
+@media (max-width: 380px) {
+}
+
+
+/* Feed header overlays media without hiding it; reserve a real control row below the status bar. */
+.topbar.tribe-reels-top { align-items: center !important; }
+
+/* Video controls: play/pause feedback and sound control share a consistent icon scale. */
+.app > .feed > .post .post-paused { gap: 12px !important; }
+.app > .feed > .post .post-paused-play,
+.app > .feed > .post .post-paused-sound {
+  pointer-events: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #fff !important;
+}
+.app > .feed > .post .post-paused-play svg,
+.app > .feed > .post .post-paused-sound svg { width: 19px !important; height: 19px !important; }
+.app > .feed > .post .post-playback-flash { z-index: 7 !important; }
+
+
+/* Friends header avatar stack: no black outline; neutral light-grey placeholders. */
+.tribe-avatar-stack > * {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.tribe-avatar-stack .tribe-avatar-ph {
+  background:#d3d3d3!important;
+}
+
+
+/* Friends header: show up to three real posting friends with clear spacing and no overlap. */
+.tribe-avatar-stack {
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+}
+.tribe-avatar-stack > * {
+  flex:0 0 26px!important;
+  width:26px!important;
+  height:26px!important;
+  margin:0!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+
+/* Keep the video seek indicator at the bottom, below the caption, as a very thin line. */
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek {
+  top:auto!important;
+  bottom:calc(var(--nav-height,56px) + env(safe-area-inset-bottom,0px) + 2px)!important;
+  height:16px!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-webkit-slider-runnable-track {
+  height:2px!important;
+  border-radius:999px!important;
+  background:linear-gradient(to right,#fff var(--p,0%),rgba(255,255,255,.42) var(--p,0%))!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-webkit-slider-thumb {
+  -webkit-appearance:none!important;
+  width:0!important;
+  height:0!important;
+  margin:0!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-moz-range-track {
+  height:2px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.42)!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-moz-range-progress {
+  height:2px!important;
+  background:#fff!important;
+}
+.app:has(.tribe-reels-top) > .feed > .post > .post-seek::-moz-range-thumb {
+  width:0!important;
+  height:0!important;
+  border:0!important;
+}

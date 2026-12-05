@@ -16,13 +16,21 @@ export function startKeyboardAvoidance() {
     const keyboardInset = Math.max(0, window.innerHeight - height - offsetTop);
     const heightValue = `${Math.round(height)}px`;
 
-    // Both names are retained because existing layout rules consume both variables.
-    root.style.setProperty('--app-vh', heightValue);
-    root.style.setProperty('--app-viewport-height', heightValue);
+    const keyboardOpen = keyboardInset > KEYBOARD_THRESHOLD;
+    // With the keyboard closed, the app uses the full screen height (100dvh, from styles.css), so it reaches the
+    // bottom of the phone under the device navigation. The visible-area height is only needed while the keyboard is open.
+    if (keyboardOpen) {
+      // Both names are retained because existing layout rules consume both variables.
+      root.style.setProperty('--app-vh', heightValue);
+      root.style.setProperty('--app-viewport-height', heightValue);
+    } else {
+      root.style.removeProperty('--app-vh');
+      root.style.removeProperty('--app-viewport-height');
+    }
     root.style.setProperty('--keyboard-inset', `${Math.round(keyboardInset)}px`);
     // Where the visible area starts, so fixed screens (chat header) stay on screen when the browser pans up for the keyboard
     root.style.setProperty('--app-viewport-top', `${Math.round(offsetTop)}px`);
-    root.classList.toggle('keyboard-open', keyboardInset > KEYBOARD_THRESHOLD);
+    root.classList.toggle('keyboard-open', keyboardOpen);
   }
 
   function keepFocusedFieldVisible(event) {

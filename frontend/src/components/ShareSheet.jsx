@@ -148,7 +148,7 @@ export default function ShareSheet({ url, caption, onClose, onCopy, onMore, onAd
       }
       const postId = url?.match(/\/p\/([^/?#]+)/)?.[1] || null;
       if (destinations.length) {
-        if (!postId) throw new Error('This Rimlight post cannot be published from Send To');
+        if (!postId) throw new Error('This iTribe post cannot be published from Send To');
         const payloads = destinations.map((key) => key === 'story-friends'
           ? { destination: 'story', visibility: 'friends_only', expiresInHours: 24 }
           : key === 'story-public'
@@ -236,7 +236,7 @@ export default function ShareSheet({ url, caption, onClose, onCopy, onMore, onAd
               <span className="sf-story-avatar"><Icon name="image" size={16} /></span><span className="sf-name"><strong>My Story · Public</strong><small>Friends, Followers and Everyone</small></span><span className={destinations.includes('story-public') ? 'sf-radio on' : 'sf-radio'} />
             </button>
             <button type="button" role="listitem" className={destinations.includes('spotlight') ? 'sf-person sf-destination on' : 'sf-person sf-destination'} onClick={() => toggleDestination('spotlight')} aria-pressed={destinations.includes('spotlight')}>
-              <span className="sf-story-avatar"><Icon name="clapperboard" size={16} /></span><span className="sf-name"><strong>My Spotlight · Public</strong><small>Friends, Followers and Everyone</small></span><span className={destinations.includes('spotlight') ? 'sf-radio on' : 'sf-radio'} />
+              <span className="sf-story-avatar"><Icon name="clapperboard" size={16} /></span><span className="sf-name"><strong>My Tribe · Public</strong><small>Friends, Followers and Everyone</small></span><span className={destinations.includes('spotlight') ? 'sf-radio on' : 'sf-radio'} />
             </button>
           </>
         )}

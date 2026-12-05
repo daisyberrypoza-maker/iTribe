@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, Text, TextInput, FlatList, Pressable, StyleSheet, Image } from 'react-native';
+import { View, Text, TextInput, FlatList, Pressable, StyleSheet, Image, ActivityIndicator, RefreshControl } from 'react-native';
 import Video from 'react-native-video';
 import { Music } from 'lucide-react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -46,6 +46,8 @@ export default function Discover() {
   const [busy, setBusy] = useState({});
   const [playingId, setPlayingId] = useState(null);
   const [tracks, setTracks] = useState([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const feed = useAppStore((s) => s.feeds[KEY]);
   const explore = feed?.items || [];
   const term = query.trim();
@@ -57,6 +59,8 @@ export default function Discover() {
 
   useEffect(() => {
     if (!term) { setSearch(null); return undefined; }
+    // Clear old results immediately when the search query changes.
+    setSearch(null);
     let alive = true;
     const timer = setTimeout(() => {
       api(`/v1/search?q=${encodeURIComponent(term)}&type=${tagPage ? 'hashtags' : 'all'}`)
@@ -76,6 +80,8 @@ export default function Discover() {
   // Music library: newest tracks, or the ones matching the search
   useEffect(() => {
     if (tagPage) return undefined;
+    // Do not show tracks from the previous query while the new search loads.
+    setTracks([]);
     let alive = true;
     const timer = setTimeout(() => {
       api(`/v1/audio/search?q=${encodeURIComponent(term)}`)
@@ -136,6 +142,22 @@ export default function Discover() {
   );
 
   const openPost = (post) => navigation.navigate('ExploreWatch', { postId: post.id });
+
+  const loadMoreExplore = async () => {
+    if (term || tagPage || loadingMore || !useAppStore.getState().feeds[KEY]?.nextCursor) return;
+    setLoadingMore(true);
+    try { await loadPage(KEY, PATH, false); }
+    catch (e) { logError(e); }
+    finally { setLoadingMore(false); }
+  };
+
+  const refreshExplore = async () => {
+    if (term || tagPage || refreshing) return;
+    setRefreshing(true);
+    try { await loadPage(KEY, PATH, true); }
+    catch (e) { logError(e); }
+    finally { setRefreshing(false); }
+  };
 
   if (activeTab === 'accounts') {
     return (
@@ -229,6 +251,10 @@ export default function Discover() {
       keyExtractor={(p) => String(p.id)}
       ListHeaderComponent={header}
       ListEmptyComponent={<Text style={styles.empty}>{term ? 'No posts found.' : 'Nothing to explore yet.'}</Text>}
+      onEndReached={loadMoreExplore}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.muted} /> : null}
+      refreshControl={!term ? <RefreshControl refreshing={refreshing} onRefresh={refreshExplore} tintColor={colors.muted} /> : undefined}
       renderItem={({ item }) => (
         <Pressable style={styles.cell} onPress={() => openPost(item)}>
           <Image source={{ uri: mediaUrl(item.thumbUrl || item.mediaUrl) }} style={styles.fill} />
@@ -265,6 +291,7 @@ const styles = StyleSheet.create({
   hash: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: '#e5e5e5', alignItems: 'center', justifyContent: 'center' },
   hashText: { fontSize: 22, color: colors.text },
   empty: { textAlign: 'center', color: colors.muted, padding: 40 },
+  footer: { paddingVertical: 16 },
   playingName: { color: BLUE },
   hidden: { width: 1, height: 1 },
 });

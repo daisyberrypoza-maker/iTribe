@@ -2,16 +2,50 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import Avatar from './Avatar.jsx';
+import { api } from '../api.js';
+import './ReelsReference.css';
 import { useAppStore } from '../store.js';
 import { goBack } from '../lib/goBack.js';
+
+// Sliders with a heart on each track, as in the reference (22 dp, two tracks, hearts on the right).
+function SlidersHeartsIcon() {
+  const heart = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
+  return (
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 8h10M3 16h10" />
+      <path d={heart} transform="translate(13.2 3.2) scale(0.4)" fill="none" />
+      <path d={heart} transform="translate(13.2 11.2) scale(0.4)" fill="none" />
+    </svg>
+  );
+}
 
 export default function TopBar({ immersive, title }) {
   const location = useLocation();
   const navigate = useNavigate();
   const me = useAppStore((st) => st.user);
+  const [friendAvatars, setFriendAvatars] = useState([]);
+  useEffect(() => {
+    if (!me?.username) { setFriendAvatars([]); return undefined; }
+    let alive = true;
+    api('/v1/feed/following?limit=30')
+      .then((data) => {
+        if (!alive) return;
+        const seen = new Set();
+        const posters = [];
+        for (const post of (data.items || [])) {
+          const person = post.author;
+          if (!person?.id || !person.avatarUrl || seen.has(String(person.id))) continue;
+          seen.add(String(person.id));
+          posters.push(person);
+          if (posters.length === 3) break;
+        }
+        setFriendAvatars(posters);
+      })
+      .catch(() => { if (alive) setFriendAvatars([]); });
+    return () => { alive = false; };
+  }, [me?.username]);
   const nested = location.pathname.startsWith('/p/') || location.pathname.startsWith('/creator/live/') || location.pathname === '/creator' || location.pathname === '/upload' || location.pathname === '/friends' || (location.pathname.startsWith('/u/') && location.pathname !== '/u/me');
 
-  // iTribe header: hidden while the page is scrolling, shown again once scrolling stops.
   const reelsHeader = immersive && !nested && location.pathname !== '/live';
   const [scrolling, setScrolling] = useState(false);
   useEffect(() => {
@@ -30,7 +64,6 @@ export default function TopBar({ immersive, title }) {
     };
   }, [reelsHeader]);
 
-  // LIVE header, matched to the reference: menu, Follow / LIVE tabs, search.
   if (location.pathname === '/live') {
     return <header className="topbar overlay live-top">
       <span className="live-top-spacer" aria-hidden="true" />
@@ -42,13 +75,21 @@ export default function TopBar({ immersive, title }) {
   }
 
   if (reelsHeader) {
-    return <header className={`topbar overlay reels-top${scrolling ? ' is-hidden' : ''}`}>
-      <button className="snap-circle" onClick={() => navigate('/u/me')} aria-label="Your profile"><Avatar user={me} size={34} /></button>
-      <nav className="reels-tabs" aria-label="iTribe sections"><NavLink to="/" end replace>iTribe</NavLink><NavLink to="/following" replace>Following</NavLink><NavLink to="/live" replace>LIVE</NavLink></nav>
-      <div className="snap-right">
-        <button className="snap-circle" onClick={() => navigate('/algorithm')} aria-label="Your algorithm"><Icon name="sliders" size={20} /></button>
-        <button className="snap-square" onClick={() => navigate('/upload')} aria-label="Add post"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h11a2 2 0 0 1 2 2v7" /><rect x="3" y="7" width="14" height="14" rx="2.5" /><path d="M10 11v6M7 14h6" /></svg></button>
-      </div>
+    const avatars = friendAvatars.slice(0, 3);
+    return <header className={`topbar overlay tribe-reels-top${scrolling ? ' is-hidden' : ''}`}>
+      <button type="button" className="tribe-reels-plus" onClick={() => navigate('/upload')} aria-label="Create post"><Icon name="plus" size={23} strokeWidth={2.8} color="#fff" /></button>
+      <nav className="tribe-reels-tabs" aria-label="Feed sections">
+        <NavLink to="/" end replace className={({ isActive }) => `tribe-reels-title${isActive ? ' active' : ''}`}>
+          <span>Tribes</span>
+        </NavLink>
+        <NavLink to="/following" replace className={({ isActive }) => `tribe-reels-friends${isActive ? ' active' : ''}`}>
+          <span>Friends</span>
+          <span className="tribe-avatar-stack" aria-hidden="true">
+            {avatars.map((person) => <Avatar key={person.id || person.username} user={person} size={26} />)}
+          </span>
+        </NavLink>
+      </nav>
+      <button type="button" className="tribe-reels-filter" onClick={() => navigate('/algorithm')} aria-label="Your algorithm"><SlidersHeartsIcon /></button>
     </header>;
   }
   return <header className={`topbar ${immersive ? 'overlay' : ''}`}>

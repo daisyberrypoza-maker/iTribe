@@ -44,9 +44,9 @@ so expect a first-run fix or two when you build it.
 ## Layout
 
 - `App.js`: root. Stops all video when the app is minimised.
-- `src/navigation/`: root stack (Login when signed out), bottom tabs (Stories, Chat, Add, Rimlight, Profile).
+- `src/navigation/`: root stack (Login when signed out), bottom tabs (Stories, Chat, Add, iTribe, Profile).
 - `src/screens/`: one file per screen. Profile lists and Edit profile are pushed screens, so Back returns to the profile.
-- `src/components/`: Icon (same names as web), Avatar, StoryRing, PostCard (Rimlight), Toast.
+- `src/components/`: Icon (same names as web), Avatar, StoryRing, PostCard (iTribe), Toast.
 - `src/lib/`: playback (one video at a time), paged lists, background uploader, formatting, toast.
 - `src/store.js`: zustand with AsyncStorage. Same saved data as the web app.
 - `src/api.js`, `src/config.js`: same backend as the website.

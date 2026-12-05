@@ -4,7 +4,7 @@ const https = require('https');
 const crypto = require('crypto');
 
 const REQUIRED = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
-const PLACEHOLDER = /^(your[_-]?.*|changeme|change[_-]?me|replace.*|placeholder|xxx+|todo|none|null|undefined|<.*>)$/i;
+const PLACEHOLDER = /^(replace_with_.*|your[_-]?.*|changeme|change[_-]?me|replace.*|placeholder|xxx+|todo|none|null|undefined|<.*>)$/i;
 // Names only, never values, so the result is safe to log or return.
 function configStatus(env = process.env) {
   const missing = [];

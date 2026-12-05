@@ -76,7 +76,7 @@ export default function SendTo({ navigation, route }) {
   };
   const canSend = (picked.length > 0 || destinations.length > 0 || (storySelected && storyId)) && !sending;
   const barVisible = picked.length > 0 || destinations.length > 0 || (storySelected && Boolean(storyId));
-  const destinationNames = { 'story-friends': 'My Story · Friends Only', 'story-public': 'My Story · Public', spotlight: 'My Spotlight · Public' };
+  const destinationNames = { 'story-friends': 'My Story · Friends Only', 'story-public': 'My Story · Public', spotlight: 'My Tribe · Public' };
   const names = [...destinations.map((key) => destinationNames[key]), storySelected && storyId ? 'My Story · Public' : null, ...picked.map((u) => u.displayName || u.username)].filter(Boolean);
 
   // Sends the typed message (or the link) to every selected friend, then reposts to My Story when toggled
@@ -92,7 +92,7 @@ export default function SendTo({ navigation, route }) {
         if (failed) toast(`Sent to ${picked.length - failed}. ${failed} failed`);
       }
       if (destinations.length) {
-        if (!postId) throw new Error('This Rimlight post cannot be published from Send To');
+        if (!postId) throw new Error('This iTribe post cannot be published from Send To');
         const payloads = destinations.map((key) => key === 'story-friends'
           ? { destination: 'story', visibility: 'friends_only', expiresInHours: 24 }
           : key === 'story-public'

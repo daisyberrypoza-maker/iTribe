@@ -4,7 +4,7 @@
 // - Videos: served from the cache when prefetched (including seeking), otherwise from the network.
 // - The page can ask for media to be prefetched ("prefetch" message) so stories play without waiting.
 
-const SHELL_CACHE = 'rimsocial-shell-v4';
+const SHELL_CACHE = 'rimsocial-shell-v5';
 const MEDIA_CACHE = 'rimsocial-media-v1'; // keep this name stable: changing it wipes cached media on every deploy
 const KEEP_CACHES = [SHELL_CACHE, MEDIA_CACHE];
 const MEDIA_LIMIT = 400;                       // images and videos kept on the device
@@ -119,7 +119,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Fingerprinted JS/CSS: new deployments get new URLs, so cache first is safe
-  if (url.origin === self.location.origin && url.pathname.startsWith(APP_ROOT + 'assets/')) {
+  if (url.origin === self.location.origin && url.pathname.startsWith(`${APP_ROOT.endsWith('/') ? APP_ROOT : `${APP_ROOT}/`}assets/`)) {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
       const hit = await cache.match(request);

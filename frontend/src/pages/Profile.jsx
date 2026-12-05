@@ -7,6 +7,7 @@ import { usePullRefresh } from '../lib/pullRefresh.jsx';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import InviteSheet from '../components/InviteSheet.jsx';
 import { api } from '../api.js';
 import { askForPush } from '../lib/push.js';
 import { useAppStore } from '../store.js';
@@ -87,6 +88,7 @@ export default function Profile() {
   const posts = profile ? feedPosts.filter((p) => (p.author?.id ?? profile.id) === profile.id) : [];
   const tagList = [...new Set(posts.flatMap((post) => (post.caption || '').match(/#[\p{L}\p{N}_]+/gu) || []))];
 
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [tab, setTab] = useState('posts');
   const [reposts, setReposts] = useState([]);
   const [repostsLoading, setRepostsLoading] = useState(false);
@@ -378,7 +380,7 @@ export default function Profile() {
     if (item.type === 'comment') return `${name} commented${item.comment ? `: ${item.comment}` : ' on your post'}`;
     if (item.type === 'repost') return `${name} reposted your post`;
     if (item.type === 'mention') return `${name} mentioned you`;
-    if (item.type === 'post') return `${name} posted a new Rimlight`;
+    if (item.type === 'post') return `${name} posted a new iTribe post`;
     return `${name} interacted with you`;
   }
 
@@ -566,13 +568,8 @@ export default function Profile() {
     finally { setLoadingMore(false); }
   }
 
-  async function shareProfile() {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: profile.username, url });
-      else { await navigator.clipboard.writeText(url); toast('Profile link copied'); }
-    } catch { /* share cancelled */ }
-  }
+  // Share opens the invite sheet: invite link, native share, WhatsApp, SMS, email and contacts.
+  function shareProfile() { setInviteOpen(true); }
 
   if (!profile) return <div className="page profile-page" />;
 
@@ -581,6 +578,7 @@ export default function Profile() {
 
   return (
     <div className={`page profile-page sc-profile${profile.isMe ? ' is-me' : ' is-other'}`} onScroll={(e) => { setScrollY(e.currentTarget.scrollTop); setCompactProgress(Math.min(1, Math.max(0, (e.currentTarget.scrollTop - 40) / 110))); }}>
+      {inviteOpen && <InviteSheet username={profile.username} onClose={() => setInviteOpen(false)} />}
       <div className={`sc-compact-nav${compactProgress > 0 ? ' visible' : ''}`} aria-hidden={!compactHeader} style={{ opacity: compactProgress, pointerEvents: compactHeader ? 'auto' : 'none' }}>
         <button className="sc-compact-back" aria-label="Back" onClick={backFromProfile} tabIndex={compactHeader ? 0 : -1}><Icon name="arrow-left" size={22} /></button>
         <div className="sc-compact-name">{profile.displayName || profile.username}</div>
@@ -808,7 +806,7 @@ export default function Profile() {
       </div>, document.body)}
 
       <nav className={`pf-tabs${profile?.isMe ? ' is-owner' : ''}`} role="tablist" aria-label="Profile content" style={{ display: 'grid', gridTemplateColumns: profile?.isMe ? 'repeat(4, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', width: '100%', minWidth: 0, alignItems: 'stretch', flexWrap: 'nowrap' }}>
-        <button type="button" role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'on' : ''} onClick={() => setTab('posts')}>Rimlight</button>
+        <button type="button" role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'on' : ''} onClick={() => setTab('posts')}>Tribe</button>
         <button type="button" role="tab" aria-selected={tab === 'stories'} className={tab === 'stories' ? 'on' : ''} onClick={() => setTab('stories')}>Stories</button>
         <button type="button" role="tab" aria-selected={tab === 'reposts'} className={tab === 'reposts' ? 'on' : ''} onClick={() => setTab('reposts')}>Reposts</button>
         {profile?.isMe && <button type="button" role="tab" aria-selected={tab === 'saved'} className={tab === 'saved' ? 'on' : ''} onClick={() => setTab('saved')}>Saved</button>}

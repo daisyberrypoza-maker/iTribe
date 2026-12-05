@@ -22,6 +22,8 @@ const NewMessage = lazy(() => import('./pages/NewMessage.jsx'));
 import Toast from './components/Toast.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 const Login = lazy(() => import('./pages/Login.jsx'));
+const Invite = lazy(() => import('./pages/Invite.jsx'));
+const AddFriends = lazy(() => import('./pages/AddFriends.jsx'));
 const Terms = lazy(() => import('./pages/Terms.jsx'));
 const Feed = lazy(() => import('./pages/Feed.jsx'));
 const Explore = lazy(() => import('./pages/Explore.jsx'));
@@ -40,6 +42,7 @@ const LiveCreate = lazy(() => import('./pages/LiveCreate.jsx'));
 const AdsSponsors = lazy(() => import('./pages/AdsSponsors.jsx'));
 const ExploreWatch = lazy(() => import('./pages/ExploreWatch.jsx'));
 const Search = lazy(() => import('./pages/Search.jsx'));
+const Concerts = lazy(() => import('./pages/Concerts.jsx'));
 const EditProfile = lazy(() => import('./pages/EditProfile.jsx'));
 import { useTabSwipe } from './lib/tabSwipe.js';
 import { setPageStatusColor } from './lib/statusBar.js';
@@ -138,13 +141,7 @@ export default function App() {
     document.documentElement.classList.toggle('bleed-top', bleed);
   }, [location.pathname]);
 
-  // A fresh open of the app (not a return from minimized) starts on the default screen, Stories
-  useEffect(() => {
-    if (token && location.pathname === '/') {
-      navigate('/stories', { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // A fresh open of the app starts on Home (the default screen); no redirect is needed.
 
   useEffect(() => {
     if (token && location.pathname !== '/login') setLastPath(location.pathname);
@@ -203,11 +200,12 @@ export default function App() {
 
   return (
     <div className="app">
-      {showChrome && location.pathname !== '/' && location.pathname !== '/following' && !location.pathname.startsWith('/p/') && !location.pathname.startsWith('/u/') && !profileWatch && !exploreWatch && location.pathname !== '/upload' && location.pathname !== '/explore' && location.pathname !== '/friends' && location.pathname !== '/my-friends' && location.pathname !== '/following-list' && location.pathname !== '/stories' && location.pathname !== '/recommended' && location.pathname !== '/activity' && location.pathname !== '/algorithm' && !location.pathname.startsWith('/search') && !location.pathname.startsWith('/chat') && <TopBar immersive={immersive} title={titleFor(location.pathname)} />}
+      {showChrome && (immersive || (location.pathname !== '/' && location.pathname !== '/following')) && !location.pathname.startsWith('/p/') && !location.pathname.startsWith('/u/') && !profileWatch && !exploreWatch && location.pathname !== '/upload' && location.pathname !== '/explore' && location.pathname !== '/friends' && location.pathname !== '/my-friends' && location.pathname !== '/following-list' && location.pathname !== '/stories' && location.pathname !== '/recommended' && location.pathname !== '/activity' && location.pathname !== '/algorithm' && !location.pathname.startsWith('/search') && !location.pathname.startsWith('/chat') && <TopBar immersive={immersive} title={titleFor(location.pathname)} />}
       <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">Loading…</div>}>
       <ScrollMemory />
       <Routes>
         <Route path="/login" element={token ? <Navigate to="/" replace /> : <Login />} />
+        <Route path="/invite/:username" element={<Invite />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/" element={<RequireAuth><Feed key="discover" tab="discover" /></RequireAuth>} />
         <Route path="/following" element={<RequireAuth><Feed key="following" tab="following" /></RequireAuth>} />
@@ -222,6 +220,7 @@ export default function App() {
         <Route path="/stories" element={<RequireAuth><Stories /></RequireAuth>} />
         <Route path="/recommended" element={<RequireAuth><Recommended /></RequireAuth>} />
         <Route path="/live" element={<RequireAuth><LiveBroadcasts /></RequireAuth>} />
+        <Route path="/concerts" element={<RequireAuth><Concerts /></RequireAuth>} />
         <Route path="/live/create" element={<RequireAuth><LiveCreate /></RequireAuth>} />
         <Route path="/algorithm" element={<RequireAuth><Algorithm /></RequireAuth>} />
         <Route path="/chat" element={<RequireAuth><Messages /></RequireAuth>} />
@@ -241,6 +240,7 @@ export default function App() {
         <Route path="/creator/grow" element={<RequireAuth><CreatorStudio /></RequireAuth>} />
         <Route path="/ads-sponsors" element={<RequireAuth><AdsSponsors /></RequireAuth>} />
         <Route path="/creator/live/:matchId" element={<RequireAuth><LiveMatchRoom /></RequireAuth>} />
+        <Route path="/add-friends" element={<RequireAuth><AddFriends /></RequireAuth>} />
         <Route path="/u/me/edit" element={<RequireAuth><EditProfile /></RequireAuth>} />
         <Route path="/u/:username" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/u/:username/:list" element={<RequireAuth><Profile /></RequireAuth>} />
@@ -260,6 +260,7 @@ function titleFor(path) {
   if (path.startsWith('/activity')) return 'Activity';
   if (path.startsWith('/stories')) return 'Stories';
   if (path.startsWith('/live')) return 'LIVE';
+  if (path.startsWith('/concerts')) return 'Concerts & Live Music';
   if (path.startsWith('/upload')) return 'New post';
   if (path.startsWith('/creator')) return 'Creator Studio';
   if (path.startsWith('/ads-sponsors')) return 'Ads & Sponsors';

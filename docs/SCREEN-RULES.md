@@ -11,7 +11,7 @@ These rules describe how each screen must behave. They apply to the React.js web
 - Do not change the design unless asked. Match the reference screenshots.
 
 ## Bottom bar
-- Five tabs in this order: Explore, Chat, Add (no label, yellow plus), Stories, Rimlight. Matches the reference; see "Bottom bar (matches the reference)" below.
+- Five tabs in this order: Explore, Chat, Add (no label, yellow plus), Stories, iTribe. Matches the reference; see "Bottom bar (matches the reference)" below.
 - Labels are 10px, weight 400. The Add button has no label.
 - Active tab: icon filled in the tab's text colour. Inactive: outline icon.
 - Hidden on the Add screen, on profile, on chat conversations and on full-screen viewers.
@@ -50,7 +50,7 @@ These rules describe how each screen must behave. They apply to the React.js web
 - Caption and options sheet: caption (500 characters for posts, 200 for stories), topic, who can see it (public or only me), share to story, allow remixing, AI label, paid partnership with sponsor details.
 - Gallery grid of the phone's own photos needs a native media plugin. Until it is added, the picker is used.
 
-## Rimlight (fourth tab)
+## iTribe (fourth tab)
 - Full-screen vertical video feed. Dark bottom bar.
 
 ## Profile (fifth tab, and any other person's profile)
@@ -60,7 +60,7 @@ These rules describe how each screen must behave. They apply to the React.js web
 - Lists: search, sorting label, Add or Following per person. Tapping a person opens their profile. Back returns to the list.
 - Activity (own profile only): list of follows, likes, comments, reposts, mentions and new posts. Tapping a row opens that person's profile.
 - Blocked accounts: list with Unblock. Opened from the options sheet.
-- Tabs: Spotlight, Stories, Reposts.
+- Tabs: Tribe, Stories, Reposts.
 
 ## Explore and Find friends
 - Explore is hidden from the bottom bar but its route still exists.

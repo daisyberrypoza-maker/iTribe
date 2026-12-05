@@ -1,0 +1,284 @@
+/* Fixed five-item tab bar. The safe-area region is painted by the same bar surface. */
+nav.bottomnav.bn-tabs {
+ position:fixed!important; inset:auto 0 0!important; z-index:100!important;
+ display:flex!important; align-items:center!important; justify-content:space-around!important;
+ width:100%!important; max-width:none!important;
+ height:calc(56px + env(safe-area-inset-bottom,0px))!important;
+ min-height:calc(56px + env(safe-area-inset-bottom,0px))!important;
+ padding:0 0 env(safe-area-inset-bottom,0px)!important; margin:0!important;
+ box-sizing:border-box!important; transform:none!important;
+}
+nav.bottomnav.bn-tabs>a {
+ position:relative!important; display:flex!important; flex:1 1 20%!important;
+ align-items:center!important; justify-content:center!important;
+ height:56px!important; min-width:0!important; margin:0!important; padding:0!important;
+ background:transparent!important; border:0!important; text-decoration:none!important;
+}
+nav.bottomnav.bn-tabs.bn-dark {background:#000!important;border-top:1px solid #262626!important;}
+nav.bottomnav.bn-tabs.bn-light {background:#fff!important;border-top:1px solid #e5e7eb!important;}
+nav.bottomnav.bn-tabs.bn-dark>a {color:#929292!important;}
+nav.bottomnav.bn-tabs.bn-dark>a.active {color:#fff!important;}
+nav.bottomnav.bn-tabs.bn-light>a {color:#777b84!important;}
+nav.bottomnav.bn-tabs.bn-light>a.active {color:#111!important;}
+nav.bottomnav.bn-tabs>a.bn-post {color:#fff!important;-webkit-text-fill-color:#fff!important;}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post::before {
+ content:""!important;position:absolute!important;left:50%!important;top:50%!important;
+ width:42px!important;height:42px!important;transform:translate(-50%,-50%)!important;
+ border-radius:50%!important;background:#000!important;z-index:0!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post::before {content:none!important;}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector {
+ position:relative!important;z-index:1!important;display:block!important;
+ width:34px!important;height:34px!important;color:#fff!important;stroke:#fff!important;
+ fill:none!important;opacity:1!important;filter:none!important;
+}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector line,
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector polyline {stroke:#fff!important;fill:none!important;}
+
+
+/* Explicit dark-tab contract: the design-system's generic light-nav rule must not win. */
+nav.bottomnav.bn-tabs.bottomnav-dark {
+  background:#000!important;
+  border-top-color:#262626!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+nav.bottomnav.bn-tabs.bottomnav-dark > a.active { color:#fff!important; }
+nav.bottomnav.bn-tabs.bottomnav-dark > a.active .bn-home-icon {
+  color:#fff!important;
+  stroke:#fff!important;
+  fill:#fff!important;
+}
+nav.bottomnav.bn-tabs.bottomnav-dark > a.active .bn-home-icon path {
+  fill:#fff!important;
+  stroke:#fff!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post,
+nav.bottomnav.bn-tabs > a.bn-post .icon-vector,
+nav.bottomnav.bn-tabs > a.bn-post .icon-vector path {
+  color:#fff!important;
+  stroke:#fff!important;
+  fill:none!important;
+  opacity:1!important;
+}
+
+
+/* Final tab-bar icon contract: clean outline glyphs with visible contrast.
+   The create button uses an orange disc so a black background can never hide its plus. */
+nav.bottomnav.bn-tabs.bn-light {
+  background:#fff!important;
+  border-top:1px solid #e5e7eb!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a,
+nav.bottomnav.bn-tabs.bn-light>a.active {
+  color:#20242b!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.active:not(.bn-post) {
+  color:#ff7600!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector {
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  color:currentColor!important;
+  stroke:currentColor!important;
+  fill:none!important;
+  opacity:1!important;
+  filter:none!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector circle,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector rect,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector line,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector polyline {
+  fill:none!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post::before {
+  width:42px!important;
+  height:42px!important;
+  background:#ff7600!important;
+  z-index:0!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector {
+  width:27px!important;
+  height:27px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+  fill:none!important;
+  z-index:1!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-light>a.bn-post>svg.icon-vector line {
+  fill:none!important;
+  stroke:#fff!important;
+}
+
+
+/* iTribe tab bar: retain the dark surface and orange active accent. */
+nav.bottomnav.bn-tabs.bn-dark {
+  background:#000!important;
+  border-top:1px solid #262626!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.active,
+nav.bottomnav.bn-tabs.bn-dark>a.active>svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector {
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  fill:none!important;
+  opacity:1!important;
+  filter:none!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector circle,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector rect,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector line,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector polyline {
+  fill:none!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post::before {
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:42px!important;
+  height:42px!important;
+  transform:translate(-50%,-50%)!important;
+  border-radius:50%!important;
+  background:#ff7600!important;
+  z-index:0!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector {
+  position:relative!important;
+  z-index:1!important;
+  width:27px!important;
+  height:27px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post>svg.icon-vector line {
+  fill:none!important;
+  stroke:#fff!important;
+}
+
+
+/* Route-scoped tab bar: dark only on Tribes/Home and Create Post. */
+nav.bottomnav.bn-tabs.bn-light {
+  background:#fff!important;
+  border-top:1px solid #e5e7eb!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a,
+nav.bottomnav.bn-tabs.bn-light>a>svg.icon-vector {
+  color:#777b84!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light>a.active,
+nav.bottomnav.bn-tabs.bn-light>a.active>svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs.bn-dark {
+  background:#000!important;
+  border-top:1px solid #262626!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a,
+nav.bottomnav.bn-tabs.bn-dark>a>svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark>a.active,
+nav.bottomnav.bn-tabs.bn-dark>a.active>svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs>a>svg.icon-vector {
+  display:block!important;width:26px!important;height:26px!important;
+  fill:none!important;opacity:1!important;filter:none!important;
+}
+nav.bottomnav.bn-tabs>a>svg.icon-vector path,
+nav.bottomnav.bn-tabs>a>svg.icon-vector circle,
+nav.bottomnav.bn-tabs>a>svg.icon-vector rect,
+nav.bottomnav.bn-tabs>a>svg.icon-vector line,
+nav.bottomnav.bn-tabs>a>svg.icon-vector polyline {
+  fill:none!important;stroke:currentColor!important;
+}
+/* Create follows the same inactive/active icon colors; no permanent orange disc. */
+nav.bottomnav.bn-tabs>a.bn-post,
+nav.bottomnav.bn-tabs.bn-dark>a.bn-post,
+nav.bottomnav.bn-tabs.bn-light>a.bn-post {
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;
+}
+nav.bottomnav.bn-tabs>a.bn-post::before {content:none!important;display:none!important;}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector {
+  color:currentColor!important;stroke:currentColor!important;
+  width:27px!important;height:27px!important;
+}
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector path,
+nav.bottomnav.bn-tabs>a.bn-post>svg.icon-vector line {
+  fill:none!important;stroke:currentColor!important;
+}
+
+
+/* Every tab icon, including the centre create icon, uses the same active/inactive color rule. */
+nav.bottomnav.bn-tabs.bn-dark > a:not(.active),
+nav.bottomnav.bn-tabs.bn-dark > a:not(.active) > svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light > a:not(.active),
+nav.bottomnav.bn-tabs.bn-light > a:not(.active) > svg.icon-vector {
+  color:#777b84!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark > a.active,
+nav.bottomnav.bn-tabs.bn-dark > a.active > svg.icon-vector,
+nav.bottomnav.bn-tabs.bn-light > a.active,
+nav.bottomnav.bn-tabs.bn-light > a.active > svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post::before {
+  content:none!important;
+  display:none!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post,
+nav.bottomnav.bn-tabs > a.bn-post > svg.icon-vector {
+  -webkit-text-fill:currentColor!important;
+  color:inherit!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-dark > a.bn-post:not(.active),
+nav.bottomnav.bn-tabs.bn-dark > a.bn-post:not(.active) > svg.icon-vector {
+  color:#f2f2f2!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs.bn-light > a.bn-post:not(.active),
+nav.bottomnav.bn-tabs.bn-light > a.bn-post:not(.active) > svg.icon-vector {
+  color:#777b84!important;
+  stroke:currentColor!important;
+}
+nav.bottomnav.bn-tabs > a.bn-post.active,
+nav.bottomnav.bn-tabs > a.bn-post.active > svg.icon-vector {
+  color:#ff7600!important;
+  stroke:#ff7600!important;
+}

@@ -10,8 +10,10 @@ export const MAX_VOICE_SECONDS = 60;
 
 // Music and voice-note controls for every kind of story (text, photo, video).
 // track: { id, title, artist } or null. voice: { file, seconds } or null.
-export default function StoryAudioControls({ track, onTrack, voice, onVoice, disabled = false, compact = false }) {
+export default function StoryAudioControls({ track, onTrack, voice, onVoice, disabled = false, compact = false, musicRequest = 0 }) {
   const [musicOpen, setMusicOpen] = useState(false);
+  // Parent can open the music sheet by bumping musicRequest (used by the story tool rail).
+  useEffect(() => { if (musicRequest) setMusicOpen(true); }, [musicRequest]);
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const recorderRef = useRef(null);

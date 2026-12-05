@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-// Rimlight rating badge for grid and story tiles. Rated 4.0 and above; unrated posts (null) show nothing.
+// iTribe rating badge for grid and story tiles. Rated 4.0 and above; unrated posts (null) show nothing.
 // Same rule as the web app (frontend/src/components/RimlightBadge.jsx).
 export const RIMLIGHT_MIN_RATING = 4;
 
@@ -15,7 +15,7 @@ export default function RimlightBadge({ rating }) {
   const score = rimlightScore(rating);
   if (score == null) return null;
   return (
-    <View style={styles.badge} accessibilityLabel={`Rimlight rated ${score.toFixed(1)}`}>
+    <View style={styles.badge} accessibilityLabel={`iTribe rated ${score.toFixed(1)}`}>
       <Text style={styles.text}>✦ {score.toFixed(1)}</Text>
     </View>
   );

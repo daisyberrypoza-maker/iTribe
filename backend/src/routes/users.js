@@ -13,7 +13,7 @@ async function readNotify(followerId, followeeId) {
   } catch { return false; }
 }
 const { Op } = require('sequelize');
-const { sequelize, User, Post, AudioTrack, LiveBroadcast, GroupConversation, PostLike, PostComment, CommentLike, Repost, Follow, StoryView, StoryLike, Friendship, UserBlock, UserMute, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, ChatPreference, PushSubscription, GroupMessageView, UserReport } = require('../db');
+const { sequelize, User, Post, AudioTrack, LiveBroadcast, GroupConversation, PostLike, PostComment, CommentLike, Repost, Follow, StoryView, StoryLike, Friendship, UserBlock, UserMute, CloseFriend, SavedPost, GroupMember, DirectMessage, ProfileView, QuickAddDismissal, ChatPreference, PushSubscription, GroupMessageView, UserReport } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const feed = require('../services/feed');
 const httpError = require('../utils/httpError');
@@ -215,6 +215,34 @@ router.get('/suggestions', requireAuth, async (req, res, next) => {
 
 // GET /v1/users/:username
 // GET /v1/users/blocked — accounts blocked by the authenticated user.
+// Close friends (migration 049). Stage 1: the list only; story audiences are not enforced yet.
+router.get('/me/close-friends', requireAuth, async (req, res, next) => {
+  try {
+    const rows = await CloseFriend.findAll({ where: { ownerId: req.user.id }, attributes: ['friendId'], raw: true });
+    const ids = rows.map((row) => row.friendId);
+    if (!ids.length) return res.json({ items: [] });
+    const users = await User.findAll({ where: { id: { [Op.in]: ids } }, attributes: PUBLIC_ATTRS, order: [['username', 'ASC']] });
+    res.json({ items: users });
+  } catch (e) { next(e); }
+});
+
+router.post('/me/close-friends/:id', requireAuth, async (req, res, next) => {
+  try {
+    if (req.params.id === req.user.id) throw httpError(400, 'You cannot add yourself');
+    const target = await User.findByPk(req.params.id, { attributes: ['id'] });
+    if (!target) throw httpError(404, 'User not found');
+    await CloseFriend.findOrCreate({ where: { ownerId: req.user.id, friendId: req.params.id } });
+    res.json({ closeFriend: true });
+  } catch (e) { next(e); }
+});
+
+router.delete('/me/close-friends/:id', requireAuth, async (req, res, next) => {
+  try {
+    await CloseFriend.destroy({ where: { ownerId: req.user.id, friendId: req.params.id } });
+    res.json({ closeFriend: false });
+  } catch (e) { next(e); }
+});
+
 router.get('/blocked', requireAuth, async (req, res, next) => {
   try {
     const rows = await UserBlock.findAll({

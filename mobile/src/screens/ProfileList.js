@@ -28,7 +28,7 @@ function activityText(item) {
   if (item.type === 'comment') return `${name} commented${item.comment ? `: ${item.comment}` : ' on your post'}`;
   if (item.type === 'repost') return `${name} reposted your post`;
   if (item.type === 'mention') return `${name} mentioned you`;
-  if (item.type === 'post') return `${name} posted a new Rimlight`;
+  if (item.type === 'post') return `${name} posted a new iTribe post`;
   return `${name} interacted with you`;
 }
 
